@@ -67,7 +67,8 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .thing.good { outline:4px solid var(--go); } .thing.ghost img { opacity:.4; } .hit .ic,.hit > img { animation:wobble .3s 3; } .face.hit img { border-color:var(--stop); } .card.fine { border-color:var(--go); box-shadow:0 0 0 5px var(--go); }
 @keyframes wobble { 25% { transform:rotate(-16deg) scale(1.2); } 75% { transform:rotate(16deg) scale(1.2); } }
 .flash { position:absolute; top:10px; left:50%; translate:-50% 0; white-space:nowrap; background:var(--navy); color:#fff; border-radius:14px; padding:6px 16px; font:700 1.25rem var(--fun); z-index:2; }
-.card.outR { animation:outR .24s .22s forwards ease-in; } .card.outL { animation:outL .24s .22s forwards ease-in; }
+.card.outR { animation:hit .24s, outR .22s .24s forwards ease-in; } .card.outL { animation:hit .24s, outL .22s .24s forwards ease-in; }
+@keyframes hit { 17% { transform:translateY(5px) scale(.96); } 50% { transform:translateY(7px) scale(.95); } 65% { transform:translate(-5px,0) scale(1.025); } 80% { transform:translate(5px,0) scale(1.01); } }
 @keyframes outR { to { transform:translateX(130%) rotate(18deg); opacity:0; } } @keyframes outL { to { transform:translateX(-130%) rotate(-18deg); opacity:0; } }
 .card[data-go]::after { position:absolute; top:10px; font-size:3rem; } .card[data-go=yes]::after { content:"✅"; left:14px; } .card[data-go=no]::after { content:"✋"; right:14px; } .card[data-go=yes] { border-color:var(--go); } .card[data-go=no] { border-color:var(--stop); }
 .toy { position:relative; } .toy.party img { animation:wag .5s infinite; } @keyframes wag { 25% { transform:rotate(-12deg); } 75% { transform:rotate(12deg); } } .toy i { position:absolute; right:40px; top:-4px; font:700 .95rem var(--fun); background:#fff; border-radius:10px; padding:1px 6px; white-space:nowrap; animation:pop .3s; }
@@ -103,12 +104,12 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .parade { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } .parade img { width:100%; border-radius:12px; animation:pop .5s both cubic-bezier(.2,1.6,.4,1); } @keyframes pop { from { transform:scale(0) rotate(-40deg); } }
 .bomb { font:900 1.5rem var(--fun); color:var(--stop); animation:hop 1s infinite; }
 /* Play */
-#screen.playing { overflow:hidden auto; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; }
+#screen.playing { overflow:hidden auto; padding:8px 12px max(16px,calc(10px + env(safe-area-inset-bottom))); display:flex; flex-direction:column; gap:8px; }
 .hud { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:800; }
 .time { height:12px; background:#fff; border:2px solid var(--navy); border-radius:9px; overflow:hidden; }
 .time i { display:block; height:100%; width:100%; background:var(--blue); transform-origin:left; }
-.booth { flex:1 0 auto; display:flex; justify-content:center; position:relative; }
-.card { width:100%; max-width:430px; background:var(--paper) center/cover; border:3px solid var(--navy); border-radius:24px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; position:relative; touch-action:pan-y; user-select:none; -webkit-user-select:none; box-shadow:0 6px 0 #14213D33; }
+.booth { flex:1 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; container-type:inline-size; }
+.card { flex:0 0 auto; min-height:min(100%,calc(min(100cqw,430px)*4/3)); width:100%; max-width:430px; background:var(--paper) center/cover; border:3px solid var(--navy); border-radius:24px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; position:relative; touch-action:pan-y; user-select:none; -webkit-user-select:none; box-shadow:0 6px 0 #14213D33; }
 .face { font-size:clamp(4rem,15vh,7rem); line-height:1.1; } .face img { height:clamp(7rem,24vh,13rem); aspect-ratio:1; display:block; pointer-events:none; border:5px solid #fff; border-radius:16px; box-shadow:0 2px 8px #0005; }
 .ic { height:1.5em; width:1.5em; object-fit:contain; vertical-align:middle; pointer-events:none; }
 .thing .ic { height:2.1em; width:2.1em; } .tile .ic { height:1.7em; width:1.7em; } .toy .ic { height:44px; width:44px; }
@@ -132,13 +133,19 @@ button.thing.glow { animation:glow .9s infinite alternate ease-in-out; } @keyfra
 .grid8 { font-size:1.4rem; line-height:1.35; } .grid8 b { font-size:1.05rem; }
 .thing.hit { outline:4px solid var(--stop); }
 .hint { font-weight:700; text-align:center; color:var(--soft); background:#FFFDF6E6; border-radius:10px; padding:2px 8px; }
-.ink { position:absolute; top:14px; left:50%; white-space:nowrap; font-size:1.5rem; font-weight:900; padding:6px 14px; border:6px dashed; border-radius:12px; background:#fffe; transform:translate(-50%,0) rotate(-5deg); pointer-events:none; animation:slam .18s; }
+.ink { position:absolute; top:14px; left:50%; white-space:nowrap; font-size:1.5rem; font-weight:900; padding:6px 14px; border:6px dashed; border-radius:12px; background:#fffe; transform:translate(-50%,0) rotate(var(--tilt,-5deg)); pointer-events:none; animation:slam .08s .04s backwards ease-in; }
+.ink::after { content:""; position:absolute; inset:-7px; border-radius:12px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .96 -9 0 0 0 3.4'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E") var(--wx,0) var(--wy,0); }
 .ink.yes { color:var(--go); } .ink.no { color:var(--stop); }
-.ink.neon { border-style:solid; box-shadow:0 0 22px currentColor; } .ink.gold { border:8px double #A87400; } .ink.rainbow { border-image:linear-gradient(90deg,red,orange,green,blue,purple) 1; }
-@keyframes slam { from { transform:translate(-50%,0) rotate(-5deg) scale(2); opacity:0; } }
+.ink.neon::after { display:none; } .ink.neon { border-style:solid; box-shadow:0 0 22px currentColor; } .ink.gold { border:8px double #A87400; } .ink.rainbow { border-image:linear-gradient(90deg,red,orange,green,blue,purple) 1; }
+@keyframes slam { from { transform:translate(-50%,0) rotate(var(--tilt,-5deg)) scale(1.4); opacity:0; } }
+.thing.reveal { animation:reveal .22s cubic-bezier(.2,1.6,.4,1); position:relative; } @keyframes reveal { from { transform:scale(1.25); } }
+.spark { position:fixed; width:9px; height:9px; border-radius:50%; pointer-events:none; z-index:9; animation:spark .5s ease-out forwards; } @keyframes spark { to { transform:translate(var(--x),var(--y)) scale(.2); opacity:0; } }
+.poster { display:block; width:100%; max-height:58dvh; object-fit:contain; } .tile .save { min-height:48px; width:100%; border:0; border-radius:12px; background:var(--sun); font-weight:700; }
 .toy { font-size:1.8rem; line-height:1; background:none; border:0; padding:0; min-width:48px; min-height:48px; }
 .card > * { flex-shrink:0; }
 .two.choose { position:sticky; bottom:0; z-index:3; }
+.choose .big { min-height:88px; font-size:1.3rem; border-radius:26px 26px 26px 64px; } .choose .big + .big { border-radius:26px 26px 64px 26px; }
+@media (max-height:620px) { .choose .big { min-height:64px; } }
 .hop { animation:hop .35s; } @keyframes hop { 50% { transform:translateY(-16px) scale(1.2); } }
 .bit { position:fixed; top:40%; width:10px; height:10px; border-radius:2px; pointer-events:none; animation:fall .9s ease-out forwards; z-index:9; }
 @keyframes fall { to { transform:translateY(45vh) rotate(400deg); opacity:0; } }
@@ -252,7 +259,7 @@ applyDevice();
 
 // ---------- Sound ----------
 let audio;
-const TONES = { yes:["sine",523,1046,.2], stamp:["triangle",110,40,.12], no:["sawtooth",160,65,.25], pop:["sine",700,1200,.08], toy:["triangle",320,680,.14] };
+const TONES = { yes:["sine",523,1046,.2], pop:["sine",700,1200,.08], toy:["triangle",320,680,.14] };
 // Zipper: fast clicks that rise in pitch. Rustle: a few soft puffs of noise.
 function noise(ctx,kind,t) {
   const len = kind === "zip" ? .38 : .42, n = Math.floor(ctx.sampleRate*len), buf = ctx.createBuffer(1,n,ctx.sampleRate), d = buf.getChannelData(0);
@@ -265,16 +272,30 @@ function noise(ctx,kind,t) {
   f.frequency.setValueAtTime(kind === "zip" ? 1600 : 1800,t); f.frequency.linearRampToValueAtTime(kind === "zip" ? 4200 : 2600,t+len);
   g.gain.value = kind === "zip" ? .5 : .16; src.connect(f).connect(g).connect(ctx.destination); src.start(t);
 }
+// Stamp: a low thud and a paper slap, timed to land with the picture. Wrong: two notes that clash.
+function tone(type,a,b,len,vol,t) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(a,t); o.frequency.exponentialRampToValueAtTime(b,t+len);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.01,t+len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t+len);
+}
+function slap(t) {
+  const n = Math.floor(audio.sampleRate*.07), buf = audio.createBuffer(1,n,audio.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n,4);
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(); src.buffer = buf;
+  f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = .7; g.gain.value = .5; src.connect(f).connect(g).connect(audio.destination); src.start(t);
+}
+const BUZZ = { zip:10, rustle:10, toy:10, pop:10, stamp:25, no:[40,60,40] };
 function sfx(n) {
-  if (set.buzz === "on" && navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(n === "no" ? [40,40,40] : 20);
+  if (set.buzz === "on" && BUZZ[n] && navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(BUZZ[n]);
   if (set.sound !== "on") return;
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
     if (n === "zip" || n === "rustle") return noise(audio,n,audio.currentTime);
-    const [type,a,b,len] = TONES[n], o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-    o.type = type; o.frequency.setValueAtTime(a,t); o.frequency.exponentialRampToValueAtTime(b,t+len);
-    g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.01,t+len);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+len);
+    const t = audio.currentTime;
+    if (n === "stamp") { tone("sine",95,60,.18,.5,t+.1); return slap(t+.1); }
+    if (n === "no") { tone("sawtooth",155,110,.3,.11,t+.12); return tone("sawtooth",220,155,.3,.11,t+.12); }
+    const [type,a,b,len] = TONES[n]; tone(type,a,b,len,.18,n === "yes" ? t+.12 : t);
   } catch {}
 }
 
@@ -346,7 +367,7 @@ function makeQueue(tw,n,rand,second) {
       const ok = extras.filter(x => !items.some(it => it.id === x || (CLASH[x] || []).includes(it.id)));
       items.push({id:pick(ok)});
     }
-    items.sort(() => rand() - .5);
+    for (let k = items.length-1; k > 0; k--) { const j = Math.floor(rand()*(k+1)); [items[k],items[j]] = [items[j],items[k]]; }
     // In hidden-item towns most travelers have a closed bag or coat, with or without the banned item in it.
     if (tw.hidden && rand() < .8) {
       const broken = items.filter(it => it.id === tw.item || it.id === second);
@@ -359,10 +380,10 @@ function makeQueue(tw,n,rand,second) {
 }
 
 // ---------- Screens and navigation (the phone's own back button works too) ----------
-const TITLES = { home:"Rule Road", daily:"Daily challenge", quizstart:"Trick Test", quiz:"Trick Test", help:"How to play", towns:"Choose a town", setup:"Game setup", play:"", result:"Results", passport:"My passport", shop:"Shop", settings:"Settings" };
-const PARENT = { daily:"home", quizstart:"home", quiz:"quizstart", help:"home", towns:"home", setup:"towns", play:"setup", result:"home", passport:"home", shop:"home", settings:"home" };
+const TITLES = { home:"Rule Road", daily:"Daily challenge", challenge:"Challenge", quizstart:"Trick Test", quiz:"Trick Test", help:"How to play", towns:"Choose a town", setup:"Game setup", play:"", result:"Results", passport:"My passport", shop:"Shop", settings:"Settings" };
+const PARENT = { daily:"home", challenge:"home", quizstart:"home", quiz:"quizstart", help:"home", towns:"home", setup:"towns", play:"setup", result:"home", passport:"home", shop:"home", settings:"home" };
 let trail = [], step = 0, tab = "stamps", G = null, last = null, Q = null, qStop = [];
-const here = () => { const r = location.hash.slice(1).replace(/^daily=.*/,"daily"); return TITLES[r] === undefined || (r === "play" && !G) || (r === "result" && !last) || (r === "quiz" && !Q) ? "home" : r; };
+const here = () => { const r = location.hash.slice(1).replace(/^daily=.*/,"daily").replace(/^seed=.*/,"challenge"); return TITLES[r] === undefined || (r === "challenge" && !pickCode()) || (r === "play" && !G) || (r === "result" && !last) || (r === "quiz" && !Q) ? "home" : r; };
 function go(r,replace) {
   if (here() === r && location.hash === "#" + r) return draw();
   if (replace) { trail.pop(); location.replace("#" + r); } else location.hash = r;
@@ -396,6 +417,15 @@ const dailyNumber = () => Math.max(1,dayNumber() - DAY0 + 1);
 let heldDay = 0;
 function pickDay() { const m = /^#daily(?:=(\d{1,6}))?$/.exec(location.hash); if (m) heldDay = m[1] ? Math.min(Math.max(1,+m[1]),dailyNumber()+1) : dailyNumber(); return heldDay || dailyNumber(); }
 const dailyTown = day => TOWNS[(day - 1 + DAY0) % TOWNS.length];
+// A link such as #seed=LEASHVILLE-4921-E6T5 opens the exact same game: town, number, Easy or Hard, travelers, seconds, S = rule swap, H = hints.
+const slug = t => t.name.toUpperCase().replace(/[^A-Z]/g,"");
+const codeFor = c => `${slug(c.town)}-${c.num}-${c.hard ? "H" : "E"}${c.n}T${c.speed}${c.swap ? "S" : ""}${c.hints ? "H" : ""}`;
+let held = null;
+function readCode(x) {
+  const m = /^([A-Z]+)-(\d{1,5})-([EH])(6|10|16)T(0|5|10)(S?)(H?)$/.exec(x.toUpperCase()), tw = m && TOWNS.find(t => slug(t) === m[1]);
+  return tw ? { town:tw, num:+m[2], hard:m[3] === "H", n:+m[4], speed:+m[5], swap:!!m[6] && m[3] === "E" && (tw.kind === "ban" || tw.kind === "only"), hints:!!m[7] } : null;
+}
+function pickCode() { const m = /^#seed=(.*)$/.exec(location.hash); if (m) held = readCode(m[1]); return held; }
 const HELP = [
   ["📜","Read the rule","Each town has one rule. For example: No hats."],
   [pic("travelers/cat") + " " + icon("hat"),"Look at the traveler","See what they have. If there is a closed bag or coat, tap the traveler to look inside."],
@@ -419,6 +449,9 @@ const SCREENS = {
   daily: () => { const t = dailyTown(pickDay()), R = ruleFor(t), mine = pickDay() === dailyNumber();
     return `<div class="stack center"><div class="panel stack"><h2>${mine ? "Today's challenge" : "Challenge from a friend"}</h2><p class="soft">Daily #${pickDay()}. Everyone gets the same travelers.</p><h2>${t.name}</h2><div class="rule">${sign(R)}</div><p>${ruleLong(R)}</p><p>🧍 8 travelers &nbsp; ⏱️ 10 seconds each</p></div>
     ${btn("daily","▶ Start","go")}${mine ? "" : btn("go:daily","📅 Play today's challenge")}</div>`; },
+  challenge: () => { const c = pickCode(), R = ruleFor(c.town,c.hard);
+    return `<div class="stack center"><div class="panel stack"><h2>Challenge from a friend</h2><p class="soft">You get the same travelers as your friend.</p><h2>${c.town.name}</h2><div class="rule">${parts(R).map(sign).join("<br>")}</div><p>${ruleLong(R)}</p><p>🧍 ${c.n} travelers &nbsp; ${c.speed ? `⏱️ ${c.speed} seconds each` : "🧸 No timer"}</p>${c.swap ? "<p>🔄 The rule changes halfway.</p>" : ""}</div>
+    ${btn("challenge","▶ Start","go")}</div>`; },
   help: () => { const [e,h,p] = HELP[step]; return `<div class="stack center"><p class="soft">Step ${step+1} of ${HELP.length}</p><div class="panel stack"><div class="emoji">${e}</div><h2>${h}</h2><p>${p}</p></div>
     <div class="two">${btn("step:-1","◀ Back")}${step < HELP.length-1 ? btn("step:1","Next ▶","sun") : btn("go:setup","Play ▶","go")}</div></div>`; },
   towns: () => `<div class="stack"><p>Tap any town. All ${TOWNS.length} are open.</p><div class="grid">` + TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? "done" : ""}" data-act="town:${t.id}"><span class="emoji">${ruleIcon(t)}</span><b>${t.name}</b><span>${ruleText(t)}</span><span aria-label="Easy: ${best[t.id] || 0} of 3 stars">${starRow(best[t.id] || 0)}</span><span aria-label="Hard: ${best["h"+t.id] || 0} of 3 stars">🧠 ${starRow(best["h"+t.id] || 0)}</span></button>`).join("") + `</div></div>`,
@@ -439,13 +472,13 @@ const SCREENS = {
     const mark = i => !bad ? "" : i.id === r.second || (i.id === r.item && r.kind !== "only" && !(r.kind === "vip" && t.badge)) ? "hit" : i.id === r.item ? "good" : "";
     const things = (t.badge ? `<span class="thing">${icon("badge")} gold badge</span>` : "") + t.items.map(i => i.in && !t.open
       ? `<button class="thing ${i.in}${G.hints ? " glow" : ""}" data-act="look">${i.in === "bag" ? icon("bag") + " Look in the bag" : icon("coat") + " Look in the coat"}</button>`
-      : `<span class="thing ${mark(i)}">${itemPic(i.id)} ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
+      : `<span class="thing ${mark(i)}${G.reveal && i.in ? " reveal" : ""}">${itemPic(i.id)} ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
     const hint = !G.hints || G.state !== "wait" || t.quip ? "" : hid && !t.open ? `Tap to look in the ${hid.in}.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : r.kind === "vip" ? "Gold badge = balloon OK" : ruleText(r);
     return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy${G.streak >= 5 ? " party" : ""}" data-act="toy" aria-label="Desk toy">${toyPic()}${G.streak >= 5 ? `<i>${({"🐶":"Woof!","☕":"♨️","🦄":"✨","🌵":"🌸"})[toy] || "🎉"}</i>` : ""}</button></div>
     <div class="rule sym" role="img" aria-label="${ruleText(r)}${r.kind === "vip" ? ". A balloon is OK with a gold badge" : ""}">${parts(r).map(x => `<span>${symbol(x)}</span>`).join("")}</div>
     ${G.speed ? `<div class="time" aria-hidden="true"><i id="tb"></i></div>` : ""}
     <div class="booth"><div class="card${G.fresh ? " enter" : ""}${G.state === "done" ? G.ink === "yes" ? " outR" : " outL" : ""}${bad && !block ? " fine" : ""}" id="card"${bg}>${t.quip ? `<div class="say quip" role="status">“${t.quip}”</div>` : r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face${twin ? " hit" : ""}" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}${ghost ? `<span class="thing hit ghost">${itemPic(r.item)} ?</span>` : ""}${twin ? `<span class="thing hit">${pic("travelers/" + prev.who[0])} again</span>` : ""}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
-    ${bad ? `<div class="flash" role="status">${G.late ? "⏰ Too slow!" : block ? "✋ Not allowed!" : "✅ That was OK!"}</div>` : G.ink ? `<div class="ink ${G.ink} ${skin}">${G.ink === "yes" ? "LET IN" : "NO ENTRY"}</div>` : ""}</div></div>
+    ${bad ? `<div class="flash" role="status">${G.late ? "⏰ Too slow!" : block ? "✋ Not allowed!" : "✅ That was OK!"}</div>` : G.ink ? `<div class="ink ${G.ink} ${skin}" style="${G.worn}">${G.ink === "yes" ? "LET IN" : "NO ENTRY"}</div>` : ""}</div></div>
     <div class="two choose">${btn("choose:no","✋ Say no","stop")}${btn("choose:yes","✅ Let in","go")}</div>`; },
   result: () => { const L = last, i = TOWNS.indexOf(L.town);
     return `<div class="stack center results"><div>${L.newStamp || L.newGold ? pic("stamps/" + L.town.id,"stamp") : pic(L.win ? "moments/win" : "moments/try-again","moment")}</div><h2>${L.players === 2 ? (L.score[0] === L.score[1] ? "It's a tie!" : `Player ${L.score[0] > L.score[1] ? 1 : 2} wins!`) : L.win ? (L.newGold ? `Gold stamp: ${L.town.name}!` : L.newStamp ? `New stamp: ${L.town.name}!` : `You finished ${L.town.name}${L.hard ? " on Hard" : ""}!`) : "Out of hearts. Try again!"}</h2>
@@ -454,7 +487,7 @@ const SCREENS = {
     ${btn("go:towns","🗺️ Choose a town")}${btn("go:home","🏠 Home")}</div>`; },
   passport: () => `<div class="stack"><div class="opts"><button data-act="tab:stamps" aria-pressed="${tab === "stamps"}">🛂 Stamps ${stamps.length}/${TOWNS.length}</button><button data-act="tab:catches" aria-pressed="${tab === "catches"}">📸 Found items ${catches.length}</button></div>` +
     (tab === "stamps" ? `<div class="grid">${TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? best["h"+t.id] ? "gold" : "done" : ""}" data-act="town:${t.id}">${stamps.includes(t.name) ? pic("stamps/" + t.id,"stamp") : `<span class="emoji">🔲</span>`}<b>${t.name}</b><span>${stamps.includes(t.name) ? best["h"+t.id] ? "🏅 Gold stamp" : "Stamped ✓" : "Not stamped yet"}</span></button>`).join("")}</div>`
-    : catches.length ? `<div class="grid">${catches.map(c => `<div class="tile"><span class="emoji">${catchPic(String(c))}</span></div>`).join("")}</div>` : `<p class="panel">Nothing here yet. Find a banned item in a closed bag or coat, then say no.</p>`) + `</div>`,
+    : catches.length ? `<div class="grid">${catches.map(c => `<div class="tile"><span class="emoji">${catchPic(String(c))}</span>${wanted(c) ? `<button class="save" data-act="poster:${catches.indexOf(c)}">📸 Poster</button>` : ""}</div>`).join("")}</div>` : `<p class="panel">Nothing here yet. Find a banned item in a closed bag or coat, then say no.</p>`) + `</div>`,
   shop: () => `<div class="stack"><p>You have <b>⭐ ${coins}</b>. Earn stars by making right choices.</p>` + SHOP.map(([id,e,n,kind,price,type,val]) => {
     const have = !price || owned.includes(id), on = type === "toy" ? toy === e : skin === val;
     return `<div class="panel row"><span class="emoji" style="font-size:2rem">${shopPic(id)}</span><div><b>${n}</b><br><span class="soft">${kind}</span></div><button data-act="buy:${id}" ${on || (!have && coins < price) ? "disabled" : ""}>${on ? "In use" : have ? "Use" : `⭐ ${price}`}</button></div>`; }).join("") + `</div>`,
@@ -566,21 +599,23 @@ function splash() {
 }
 
 // ---------- Playing ----------
-function start(daily) {
-  const day = pickDay(), tw = daily ? dailyTown(day) : town;
-  const hard = !daily && set.level === "hard", rule = ruleFor(tw,hard);
-  let seed = (day - 1 + DAY0) * 2654435761 >>> 0;
+function start(daily,code) {
+  const day = pickDay(), tw = daily ? dailyTown(day) : code ? code.town : town;
+  const hard = code ? code.hard : !daily && set.level === "hard", rule = ruleFor(tw,hard);
+  const num = code ? code.num : 100 + Math.floor(Math.random()*99900);
+  let seed = (daily ? day - 1 + DAY0 : num + 1e6) * 2654435761 >>> 0;
   const seeded = () => { seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
-  const n = daily ? 8 : +set.count;
-  G = { town:tw, hard, rule, first:rule, q:makeQueue(tw,n,daily ? seeded : Math.random,rule.second), i:0, lives:3, streak:0, peak:0, won:0, right:0, score:[0,0], marks:"",
-    daily:!!daily, day, players:daily ? 1 : +set.players, speed:daily ? 10 : +set.speed, hints:daily ? false : set.hints === "on",
-    swap:!daily && !hard && set.swap === "on" && (tw.kind === "ban" || tw.kind === "only"), state:"wait", ink:"", left:0 };
+  const n = daily ? 8 : code ? code.n : +set.count;
+  G = { town:tw, hard, rule, first:rule, q:makeQueue(tw,n,seeded,rule.second), i:0, lives:3, streak:0, peak:0, won:0, right:0, score:[0,0], marks:"",
+    daily:!!daily, day, num, n, code:code || null, players:daily || code ? 1 : +set.players, speed:daily ? 10 : code ? code.speed : +set.speed, hints:daily ? false : code ? code.hints : set.hints === "on",
+    swap:code ? code.swap : !daily && !hard && set.swap === "on" && (tw.kind === "ban" || tw.kind === "only"), state:"wait", ink:"", left:0 };
   G.left = G.speed; go("play", here() === "result" || here() === "play");
 }
 function choose(yes,late) {
   if (!G || G.state !== "wait" || dlg.open || here() !== "play") return;
   const t = G.q[G.i], block = mustBlock(G.rule,t,G.q[G.i-1]), ok = !late && yes !== block;
-  t.open = true; G.ink = yes ? "yes" : "no"; sfx("stamp"); G.marks += !ok ? "💥" : G.daily ? "🟩" : yes ? "✅" : "🚫";
+  t.open = true; G.ink = yes ? "yes" : "no"; sfx("stamp"); G.marks += !ok ? "💥" : G.players === 1 ? "🟩" : yes ? "✅" : "🚫";
+  G.worn = `--tilt:${(Math.random()*14 - 7).toFixed(1)}deg;--wx:${Math.floor(Math.random()*240)}px;--wy:${Math.floor(Math.random()*240)}px`;
   if (ok) {
     G.state = "done"; G.streak++; G.peak = Math.max(G.peak,G.streak); G.right++; G.score[G.i % 2]++;
     const n = G.streak >= 5 ? 2 : 1; G.won += n; coins += n; save("rr_coins",coins);
@@ -630,19 +665,49 @@ function confetti() {
   if (set.motion === "off" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   for (let i = 0; i < 28; i++) { const b = document.createElement("i"); b.className = "bit"; b.style.cssText = `left:${Math.random()*96}%;background:${["#FFD23F","#BF2424","#155FA8","#0B7541"][i%4]}`; document.body.append(b); setTimeout(() => b.remove(),900); }
 }
+function sparkle(el) {
+  if (!el || set.motion === "off" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const p = el.getBoundingClientRect();
+  for (let i = 0; i < 10; i++) { const b = document.createElement("i"), a = i/10*Math.PI*2, far = 45 + Math.random()*30; b.className = "spark"; b.style.cssText = `left:${p.left + p.width/2}px;top:${p.top + p.height/2}px;--x:${Math.cos(a)*far}px;--y:${Math.sin(a)*far}px;background:${["#FFD23F","#fff","#E08A00"][i%3]}`; document.body.append(b); setTimeout(() => b.remove(),520); }
+}
 let toastTimer;
 function toast(m) { $("#toast").textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").textContent = "", 2500); }
-// Daily #1 is December 3, 2026. Cards never name the rule. Daily marks do not show which choice was right, because everyone gets the same travelers.
+// Daily #1 is December 3, 2026. Cards never name the rule. One-player marks do not show which choice was right, because a friend can play the same travelers.
 const copyText = async text => { try { await navigator.clipboard.writeText(text); toast("Copied! Paste it to a friend."); } catch { ask(`<div class="stack center"><h2>Your scorecard</h2><p>Press and hold to copy it.</p><p style="user-select:text;-webkit-user-select:text;white-space:pre-line" class="panel">${esc(text)}</p>${btn("resume","Close","sun")}</div>`); } };
 function scorecard() {
   const L = last, grid = [...L.marks].join("").replace(/(?:.{8})(?=.)/gu,"$&\n");
   const score = L.players === 2 ? `👤 Player 1: ${L.score[0]}  👤 Player 2: ${L.score[1]}` : `🔥 Best streak: ${L.peak}  🏆 ${Math.round(L.right/L.total*100)}%`;
-  return `🛂 Rule Road${L.daily ? ` Daily #${L.day}` : ""}\n🏛️ ${L.town.name}${L.hard ? " 🧠 Hard" : ""}\n${grid}\n${score}\nCan you beat me?\nhttps://streetanomaly.pages.dev${L.daily ? `/#daily=${L.day}` : ""}`;
+  return `🛂 Rule Road${L.daily ? ` Daily #${L.day}` : ""}\n🏛️ ${L.town.name}${L.hard ? " 🧠 Hard" : ""}\n${grid}\n${score}\nCan you beat me?\nhttps://streetanomaly.pages.dev${L.daily ? `/#daily=${L.day}` : L.players === 1 ? `/#seed=${codeFor(L)}` : ""}`;
 }
 async function share() {
   if (!navigator.share) return copyText(scorecard());
   try { await navigator.share({text:scorecard()}); } catch (e) { if (e.name !== "AbortError") copyText(scorecard()); }
 }
+// Wanted posters, drawn on this device
+let posterFile = null, posterURL = "";
+const wanted = c => { const [a,b] = String(c).split("+"), f = FOLK.find(x => x[1] === a), k = Object.keys(ITEMS).find(x => ITEMS[x][0] === b); return f && k ? { who:f[0], item:k } : null; };
+const loadImg = src => new Promise((ok,no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function poster(n) {
+  const w = wanted(catches[n]); if (!w) return;
+  try {
+    const [face,thing] = await Promise.all([loadImg(`img/travelers/${w.who}.webp`),loadImg(`img/icons/${w.item}.webp`),document.fonts.load("700 80px Fredoka")]);
+    const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = 1080; c.height = 1440;
+    const text = (t,y,size,color="#4A2B0F") => { do x.font = `700 ${size}px Fredoka,sans-serif`; while (x.measureText(t).width > 920 && (size -= 4) > 20); x.fillStyle = color; x.fillText(t,540,y); };
+    x.textAlign = "center"; x.fillStyle = "#F2DDB0"; x.fillRect(0,0,1080,1440);
+    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(120,80,30,${Math.random()*.1})`; x.fillRect(Math.random()*1080,Math.random()*1440,2 + Math.random()*7,2 + Math.random()*7); }
+    x.strokeStyle = "#4A2B0F"; x.lineWidth = 14; x.strokeRect(36,36,1008,1368); x.lineWidth = 4; x.strokeRect(60,60,960,1320);
+    text("WANTED",250,190); x.fillStyle = "#4A2B0F"; x.fillRect(238,298,604,604); x.drawImage(face,250,310,580,580);
+    x.save(); x.translate(800,850); x.rotate(.15); x.fillStyle = "#FFFDF6"; x.beginPath(); x.arc(0,0,140,0,7); x.fill(); x.lineWidth = 10; x.stroke();
+    const k = 190/Math.max(thing.width,thing.height); x.drawImage(thing,-thing.width*k/2,-thing.height*k/2,thing.width*k,thing.height*k); x.restore();
+    text(`THE ${w.who.toUpperCase()}`,1060,90); text(`Tried to sneak in ${ITEMS[w.item][1]}!`,1150,60,"#BF2424"); text("Reward: 1 gold star",1235,52); text("streetanomaly.pages.dev",1335,42);
+    const blob = await new Promise(ok => c.toBlob(ok,"image/png")); if (here() !== "passport") return;
+    posterFile = new File([blob],`wanted-${w.who}-${w.item}.png`,{type:"image/png"});
+    if (posterURL) URL.revokeObjectURL(posterURL); posterURL = URL.createObjectURL(blob);
+    const can = navigator.canShare?.({files:[posterFile]});
+    ask(`<div class="stack center"><img class="poster" src="${posterURL}" alt="Wanted poster: the ${w.who} tried to sneak in ${ITEMS[w.item][1]}">${can ? btn("postershare","📤 Share poster","sun") : ""}<a class="big blue" style="text-decoration:none" href="${posterURL}" download="${posterFile.name}">💾 Save picture</a>${btn("resume","Close")}</div>`);
+  } catch { toast("The poster did not load. Try again."); }
+}
+async function postershare() { try { await navigator.share({files:[posterFile]}); } catch (e) { if (e.name !== "AbortError") toast("Sharing did not work. Tap Save picture."); } }
 function buy(id) {
   const [,e,,,price,type,val] = SHOP.find(s => s[0] === id);
   if (price && !owned.includes(id)) { if (coins < price) return; coins -= price; owned.push(id); save("rr_coins",coins); save("rr_items",owned); sfx("toy"); }
@@ -655,22 +720,22 @@ const ACT = {
   qpick: i => { if (Q.open) QUIZ[Q.i].ok.includes(+i) ? qRight() : qWrong(); }, qnum: () => { if (Q.open && QUIZ[Q.i].num) qRight(); },
   qskip: () => { if (Q.skips && Q.open) { Q.skips--; Q.open = false; Q.i++; if (FLAGS.includes(Q.i) && Q.flag < Q.i) { Q.flag = Q.i; toast("🚩 Place saved!"); } draw(); } },
   qretry: () => { dlg.close(); draw(); }, qagain: () => { Q.i = Q.flag; Q.lives = 3; dlg.close(); draw(); },
-  back, pause, share, copy: () => copyText(scorecard()), next, start: () => start(false), daily: () => start(true), go: r => go(r),
+  back, pause, share, copy: () => copyText(scorecard()), next, start: () => start(false), challenge: () => start(false,pickCode()), poster, postershare, daily: () => start(true), go: r => go(r),
   help: () => { step = 0; go("help"); }, step: d => { if (+d < 0 && step === 0) return back(); step = Math.min(HELP.length-1, step + +d); draw(); },
   town: id => { town = TOWNS[id-1]; go("setup"); },
   near: d => { town = TOWNS[(TOWNS.indexOf(town) + +d + TOWNS.length) % TOWNS.length]; redrawKeepFocus("near:" + d); },
-  set: (k,v) => { set[k] = v; save("rr_settings",set); applyDevice(); if (k === "hints" && G && !G.daily) G.hints = v === "on"; redrawKeepFocus(`set:${k}:${v}`); },
+  set: (k,v) => { set[k] = v; save("rr_settings",set); applyDevice(); if (k === "hints" && G && !G.daily && !G.code) G.hints = v === "on"; redrawKeepFocus(`set:${k}:${v}`); },
   tab: v => { tab = v; draw(); }, buy,
   look: () => {
     const t = G.q[G.i], hid = t.items.find(i => i.in); if (G.state !== "wait" || t.open || !hid) return;
     const L = QUIPS[hid.in].filter(x => x !== G.quip); t.open = true; G.quip = t.quip = L[Math.floor(Math.random()*L.length)];
-    sfx(hid.in === "bag" ? "zip" : "rustle"); draw();
+    sfx(hid.in === "bag" ? "zip" : "rustle"); G.reveal = true; draw(); G.reveal = false; sparkle($(".thing.reveal"));
   },
   toy: () => { sfx("toy"); const t = $(".toy"); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); },
   choose: v => choose(v === "yes"), resume: () => dlg.close(), swapok: () => { dlg.close(); G.state = "wait"; draw(); },
-  restart: () => { dlg.close(); const d = G.daily; if (d) heldDay = G.day; else town = G.town; start(d); },
+  restart: () => { dlg.close(); const d = G.daily; if (d) heldDay = G.day; else if (!G.code) town = G.town; start(d,G.code); },
   leave: r => { dlg.close(); go(r); },
-  again: () => { if (last.daily) heldDay = last.day; else town = last.town; start(last.daily); },
+  again: () => { if (last.daily) heldDay = last.day; else if (!last.code) town = last.town; start(last.daily,last.code); },
   tryhard: () => { town = last.town; set.level = "hard"; save("rr_settings",set); go("setup",true); },
   nexttown: () => { town = TOWNS[TOWNS.indexOf(last.town)+1]; go("setup",true); },
   reset: () => ask(`<div class="stack center"><h2>Erase everything?</h2><p>Your stars, stamps, found items and shop items will be gone. You cannot undo this.</p>${btn("resume","No, keep them","go")}${btn("erase","Yes, erase","stop")}</div>`),
