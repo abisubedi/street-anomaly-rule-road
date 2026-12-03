@@ -15,23 +15,27 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/fredoka.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-:root { --navy:#14213D; --sky:#DDF0FB; --paper:#FFFDF6; --ink:#14213D; --soft:#45526E; --line:#B9C6DA; --sun:#FFD23F; --go:#0B7541; --stop:#BF2424; --blue:#155FA8; }
+@font-face { font-family:Fredoka; src:url(fonts/fredoka.ttf) format("truetype"); font-weight:300 700; font-display:swap; }
+:root { --navy:#14213D; --sky:#DDF0FB; --paper:#FFFDF6; --ink:#14213D; --soft:#45526E; --line:#B9C6DA; --sun:#FFD23F; --go:#0B7541; --stop:#BF2424; --blue:#155FA8;
+  --fun:Fredoka,"Chalkboard SE","Comic Sans MS","Comic Neue",casual,"Trebuchet MS",sans-serif; --read:Fredoka,ui-rounded,"SF Pro Rounded",Nunito,"Trebuchet MS",Verdana,sans-serif; }
 * { box-sizing:border-box; margin:0; }
 html { font-size:100%; -webkit-text-size-adjust:100%; height:100%; }
 html[data-text="large"] { font-size:118%; }
 html[data-text="xl"] { font-size:136%; }
-body { height:100%; height:100dvh; background:var(--sky); color:var(--ink); font:500 1.0625rem/1.4 Verdana, "Segoe UI", system-ui, sans-serif; overflow:hidden; overscroll-behavior:none; }
+body { height:100%; height:100dvh; background:var(--sky); color:var(--ink); font:500 1.1rem/1.4 var(--read); font-synthesis:none; letter-spacing:.01em; overflow:hidden; overscroll-behavior:none; }
 button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 :focus-visible { outline:4px solid #E08A00; outline-offset:2px; }
 h1,h2,h3 { line-height:1.15; }
+h1,h2,h3,.big,.rule,.ink,.qtext,.qbtn,#bar button,legend { font-family:var(--fun); }
 #app { height:100%; display:flex; flex-direction:column; max-width:640px; margin:0 auto; background:var(--sky);
   padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); }
 #bar { flex:none; display:flex; align-items:center; gap:8px; background:var(--navy); color:#fff; padding:calc(6px + env(safe-area-inset-top)) 10px 6px; min-height:60px; }
 #bar h1 { flex:1; min-width:0; font-size:1.1rem; overflow-wrap:anywhere; }
 #bar button { flex:none; min-height:48px; min-width:48px; padding:0 12px; border:2px solid #7F92B8; border-radius:12px; background:#22335A; color:#fff; font-weight:700; }
 #bar .stars { flex:none; font-weight:800; white-space:nowrap; }
-#screen { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px calc(18px + env(safe-area-inset-bottom)); }
+#screen { flex:1; min-height:0; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px calc(18px + env(safe-area-inset-bottom)); }
 #screen:focus { outline:none; }
 .stack { display:flex; flex-direction:column; gap:12px; }
 .center { text-align:center; }
@@ -58,8 +62,35 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .row button { min-height:48px; min-width:6rem; border:0; border-radius:12px; background:var(--sun); font-weight:800; padding:6px 10px; }
 .row button:disabled { background:#DCE3EE; color:var(--soft); }
 .ex { display:flex; align-items:center; gap:10px; } .ex span { font-size:1.9rem; white-space:nowrap; }
+/* Opening animation */
+#splash { position:fixed; inset:0; z-index:50; overflow:hidden; background:linear-gradient(#8AD4F5 0 58%,#FFD23F 58% 66%,#7DB956 66%); cursor:pointer; animation:sOut .35s 2.75s forwards; }
+#splash .line { position:absolute; left:0; right:0; bottom:13%; display:flex; justify-content:center; gap:2vw; }
+#splash .line img { width:min(21vw,120px); border:4px solid #fff; border-radius:16px; animation:sHop .5s both cubic-bezier(.2,1.6,.4,1); }
+#splash .gate { position:absolute; left:-4%; bottom:33%; width:108%; height:20px; border:3px solid var(--navy); border-radius:12px; background:repeating-linear-gradient(115deg,#fff 0 34px,#D93030 34px 68px); transform-origin:left; animation:sGate .5s 2s forwards cubic-bezier(.5,-.4,.6,1); }
+#splash .title { position:absolute; left:50%; top:21%; translate:-50% 0; white-space:nowrap; padding:.1em .4em; border:.12em dashed var(--stop); border-radius:.25em; background:#FFFDF6; color:var(--stop); font:900 min(13vw,84px)/1.15 var(--fun); rotate:-6deg; animation:sSlam .32s .95s both cubic-bezier(.3,1.5,.6,1); }
+#splash .tool { position:absolute; left:50%; top:4%; width:min(42vw,230px); translate:-50% 0; animation:sTool 1.1s .35s both; }
+#splash .sub { position:absolute; left:0; right:0; top:43%; text-align:center; color:var(--navy); font:800 1.35rem var(--fun); animation:sIn .3s 1.4s both; }
+#splash .skip { position:absolute; right:14px; bottom:calc(14px + env(safe-area-inset-bottom)); color:#fff; background:var(--navy); border-radius:12px; padding:8px 14px; font-weight:800; }
+@keyframes sHop { from { transform:translateY(60vh) rotate(-25deg); } }
+@keyframes sGate { to { transform:rotate(-70deg); } }
+@keyframes sSlam { from { transform:scale(3); opacity:0; } }
+@keyframes sTool { 0% { transform:translateY(-70vh); } 50%,62% { transform:translateY(8vh); } 100% { transform:translateY(-70vh); } }
+@keyframes sIn { from { opacity:0; transform:translateY(12px); } } @keyframes sOut { to { opacity:0; visibility:hidden; } }
+.shake { animation:shake .35s; } @keyframes shake { 20%,60% { transform:translateX(-9px); } 40%,80% { transform:translateX(9px); } }
+.card.enter { animation:enter .28s cubic-bezier(.2,1.4,.5,1); } @keyframes enter { from { transform:translateX(70%) rotate(8deg); opacity:0; } }
+/* Trick Test */
+.qtop { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:800; }
+.qtop button { min-height:48px; padding:0 12px; border:3px solid var(--navy); border-radius:14px; background:var(--sun); font:800 1rem var(--fun); }
+.qtop button:disabled { background:#DCE3EE; border-color:var(--line); color:var(--soft); }
+.qtext { font-size:1.45rem; font-weight:800; line-height:1.2; text-align:center; animation:enter .3s; }
+.qbox { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center; position:relative; min-height:190px; touch-action:manipulation; }
+.qbtn { min-height:64px; flex:1 1 44%; max-width:100%; padding:8px 10px; border:4px solid var(--navy); border-radius:18px; background:#fff; font-size:1.2rem; font-weight:800; box-shadow:0 5px 0 var(--navy); }
+.qbtn:active { transform:translateY(4px); box-shadow:none; }
+.qpic { height:84px; width:84px; object-fit:contain; border-radius:14px; pointer-events:none; vertical-align:middle; }
+.qfree { position:absolute; border:0; background:none; padding:4px; touch-action:none; min-width:56px; min-height:56px; }
+.bomb { font:900 1.5rem var(--fun); color:var(--stop); animation:hop 1s infinite; }
 /* Play */
-#screen.playing { overflow:auto; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; }
+#screen.playing { overflow:hidden auto; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; }
 .hud { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:800; }
 .time { height:12px; background:#fff; border:2px solid var(--navy); border-radius:9px; overflow:hidden; }
 .time i { display:block; height:100%; width:100%; background:var(--blue); transform-origin:left; }
@@ -70,7 +101,7 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .thing .ic { height:2.1em; width:2.1em; } .tile .ic { height:1.7em; width:1.7em; } .toy .ic { height:44px; width:44px; }
 .moment { height:8.5rem; max-width:100%; aspect-ratio:1; border-radius:18px; } .stamp { height:9rem; aspect-ratio:1; } .tile .stamp { height:5.5rem; }
 .tile.gold { border-color:#A87400; background:#FFF3C4; }
-.hero { display:block; width:100%; aspect-ratio:40/21; object-fit:cover; border-radius:18px; margin-bottom:8px; }
+.hero { display:block; width:100%; aspect-ratio:40/21; max-height:20vh; object-fit:cover; object-position:50% 80%; border-radius:18px; margin-bottom:8px; }
 .say { background:#fff; border:2px solid var(--line); border-radius:14px; padding:4px 12px; text-align:center; }
 .things { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:48px; align-items:center; }
 .thing { background:#EAF1FB; border-radius:12px; padding:6px 10px; font-weight:700; white-space:nowrap; }
@@ -279,10 +310,10 @@ function makeQueue(tw,n,rand,second) {
 }
 
 // ---------- Screens and navigation (the phone's own back button works too) ----------
-const TITLES = { home:"Rule Road", help:"How to play", towns:"Choose a town", setup:"Game setup", play:"", result:"Results", passport:"My passport", shop:"Shop", settings:"Settings" };
-const PARENT = { help:"home", towns:"home", setup:"towns", play:"setup", result:"home", passport:"home", shop:"home", settings:"home" };
-let trail = [], step = 0, tab = "stamps", G = null, last = null;
-const here = () => { const r = location.hash.slice(1); return TITLES[r] === undefined || (r === "play" && !G) || (r === "result" && !last) ? "home" : r; };
+const TITLES = { home:"Rule Road", quizstart:"Trick Test", quiz:"Trick Test", help:"How to play", towns:"Choose a town", setup:"Game setup", play:"", result:"Results", passport:"My passport", shop:"Shop", settings:"Settings" };
+const PARENT = { quizstart:"home", quiz:"quizstart", help:"home", towns:"home", setup:"towns", play:"setup", result:"home", passport:"home", shop:"home", settings:"home" };
+let trail = [], step = 0, tab = "stamps", G = null, last = null, Q = null, qStop = [];
+const here = () => { const r = location.hash.slice(1); return TITLES[r] === undefined || (r === "play" && !G) || (r === "result" && !last) || (r === "quiz" && !Q) ? "home" : r; };
 function go(r,replace) {
   if (here() === r && location.hash) return draw();
   if (replace) { trail.pop(); location.replace("#" + r); } else location.hash = r;
@@ -296,11 +327,13 @@ addEventListener("hashchange", () => {
 const btn = (act,label,cls="plain",extra="") => `<button class="big ${cls}" data-act="${act}" ${extra}>${label}</button>`;
 function draw() {
   const r = here(), s = $("#screen");
+  qStop.forEach(f => f()); qStop = [];
   $("#bar").innerHTML = (r === "home" ? "" : `<button data-act="back" aria-label="Back">◀<span class="word"> Back</span></button>`) +
     `<h1>${r === "play" ? esc(G.town.name) : TITLES[r]}</h1>` +
     (r === "play" ? `<button data-act="pause" aria-label="Pause">⏸<span class="word"> Pause</span></button>` : `<span class="stars">⭐ ${coins}</span>` + (r === "home" ? "" : `<button data-act="go:home" aria-label="Home">🏠</button>`));
   s.className = r === "play" ? "playing" : "";
   s.innerHTML = SCREENS[r]();
+  if (r === "quiz") mountQuiz();
   if (r === "play") { bindSwipe(); tickBar(); if (G.state === "wrong") showWrong(); else if (G.state === "swap") showSwap(); }
 }
 const optionHTML = (defs) => Object.entries(defs).map(([k,[label,vals]]) => `<fieldset class="panel"><legend>${label}</legend><div class="opts">` +
@@ -318,9 +351,17 @@ const HELP = [
   ["🧠 " + icon("badge"),"Want it harder?","Pick Hard in game setup. Each town then has 2 rules. Say no if a traveler breaks either rule. Win to turn the stamp gold."]
 ];
 const SCREENS = {
+  quizstart: () => `<div class="stack center"><div>${pic("moments/not-quite","moment")}</div><h2>${QUIZ.length} silly, sneaky questions</h2>
+    <p>Read every word. The answer may be a trick!</p><div class="panel stack"><p>❤️ You get 3 hearts. A wrong answer costs 1.</p><p>⏭️ A skip lets you jump past 1 question.</p><p>💣 A bomb means you have ${qTime} seconds.</p><p>🚩 Flags at questions 10 and 18 save your place until you close the game.</p></div>
+    ${Q && Q.i > 0 ? btn("go:quiz",`▶ Keep going: question ${Q.i+1}`,"go") : ""}${btn("qstart",Q && Q.i > 0 ? "🔄 Start from question 1" : "▶ Start",Q && Q.i > 0 ? "plain" : "go")}
+    ${optionHTML({bombs:["Bombs",[["on","💣 On"],["off","🧸 Off"]]]})}<p>Best so far: <b>${Math.min(qBest,QUIZ.length)} of ${QUIZ.length}</b></p></div>`,
+  quiz: () => { const x = QUIZ[Q.i];
+    return `<div class="stack"><div class="qtop"><button data-act="qnum">Question ${Q.i+1}</button><span aria-label="${Q.lives} hearts left">${"❤️".repeat(Q.lives)}${"🤍".repeat(3-Q.lives)}</span><button data-act="qskip" aria-label="Skip. You have ${Q.skips}" ${Q.skips && Q.i < QUIZ.length-1 ? "" : "disabled"}>⏭️ ${Q.skips}</button></div>
+    ${x.bomb && set.bombs !== "off" ? `<div class="center bomb">💣 <span id="qb">${qTime}</span></div>` : ""}<p class="qtext">${x.q}</p><div class="qbox" id="qbox">${(x.a || []).map((a,i) => `<button class="qbtn" data-act="qpick:${i}" ${x.style ? `style="${x.style[i]}"` : ""}>${a}</button>`).join("")}</div></div>`; },
   home: () => `<div class="stack center"><div><img class="hero" src="img/hero.webp" alt="A cat officer is surprised by a fox in a giant top hat"><h2>Passport Patrol</h2><p>Each town has one strange rule.<br>Who can come in? You decide!</p></div>
     ${G ? btn("go:play",`▶ Keep playing ${esc(G.town.name)}`,"go") : ""}
     ${btn("go:setup",`▶ Play ${esc(town.name)}`,G ? "plain" : "sun")}
+    ${btn("go:quizstart",`🤪 Trick Test${qBest ? ` ${Math.min(qBest,QUIZ.length)}/${QUIZ.length}` : ""}`,"stop")}
     ${btn("go:towns","🗺️ Choose a town","blue")}
     ${btn("daily",`📅 Today's challenge${load("rr_daily","") === today() ? " ✓ Done" : ""}`,"blue")}
     <div class="two">${btn("help","❓ How to play")}${btn("go:passport",`📖 Passport ${stamps.length}/${TOWNS.length}`)}${btn("go:shop","🏪 Shop")}${btn("go:settings","⚙️ Settings")}</div>
@@ -348,7 +389,7 @@ const SCREENS = {
     return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy" data-act="toy" aria-label="Desk toy">${toyPic()}</button></div>
     <div class="rule">${parts(r).map(sign).join("<br>")}${r.kind === "vip" ? `<br><small>Gold badge ${icon("badge")} = ${r.second ? "balloon is OK" : "let in"}</small>` : ""}</div>
     ${G.speed ? `<div class="time" aria-hidden="true"><i id="tb"></i></div>` : ""}
-    <div class="booth"><div class="card" id="card"${bg}>${r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
+    <div class="booth"><div class="card${G.fresh ? " enter" : ""}" id="card"${bg}>${r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
     ${G.ink ? `<div class="ink ${G.ink} ${skin}">${G.ink === "yes" ? "LET IN" : "NO ENTRY"}</div>` : ""}</div></div>
     <div class="two choose">${btn("choose:no","✋ Say no","stop")}${btn("choose:yes","✅ Let in","go")}</div>`; },
   result: () => { const L = last, i = TOWNS.indexOf(L.town);
@@ -364,6 +405,80 @@ const SCREENS = {
     return `<div class="panel row"><span class="emoji" style="font-size:2rem">${shopPic(id)}</span><div><b>${n}</b><br><span class="soft">${kind}</span></div><button data-act="buy:${id}" ${on || (!have && coins < price) ? "disabled" : ""}>${on ? "In use" : have ? "Use" : `⭐ ${price}`}</button></div>`; }).join("") + `</div>`,
   settings: () => `<div class="stack"><h2>This device</h2>${optionHTML(DEVICE)}<h2>The game</h2>${optionHTML(OPTIONS)}${btn("reset","🗑️ Erase my progress")}</div>`
 };
+
+// ---------- Trick Test ----------
+const qTime = 10, who = n => pic("travelers/" + n,"qpic",n), thing = n => pic("icons/" + n,"qpic",n === "food" ? "pizza" : n);
+let qBest = Number(load("rr_quiz",0)) || 0;
+const later = (f,ms) => { const t = setTimeout(f,ms); qStop.push(() => clearTimeout(t)); };
+const every = (f,ms) => { const t = setInterval(f,ms); qStop.push(() => clearInterval(t)); };
+function add(box,html,css,cls="qfree",label="") { const b = document.createElement("button"); b.className = cls; b.style.cssText = css; b.innerHTML = html; if (label) b.setAttribute("aria-label",label); box.append(b); return b; }
+// Drag with a finger or mouse, or move with the arrow keys.
+function dragger(el,moved) {
+  let x = 0, y = 0, s = null; const put = () => { el.style.transform = `translate(${x}px,${y}px)`; };
+  el.onpointerdown = e => { s = [e.clientX-x,e.clientY-y]; el.setPointerCapture(e.pointerId); };
+  el.onpointermove = e => { if (s) { x = e.clientX-s[0]; y = e.clientY-s[1]; put(); } };
+  el.onpointerup = el.onpointercancel = () => { if (s) { s = null; moved(); } };
+  el.onkeydown = e => { const d = {ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key]; if (d) { e.preventDefault(); x += d[0]; y += d[1]; put(); moved(); } };
+}
+const hits = (a,b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.left < q.right && p.right > q.left && p.top < q.bottom && p.bottom > q.top; };
+// Each question: q = text, a = answers, ok = right answer numbers (from 0), no = message after a wrong answer, bomb = timed.
+const QUIZ = [
+  { q:"The rule is: No hats. Who can come in?", a:[who("cat") + " with a hat",who("dog") + " with a hat",who("fox") + " with a book"], ok:[2], no:"Hats are not allowed. Look for someone without one." },
+  { q:"Tap the biggest button.", a:["BIGGEST","BIG","small"], style:["flex:0 0 auto;min-height:52px;font-size:.9rem","flex:0 0 auto;min-height:56px","flex:1 1 100%;min-height:110px"], ok:[2], no:"Look at the size of the button, not the word on it." },
+  { q:"What is at the end of the road?", a:["A gate","The letter D","A town","A goat"], ok:[1], no:"Look at how the word “road” is spelled." },
+  { q:"Tap the red button.", a:["Red","Blue","Green"], style:["background:#155FA8;color:#fff","background:#0B7541;color:#fff","background:#BF2424;color:#fff"], ok:[2], no:"Look at the color of the button, not the word." },
+  { q:"Stamp the passport 10 times!", bomb:1, no:"Too slow! Tap the stamp faster.", make:(box,win) => { let n = 0; const b = add(box,thing("stamp-plain") + "<br><b>0 of 10</b>","","qbtn","Stamp"); b.onclick = () => { b.querySelector("b").textContent = `${++n} of 10`; sfx("stamp"); if (n === 10) win(); }; } },
+  { q:"Do not tap anything for 5 seconds.", no:"You tapped! Keep your hands off the screen.", make:(box,win,lose) => { box.innerHTML = `<button class="qbtn">Tap me!</button><button class="qbtn">Free pizza!</button>`; box.onclick = lose; later(win,5000); } },
+  { q:"Tap the question number.", a:["6","7","8","9"], ok:[], num:1, no:"These are only answers. Where is the question's own number on the screen?" },
+  { q:"Which bag is the heaviest?", a:["1 kilo of bricks","2 kilos of feathers","1 kilo of gold"], ok:[1], no:"2 kilos is more than 1 kilo, even if it is feathers." },
+  { q:"No balloons! Drag the balloon off the robot.", no:"", make:(box,win) => { box.innerHTML = `<div>${pic("travelers/robot","qpic","robot")}</div>`; const b = add(box,thing("balloon"),"left:calc(50% - 46px);top:60px","qfree","Balloon. Move it with the arrow keys."); dragger(b,() => { if (!hits(b,box.firstChild)) win(); }); } },
+  { q:"A rooster lays an egg on the border. Which town gets the egg?", a:["Leashville","Crown City","No town"], ok:[2], no:"Roosters do not lay eggs. Hens do!" },
+  { q:"What was the right button in question 2?", a:["BIGGEST","BIG","small"], ok:[2], no:"Think back. The biggest button had a funny word on it." },
+  { q:"Tap the travelers from smallest to biggest.", no:"Start with the smallest picture. End with the biggest one.", make:(box,win,lose) => { let n = 0; [["panda",110,2],["frog",56,0],["monkey",82,1]].forEach(([w,z,o]) => { const b = add(box,`<img src="img/travelers/${w}.webp" alt="${w}" style="width:${z}px;border-radius:12px;pointer-events:none">`,"position:static"); b.onclick = () => { if (o !== n) return lose(); b.style.opacity = .3; b.disabled = true; sfx("pop"); if (++n === 3) win(); }; }); } },
+  { q:"Which months have 28 days?", a:["Only February","None","All 12"], ok:[2], no:"Every month has at least 28 days!" },
+  { q:"It is dark. Find the fox.", no:"", make:(box,win) => { box.style.cssText = "background:#0B1428;border-radius:18px;height:270px"; ["cat","rabbit","fox","dog"].sort(() => Math.random() - .5).forEach((w,i) => { const b = add(box,who(w),`left:${i%2 ? 56 : 8}%;top:${i < 2 ? 15 : 150}px;opacity:.06`,"qfree",w); b.onclick = () => { if (w === "fox") win(); else { b.style.opacity = 1; sfx("pop"); } }; }); box.onpointermove = e => { [...box.children].forEach(c => { const p = c.getBoundingClientRect(), d = Math.hypot(e.clientX-p.left-46,e.clientY-p.top-46); c.style.opacity = d < 75 ? 1 : .06; }); }; box.style.touchAction = "none"; } },
+  { q:"How many cats are on this screen?", a:["2 " + who("cat"),"3","4","5"], pre:`${who("cat")}${who("dog")}${who("cat")}${who("fox")}${who("cat")}`, ok:[2], no:"Look at the buttons too. A cat is hiding on one." },
+  { q:"Wait for green, then tap!", no:"Too early! Wait until the button is green.", make:(box,win,lose) => { const b = add(box,"Wait","background:#BF2424;color:#fff;min-height:120px","qbtn"); let go = false; later(() => { go = true; b.style.background = "#0B7541"; b.textContent = "Tap!"; },2200 + Math.random()*2000); b.onclick = () => go ? win() : lose(); } },
+  { q:"Read this backward: TAC. Who is it?", a:[who("dog"),who("cat"),who("frog")], ok:[1], no:"Read the letters from right to left." },
+  { q:"Catch the rabbit!", bomb:1, no:"The rabbit got away. Try again!", make:(box,win) => { box.style.height = "280px"; const b = add(box,who("rabbit"),"left:35%;top:80px;transition:left .2s,top .2s","qfree","rabbit"); every(() => { b.style.left = Math.random()*70 + "%"; b.style.top = Math.random()*180 + "px"; },800); b.onpointerdown = win; b.onclick = win; } },
+  { q:"The rule is: Hats only. Help the cat follow the rule.", no:"", make:(box,win) => { box.style.height = "240px"; const c = document.createElement("div"); c.innerHTML = who("cat"); c.style.cssText = "position:absolute;right:8%;top:120px"; box.append(c); const h = add(box,thing("hat"),"left:5%;top:10px","qfree","Hat. Move it to the cat with the arrow keys."); dragger(h,() => { if (hits(h,c)) win(); }); } },
+  { q:"Tap a wrong answer. 2 + 2 = ?", a:["4","5"], ok:[1], no:"4 is the right answer. You need a wrong one!" },
+  { q:"3 travelers are in line. 2 more come. 1 goes home. How many are in line?", a:["3","4","5","6"], ok:[1], no:"3 + 2 is 5. Then take away 1." },
+  { q:"What did the first question not allow?", a:["Phones","Hats","Balloons"], ok:[1], no:"Think back to the cat and dog in question 1." },
+  { q:"Hold the stamp down for 3 seconds.", no:"", make:(box,win) => { const b = add(box,thing("stamp-gold") + "<br><b>Hold</b>","touch-action:none","qbtn","Hold for 3 seconds"); let t; const up = () => { clearTimeout(t); b.querySelector("b").textContent = "Hold"; }, down = () => { clearTimeout(t); b.querySelector("b").textContent = "Keep holding…"; t = setTimeout(win,3000); }; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); down(); }; b.onpointerup = b.onpointercancel = up; b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if (!e.repeat && (e.key === " " || e.key === "Enter")) down(); }; b.onkeyup = b.onblur = up; qStop.push(() => clearTimeout(t)); } },
+  { q:"The rules are: No food. No balloons. Tap everything that breaks a rule.", no:"Only food and balloons break the rules.", make:(box,win,lose) => { let n = 0; ["book","food","teddy","balloon","hat"].forEach(k => { const b = add(box,thing(k),"position:static"); b.onclick = () => { if (k !== "food" && k !== "balloon") return lose(); b.disabled = true; b.style.opacity = .25; sfx("pop"); if (++n === 2) win(); }; }); } },
+  { q:"Last one! Let everyone in. Tap all 8!", bomb:1, no:"Time ran out. Tap all 8 travelers.", make:(box,win) => { let n = 0; FOLK.map(f => f[0]).sort(() => Math.random() - .5).forEach(w => { const b = add(box,who(w),"position:static"); b.onclick = () => { b.disabled = true; b.style.opacity = .2; sfx("pop"); if (++n === 8) win(); }; }); } }
+];
+const FLAGS = [0,9,17];
+function mountQuiz() {
+  if (Q.lives <= 0) { Q.lives = 3; Q.i = Q.flag; return draw(); }
+  const x = QUIZ[Q.i], box = $("#qbox"); Q.open = true;
+  if (x.pre) box.insertAdjacentHTML("afterbegin",`<div>${x.pre}</div>`);
+  if (x.make) x.make(box,qRight,qWrong);
+  if (x.bomb && set.bombs !== "off") { let t = qTime; every(() => { if (document.hidden || dlg.open) return; $("#qb").textContent = --t; if (t <= 0) qWrong(); else if (t < 4) sfx("pop"); },1000); }
+}
+function qRight() {
+  if (!Q || !Q.open || here() !== "quiz") return; Q.open = false;
+  Q.i++; sfx("yes");
+  if (Q.i > qBest) { qBest = Q.i; save("rr_quiz",qBest); coins++; if (qBest === QUIZ.length) coins += 25; save("rr_coins",coins); }
+  if (Q.i >= QUIZ.length) { Q = null; qStop.forEach(f => f()); qStop = []; confetti(); return ask(`<div class="stack center"><div>${pic("moments/win","moment")}</div><h2>You beat the Trick Test!</h2><p>All ${QUIZ.length} questions. Amazing!</p>${btn("leave:home","🏠 Home","go")}</div>`); }
+  if (FLAGS.includes(Q.i) && Q.flag < Q.i) { Q.flag = Q.i; Q.skips++; toast("🚩 Place saved! You also got 1 skip."); confetti(); }
+  draw(); $("#screen").scrollTop = 0;
+}
+function qWrong() {
+  if (!Q || !Q.open || here() !== "quiz") return; Q.open = false;
+  qStop.forEach(f => f()); qStop = []; Q.lives--; sfx("no");
+  const a = $("#app"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
+  ask(Q.lives > 0 ? `<div class="stack center"><div>${pic("moments/not-quite","moment")}</div><h2>Tricked you!</h2><p>${QUIZ[Q.i].no}</p>${btn("qretry","Try again ▶","sun")}</div>`
+    : `<div class="stack center"><div>${pic("moments/try-again","moment")}</div><h2>Out of hearts!</h2><p>${QUIZ[Q.i].no}</p><p>You reached question <b>${Q.i+1}</b>.</p>${btn("qagain",`🔄 Again from question ${Q.flag+1}`,"sun")}${btn("leave:home","🏠 Home")}</div>`);
+}
+// ---------- Opening animation: plays once each time the game opens; tap to skip ----------
+function splash() {
+  if (here() !== "home" || set.motion === "off" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const d = document.createElement("div"); d.id = "splash"; d.setAttribute("aria-hidden","true");
+  d.innerHTML = `<div class="line">${["cat","frog","robot","fox"].map((w,i) => `<img src="img/travelers/${w}.webp" alt="" style="animation-delay:${i*.13}s">`).join("")}</div><div class="gate"></div><div class="title">RULE ROAD</div><img class="tool" src="img/icons/stamp-plain.webp" alt=""><div class="sub">Who gets in? You decide!</div><div class="skip">Tap to skip</div>`;
+  const end = () => d.remove(); d.onclick = end; addEventListener("keydown",end,{once:true}); document.body.append(d); setTimeout(end,3150);
+}
 
 // ---------- Playing ----------
 function start(daily) {
@@ -399,9 +514,9 @@ function showSwap() { ask(`<div class="stack center"><div>${pic("moments/new-rul
 function next() {
   if (dlg.open && G.state === "wrong") dlg.close();
   if (G.lives <= 0 || G.i >= G.q.length-1) return finish();
-  G.i++; G.ink = ""; G.left = G.speed; G.state = "wait";
+  G.i++; G.fresh = true; G.ink = ""; G.left = G.speed; G.state = "wait";
   if (G.swap && G.i === G.q.length/2) { G.rule = {...G.rule, kind:G.rule.kind === "ban" ? "only" : "ban"}; G.state = "swap"; }
-  if (here() === "play") draw();
+  if (here() === "play") { draw(); if (G) G.fresh = false; }
 }
 function finish() {
   const win = G.lives > 0, rating = Math.max(1, 3 - (G.q.length - G.right)), newStamp = win && G.players === 1 && !stamps.includes(G.town.name);
@@ -418,7 +533,7 @@ function finish() {
 }
 const dlg = $("#dlg");
 function ask(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
-dlg.addEventListener("cancel", e => { if (G && (G.state === "wrong" || G.state === "swap")) e.preventDefault(); });
+dlg.addEventListener("cancel", e => { if (here() === "quiz" || location.hash === "#quiz" || (G && (G.state === "wrong" || G.state === "swap"))) e.preventDefault(); });
 function pause() { if (G.state === "wait") ask(`<div class="stack center"><h2>Paused</h2><p>${ruleLong(G.rule)}</p>${btn("resume","▶ Keep playing","go")}${btn("restart","🔄 Start over")}${btn("leave:towns","🗺️ Choose a town")}${btn("leave:settings","⚙️ Settings")}${btn("leave:home","🏠 Home")}</div>`); }
 function tickBar() { const b = $("#tb"); if (b) { b.style.transform = `scaleX(${Math.max(0,G.left/G.speed)})`; b.style.background = G.left < 3 ? "var(--stop)" : ""; } }
 setInterval(() => {
@@ -445,6 +560,10 @@ function buy(id) {
 }
 function redrawKeepFocus(sel) { const y = $("#screen").scrollTop; draw(); $("#screen").scrollTop = y; document.querySelector(`[data-act="${sel}"]`)?.focus({preventScroll:true}); }
 const ACT = {
+  qstart: () => { Q = { i:0, lives:3, skips:1, flag:0 }; go("quiz"); },
+  qpick: i => QUIZ[Q.i].ok.includes(+i) ? qRight() : qWrong(), qnum: () => { if (QUIZ[Q.i].num) qRight(); },
+  qskip: () => { if (Q.skips && Q.open) { Q.skips--; Q.open = false; Q.i++; if (FLAGS.includes(Q.i) && Q.flag < Q.i) { Q.flag = Q.i; toast("🚩 Place saved!"); } draw(); } },
+  qretry: () => { dlg.close(); draw(); }, qagain: () => { Q.i = Q.flag; Q.lives = 3; dlg.close(); draw(); },
   back, pause, share, next, start: () => start(false), daily: () => start(true), go: r => go(r),
   help: () => { step = 0; go("help"); }, step: d => { if (+d < 0 && step === 0) return back(); step = Math.min(HELP.length-1, step + +d); draw(); },
   town: id => { town = TOWNS[id-1]; go("setup"); },
@@ -460,8 +579,8 @@ const ACT = {
   tryhard: () => { town = last.town; set.level = "hard"; save("rr_settings",set); go("setup",true); },
   nexttown: () => { town = TOWNS[TOWNS.indexOf(last.town)+1]; go("setup",true); },
   reset: () => ask(`<div class="stack center"><h2>Erase everything?</h2><p>Your stars, stamps, found items and shop items will be gone. You cannot undo this.</p>${btn("resume","No, keep them","go")}${btn("erase","Yes, erase","stop")}</div>`),
-  erase: () => { ["rr_coins","rr_stamps","rr_mugs","rr_items","rr_best","rr_toy","rr_stamp_skin","rr_daily"].forEach(k => { delete mem[k]; try { localStorage.removeItem(k); } catch {} });
-    coins = 0; stamps = []; catches = []; owned = []; best = {}; toy = "🌵"; skin = ""; G = last = null; town = TOWNS[0]; dlg.close(); draw(); toast("Progress erased."); }
+  erase: () => { ["rr_coins","rr_stamps","rr_mugs","rr_items","rr_best","rr_toy","rr_stamp_skin","rr_daily","rr_quiz"].forEach(k => { delete mem[k]; try { localStorage.removeItem(k); } catch {} });
+    coins = 0; stamps = []; catches = []; owned = []; best = {}; toy = "🌵"; skin = ""; G = last = Q = null; qBest = 0; town = TOWNS[0]; dlg.close(); draw(); toast("Progress erased."); }
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; const [f,...a] = b.dataset.act.split(":"); ACT[f](...a); });
 function bindSwipe() {
@@ -477,7 +596,7 @@ addEventListener("keydown", e => {
 });
 [...Object.keys(ITEMS),"badge","bag","coat"].forEach(n => { new Image().src = `img/icons/${n}.webp`; });
 ART.travelers.forEach(n => { new Image().src = `img/travelers/${n}.webp`; });
-trail = [here()]; draw();
+trail = [here()]; draw(); splash();
 if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
 </body>
