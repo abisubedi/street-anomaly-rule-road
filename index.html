@@ -3,106 +3,134 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rule Road: Border Rush</title>
+  <title>Rule Road: Passport Patrol (Junior Inspector)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
-      background: #0d0f14;
+      background: #111827;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       height: 100vh;
       overflow: hidden;
-      transition: background 0.1s ease;
     }
 
-    /* Screen shake for visceral failure */
-    .shake { animation: shake 0.25s cubic-bezier(.36,.07,.19,.97) both; }
-    @keyframes shake {
-      10%, 90% { transform: translate3d(-3px, 0, 0); }
-      30%, 70% { transform: translate3d(5px, 0, 0); }
-      50% { transform: translate3d(-5px, 0, 0); }
+    /* Top Navigation & Status */
+    #top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: #1f2937;
+      border-bottom: 2px solid #374151;
     }
-
-    /* HUD */
-    #header { padding: 14px 16px; text-align: center; }
-    .hud-meta { display: flex; justify-content: space-between; max-width: 380px; margin: 0 auto 8px; font-weight: 800; font-size: 0.9rem; color: #8892b0; }
-    #combo-badge { color: #f72585; display: none; }
-    
-    #rule-badge {
-      display: inline-block;
-      background: #e63946;
+    .hud-stat { font-weight: 800; font-size: 0.95rem; }
+    .hearts { color: #ef4444; font-size: 1.1rem; letter-spacing: 2px; }
+    .mute-btn {
+      background: #374151;
+      border: none;
       color: #fff;
-      font-weight: 900;
-      font-size: 1.25rem;
-      padding: 6px 20px;
-      border-radius: 999px;
-      letter-spacing: 1px;
-      box-shadow: 0 4px 14px rgba(230, 57, 70, 0.4);
+      font-size: 1.1rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
     }
-    
+
+    /* Header & Rule Badge */
+    #header { padding: 14px 16px 8px; text-align: center; }
+    .rule-container {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #dc2626;
+      padding: 8px 20px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+    }
+    .forbidden-icon { font-size: 1.6rem; }
+    #rule-text { font-size: 1.15rem; font-weight: 900; letter-spacing: 1px; }
+
     #timer-track {
       width: 100%;
-      max-width: 380px;
+      max-width: 360px;
       height: 10px;
-      background: #1e222d;
-      margin: 12px auto 0;
+      background: #374151;
+      margin: 10px auto 0;
       border-radius: 999px;
       overflow: hidden;
     }
     #timer-bar {
       width: 100%;
       height: 100%;
-      background: #48cae4;
-      transition: width 0.05s linear, background 0.2s ease;
+      background: #38bdf8;
+      transition: width 0.05s linear;
     }
-    #timer-bar.urgent { background: #e63946; }
+    #training-badge {
+      display: none;
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
 
-    /* Center Inspection Booth */
+    /* Central Character Stage */
     #viewport {
       flex: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      position: relative;
     }
     #card {
-      width: 250px;
-      height: 250px;
-      background: radial-gradient(circle, #252a36 0%, #151821 100%);
-      border: 3px solid #363d4e;
-      border-radius: 28px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, #374151 0%, #1f2937 100%);
+      border: 4px solid #4b5563;
+      border-radius: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.5);
-      transition: transform 0.08s ease, border-color 0.1s ease;
+      cursor: pointer;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.4);
+      transition: transform 0.15s ease, border-color 0.2s ease;
     }
+    #card:active { transform: scale(0.96); }
+
     #char-icon {
       font-size: 6.5rem;
       line-height: 1;
-      filter: drop-shadow(0 10px 14px rgba(0,0,0,0.5));
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.4));
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
     #char-sub {
       position: absolute;
-      top: 16px;
-      right: 20px;
-      font-size: 3rem;
+      top: 14px;
+      right: 18px;
+      font-size: 3.2rem;
       line-height: 1;
-      background: rgba(0,0,0,0.55);
+      background: rgba(17, 24, 39, 0.7);
       border-radius: 50%;
       padding: 6px;
-      border: 2px solid rgba(255,255,255,0.25);
-      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
-      animation: popIn 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 3px solid #f87171;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+      animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
     @keyframes popIn {
       from { transform: scale(0.3); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
 
-    /* Decision Controls */
+    .hint-label {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    /* Big Friendly Buttons */
     #controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -116,26 +144,27 @@
     .btn {
       padding: 18px;
       border: none;
-      border-radius: 18px;
+      border-radius: 20px;
       font-size: 1.2rem;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.05s active;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+      transition: transform 0.05s ease;
     }
-    .btn:active { transform: scale(0.96); }
-    .btn-deny { background: #e63946; }
-    .btn-admit { background: #2a9d8f; }
+    .btn:active { transform: translateY(3px); box-shadow: none; }
+    .btn-deny { background: #ef4444; }
+    .btn-admit { background: #10b981; }
 
-    /* Welcome & Game Over Modals */
+    /* Modals (Welcome / Feedback) */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(13, 15, 20, 0.95);
+      background: rgba(17, 24, 39, 0.95);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -143,266 +172,275 @@
       padding: 24px;
     }
     .modal-box {
-      max-width: 340px;
+      max-width: 360px;
       width: 100%;
+      background: #1f2937;
+      border: 2px solid #374151;
+      padding: 24px;
+      border-radius: 24px;
       text-align: center;
     }
-    .stamp-logo {
-      display: inline-block;
-      border: 2px dashed #48cae4;
-      color: #48cae4;
-      font-weight: 900;
-      font-size: 0.75rem;
-      letter-spacing: 2px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 12px;
+    .instruction-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #111827;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      text-align: left;
     }
-    .instruction-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin: 20px 0 24px;
-    }
-    .rule-step {
-      background: #181b24;
-      border: 1px solid #272d3d;
-      border-radius: 12px;
-      padding: 12px 6px;
-      font-size: 0.72rem;
-      color: #a0aec0;
-      font-weight: 700;
-    }
-    .rule-step span { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+    .instruction-card span { font-size: 1.8rem; }
+    .instruction-card p { font-size: 0.85rem; color: #d1d5db; font-weight: 600; }
   </style>
 </head>
-<body id="game-body">
+<body>
 
-  <!-- Welcome / Instruction Screen -->
+  <!-- Top Status Bar -->
+  <div id="top-bar">
+    <div class="hud-stat">⭐ STAMP SCORE: <span id="score-val" style="color: #38bdf8;">0</span></div>
+    <div class="hearts" id="heart-display">❤️❤️❤️</div>
+    <button class="mute-btn" onclick="toggleMute()" id="mute-btn">🔊</button>
+  </div>
+
+  <!-- Welcome / How to Play Screen -->
   <div id="welcome-screen" class="modal">
     <div class="modal-box">
-      <div class="stamp-logo">BORDER INSPECTOR</div>
-      <h1 style="font-size: 2.2rem; font-weight: 900;">RULE ROAD</h1>
-      <p style="color: #8892b0; font-size: 0.9rem; margin-top: 4px;">Each town enforces 1 bizarre law.</p>
+      <div style="font-size: 3rem; margin-bottom: 8px;">🛂</div>
+      <h1 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 4px;">JUNIOR INSPECTOR</h1>
+      <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 18px;">Welcome to Rule Road! Check every traveler carefully.</p>
 
-      <div class="instruction-grid">
-        <div class="rule-step"><span>📜</span>Check Law</div>
-        <div class="rule-step"><span>⏱️</span>React Fast</div>
-        <div class="rule-step"><span>👈 👉</span>Admit / Deny</div>
+      <div class="instruction-card">
+        <span>🚫🎩</span>
+        <p>Look at the <b>Town Rule</b> at the top. The banned item has a slash!</p>
+      </div>
+      <div class="instruction-card">
+        <span>🔍</span>
+        <p><b>Tap the character</b> to take a closer look or bounce them!</p>
+      </div>
+      <div class="instruction-card">
+        <span>✅❌</span>
+        <p>Tap <b>ADMIT</b> if clean, or <b>REJECT</b> if they broke the rule!</p>
       </div>
 
-      <button class="btn btn-admit" style="width: 100%;" onclick="startFromWelcome()">
-        START SHIFT (SPACE)
+      <button class="btn btn-admit" style="width: 100%; margin-top: 12px;" onclick="startPractice()">
+        START WARM-UP (3 HEARTS)
       </button>
     </div>
   </div>
 
-  <!-- HUD -->
+  <!-- Header & Rule -->
   <div id="header">
-    <div class="hud-meta">
-      <span>SCORE: <b id="score-val" style="color:#fff;">0</b></span>
-      <span id="combo-badge">🔥 2x STREAK</span>
-      <span>BEST: <b id="best-val" style="color:#fff;">0</b></span>
+    <div class="rule-container">
+      <span class="forbidden-icon">🚫</span>
+      <span id="rule-icon" style="font-size: 1.5rem;">🎩</span>
+      <span id="rule-text">NO HATS</span>
     </div>
-    <div id="rule-badge">NO HATS</div>
+    <div id="training-badge">✨ TRAINING SHIFT (NO TIMER)</div>
     <div id="timer-track"><div id="timer-bar"></div></div>
   </div>
 
-  <!-- Stage -->
+  <!-- Character Inspection Card -->
   <div id="viewport">
-    <div id="card">
+    <div id="card" onclick="inspectTap()">
       <span id="char-icon">🐱</span>
       <span id="char-sub" style="display: none;">🎩</span>
     </div>
+    <div class="hint-label">💡 Tap character to inspect</div>
   </div>
 
-  <!-- Action Buttons -->
+  <!-- Action Controls -->
   <div id="controls">
-    <button class="btn btn-deny" onclick="decide(false)">✕ REJECT</button>
-    <button class="btn btn-admit" onclick="decide(true)">✓ ADMIT</button>
+    <button class="btn btn-deny" onclick="handleDecision(false)">❌ REJECT</button>
+    <button class="btn btn-admit" onclick="handleDecision(true)">✅ ADMIT</button>
   </div>
 
-  <!-- Busted Overlay -->
-  <div id="overlay" class="modal" style="display: none;">
+  <!-- Shift Complete / Game Over Modal -->
+  <div id="gameover-modal" class="modal" style="display: none;">
     <div class="modal-box">
-      <h1 style="font-size: 3rem; color: #e63946; font-weight: 900;">BUSTED!</h1>
-      <p id="fail-reason" style="color: #cbd5e1; font-size: 1rem; margin: 8px 0 16px;">You let an illegal anomaly enter!</p>
-      <div style="background: #181b24; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-weight: 700;">
-        <span>Cleared: </span><span id="final-score" style="color: #48cae4;">0</span>
-      </div>
-      <button class="btn btn-admit" style="width: 100%;" onclick="startGame()">TRY AGAIN (SPACE)</button>
+      <div id="over-emoji" style="font-size: 3rem; margin-bottom: 8px;">🎉</div>
+      <h2 id="over-title" style="font-size: 1.7rem; font-weight: 900;">SHIFT FINISHED!</h2>
+      <p id="over-msg" style="color: #9ca3af; margin: 8px 0 16px;">You collected 8 Passport Stamps!</p>
+      <button class="btn btn-admit" style="width: 100%;" onclick="startPractice()">PLAY AGAIN</button>
     </div>
   </div>
 
   <script>
-    // --- Synthesized Audio (Web Audio API) ---
+    // --- Gentle Audio Engine (Web Audio API) ---
     let audioCtx = null;
+    let isMuted = false;
+
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
 
-    function playTone(freq, type, duration, slideFreq = null) {
-      if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      if (slideFreq) {
-        osc.frequency.exponentialRampToValueAtTime(slideFreq, audioCtx.currentTime + duration);
-      }
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-btn').textContent = isMuted ? '🔇' : '🔊';
     }
 
-    function soundSuccess(streak) {
-      // Escalating pitch based on combo
-      const baseFreq = Math.min(800, 360 + streak * 30);
-      playTone(baseFreq, 'sine', 0.12, baseFreq + 120);
+    function playNote(freq, type = 'sine', duration = 0.15) {
+      if (isMuted) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
     }
 
-    function soundFail() {
-      // Heavy crunch buzzer
-      playTone(140, 'sawtooth', 0.35, 60);
-    }
+    // Friendly Sound Cues
+    function soundPass() { playNote(523.25, 'sine', 0.12); setTimeout(() => playNote(659.25, 'sine', 0.15), 80); } // C5 -> E5 chime
+    function soundInspect() { playNote(440, 'triangle', 0.08); } // Little pop
+    function soundMistake() { playNote(180, 'sine', 0.25); } // Gentle cartoon bonk
 
-    // --- Game Engine ---
-    let score = 0, streak = 0, highScore = localStorage.getItem('rr_highscore') || 0;
-    let timeLeft = 100, timerId = null, currentHasAnomaly = false, gameStarted = false;
-
+    // --- Game Rules & Characters ---
     const CHARACTERS = ['🐱', '🐶', '🐼', '🦊', '🐸', '🤖', '🐵', '🐰'];
-    const ANOMALIES = [
+    const RULES = [
       { rule: 'NO HATS', icon: '🎩' },
       { rule: 'NO GLASSES', icon: '🕶️' },
       { rule: 'NO CROWNS', icon: '👑' },
-      { rule: 'NO FOOD', icon: '🍕' },
       { rule: 'NO BALLOONS', icon: '🎈' }
     ];
-    let activeLaw = ANOMALIES[0];
 
-    document.getElementById('best-val').textContent = highScore;
+    let lives = 3;
+    let score = 0;
+    let round = 0;
+    let activeLaw = RULES[0];
+    let currentHasAnomaly = false;
+    let timerId = null;
+    let timeLeft = 100;
 
-    function startFromWelcome() {
+    function startPractice() {
       initAudio();
       document.getElementById('welcome-screen').style.display = 'none';
-      gameStarted = true;
-      startGame();
-    }
-
-    function startGame() {
-      initAudio();
-      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('gameover-modal').style.display = 'none';
+      lives = 3;
       score = 0;
-      streak = 0;
-      updateScoreUI();
-      
-      activeLaw = ANOMALIES[Math.floor(Math.random() * ANOMALIES.length)];
-      document.getElementById('rule-badge').textContent = activeLaw.rule;
+      round = 0;
+      updateHud();
       nextTurn();
     }
 
+    function updateHud() {
+      document.getElementById('score-val').textContent = score;
+      document.getElementById('heart-display').textContent = '❤️'.repeat(Math.max(0, lives)) || '💔';
+    }
+
     function nextTurn() {
-      currentHasAnomaly = Math.random() > 0.45;
-      
-      document.getElementById('char-icon').textContent = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
-      
-      const subElem = document.getElementById('char-sub');
-      if (currentHasAnomaly) {
-        subElem.textContent = activeLaw.icon;
-        subElem.style.display = 'block';
-      } else {
-        subElem.textContent = '';
-        subElem.style.display = 'none';
+      round++;
+      // Change town law every 4 turns
+      if (round === 1 || round % 4 === 1) {
+        activeLaw = RULES[Math.floor(Math.random() * RULES.length)];
+        document.getElementById('rule-text').textContent = activeLaw.rule;
+        document.getElementById('rule-icon').textContent = activeLaw.icon;
       }
 
-      // Dynamic flow scaling: speeds up with score
-      const stepDuration = Math.max(1.3, 2.4 - (score * 0.04));
-      const decrement = 100 / (stepDuration * 20);
+      currentHasAnomaly = Math.random() > 0.45;
+      
+      // Random character
+      const char = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+      document.getElementById('char-icon').textContent = char;
 
-      timeLeft = 100;
+      // Anomaly badge
+      const sub = document.getElementById('char-sub');
+      if (currentHasAnomaly) {
+        sub.textContent = activeLaw.icon;
+        sub.style.display = 'block';
+      } else {
+        sub.textContent = '';
+        sub.style.display = 'none';
+      }
+
+      // Warm-up rounds: No timer pressure on turns 1 and 2
+      const isTraining = round <= 2;
+      const trainingBadge = document.getElementById('training-badge');
+      const timerTrack = document.getElementById('timer-track');
+      
+      if (isTraining) {
+        trainingBadge.style.display = 'block';
+        timerTrack.style.display = 'none';
+        clearInterval(timerId);
+      } else {
+        trainingBadge.style.display = 'none';
+        timerTrack.style.display = 'block';
+        startTimer();
+      }
+    }
+
+    function startTimer() {
       clearInterval(timerId);
-      const timerBar = document.getElementById('timer-bar');
-      timerBar.classList.remove('urgent');
-
+      timeLeft = 100;
+      // Generous 3.5s timer for beginners
       timerId = setInterval(() => {
-        timeLeft -= decrement;
-        timerBar.style.width = Math.max(0, timeLeft) + '%';
-
-        if (timeLeft < 30) timerBar.classList.add('urgent');
+        timeLeft -= 1.4;
+        document.getElementById('timer-bar').style.width = Math.max(0, timeLeft) + '%';
         if (timeLeft <= 0) {
-          soundFail();
-          gameOver('Inspection Timed Out!');
+          handleMistake('Out of time! Take a quick look and decide.');
         }
       }, 50);
     }
 
-    function decide(isAdmit) {
-      if (!gameStarted) return;
-      clearInterval(timerId);
-
-      const isCorrect = (isAdmit && !currentHasAnomaly) || (!isAdmit && currentHasAnomaly);
+    // Interactive Inspection Action (Tap or Click character)
+    function inspectTap() {
+      soundInspect();
       const card = document.getElementById('card');
+      const char = document.getElementById('char-icon');
+      
+      // Little cartoon boing animation
+      char.style.transform = 'scale(1.15) rotate(5deg)';
+      card.style.borderColor = '#38bdf8';
+      setTimeout(() => {
+        char.style.transform = 'scale(1) rotate(0deg)';
+        card.style.borderColor = '#4b5563';
+      }, 180);
+    }
+
+    function handleDecision(isAdmit) {
+      clearInterval(timerId);
+      const isCorrect = (isAdmit && !currentHasAnomaly) || (!isAdmit && currentHasAnomaly);
 
       if (isCorrect) {
         score++;
-        streak++;
-        soundSuccess(streak);
-
-        // Visual tactile green pulse
-        card.style.borderColor = '#2a9d8f';
-        setTimeout(() => card.style.borderColor = '#363d4e', 120);
-
-        updateScoreUI();
+        soundPass();
+        updateHud();
         nextTurn();
       } else {
-        soundFail();
-        const reason = isAdmit ? `Admitted illegal contraband: ${activeLaw.icon}` : 'Rejected a law-abiding citizen!';
-        gameOver(reason);
+        const reason = isAdmit 
+          ? `Watch out! That traveler had a forbidden ${activeLaw.icon}!`
+          : `That traveler had no ${activeLaw.icon}! They were safe to enter.`;
+        handleMistake(reason);
       }
     }
 
-    function updateScoreUI() {
-      document.getElementById('score-val').textContent = score;
-      const comboBadge = document.getElementById('combo-badge');
-      if (streak >= 3) {
-        comboBadge.style.display = 'inline';
-        comboBadge.textContent = `🔥 ${streak}x STREAK`;
+    function handleMistake(reason) {
+      soundMistake();
+      lives--;
+      updateHud();
+
+      // Highlight the mistake gently without instant death
+      const card = document.getElementById('card');
+      card.style.borderColor = '#ef4444';
+      setTimeout(() => card.style.borderColor = '#4b5563', 300);
+
+      if (lives <= 0) {
+        clearInterval(timerId);
+        document.getElementById('over-emoji').textContent = '⭐';
+        document.getElementById('over-title').textContent = 'SHIFT FINISHED!';
+        document.getElementById('over-msg').textContent = `Awesome effort! You collected ${score} stamps today!`;
+        document.getElementById('gameover-modal').style.display = 'flex';
       } else {
-        comboBadge.style.display = 'none';
+        // Continue to next traveler
+        nextTurn();
       }
     }
-
-    function gameOver(reason) {
-      clearInterval(timerId);
-      if (score > highScore) {
-        highScore = score;
-        localStorage.setItem('rr_highscore', highScore);
-        document.getElementById('best-val').textContent = highScore;
-      }
-
-      // Visual juice: screen shake
-      const body = document.getElementById('game-body');
-      body.classList.add('shake');
-      setTimeout(() => body.classList.remove('shake'), 300);
-
-      document.getElementById('fail-reason').textContent = reason;
-      document.getElementById('final-score').textContent = score;
-      document.getElementById('overlay').style.display = 'flex';
-    }
-
-    // Keyboard support
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        if (!gameStarted) startFromWelcome();
-        else if (document.getElementById('overlay').style.display === 'flex') startGame();
-      }
-      if (e.key === 'ArrowLeft') decide(false);
-      if (e.key === 'ArrowRight') decide(true);
-    });
   </script>
 </body>
 </html>
