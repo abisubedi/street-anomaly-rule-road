@@ -66,6 +66,10 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .booth { flex:1 0 auto; display:flex; justify-content:center; position:relative; }
 .card { width:100%; max-width:430px; background:var(--paper) center/cover; border:3px solid var(--navy); border-radius:24px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; position:relative; touch-action:pan-y; user-select:none; -webkit-user-select:none; box-shadow:0 6px 0 #14213D33; }
 .face { font-size:clamp(4rem,15vh,7rem); line-height:1.1; } .face img { height:clamp(7rem,24vh,13rem); aspect-ratio:1; display:block; pointer-events:none; border:5px solid #fff; border-radius:16px; box-shadow:0 2px 8px #0005; }
+.ic { height:1.5em; width:1.5em; object-fit:contain; vertical-align:middle; pointer-events:none; }
+.thing .ic { height:2.1em; width:2.1em; } .tile .ic { height:1.7em; width:1.7em; } .toy .ic { height:44px; width:44px; }
+.moment { height:8.5rem; max-width:100%; aspect-ratio:1; border-radius:18px; } .stamp { height:9rem; aspect-ratio:1; } .tile .stamp { height:5.5rem; }
+.tile.gold { border-color:#A87400; background:#FFF3C4; }
 .hero { display:block; width:100%; aspect-ratio:40/21; object-fit:cover; border-radius:18px; margin-bottom:8px; }
 .say { background:#fff; border:2px solid var(--line); border-radius:14px; padding:4px 12px; text-align:center; }
 .things { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:48px; align-items:center; }
@@ -91,6 +95,7 @@ dialog::backdrop { background:#0B1428B3; }
 @media (max-width:400px) { #bar h1 { font-size:1rem; } #bar button { padding:0 8px; } html[data-text="xl"] #bar .word { display:none; } }
 @media (max-width:350px) { #bar .word { display:none; } }
 @media (max-height:620px) { .say { display:none; } .face { font-size:4rem; } .face img { height:6.5rem; } .rule { font-size:1.15rem; padding:6px 10px; } }
+@media (max-height:750px) { html:not([data-text="normal"]) .say { display:none; } html:not([data-text="normal"]) .face img { height:108px; } }
 @media (orientation:landscape) and (max-height:520px) {
   #app { max-width:none; } #bar { min-height:52px; padding-bottom:2px; padding-top:2px; }
   #screen:not(.playing) > * { max-width:760px; margin-left:auto; margin-right:auto; }
@@ -141,11 +146,16 @@ const TOWNS = [
   T(14,"Neon District","only","glasses","The street lights are far too bright."),
   T(15,"Mirror Junction","twins",null,"The mirrors get confused.")
 ];
+// Hard level: each town's second rule is "No <item>".
+const SECOND = { 1:"phone", 2:"food", 3:"bone", 4:"watch", 5:"umbrella", 6:"balloon", 7:"phone", 8:"teddy", 9:"ball", 10:"book", 11:"flower", 12:"guitar", 13:"food", 14:"scarf", 15:"hat" };
+const pic = (path,cls="ic",alt="") => `<img class="${cls}" src="img/${path}.webp" alt="${alt}" draggable="false">`;
+const icon = n => pic("icons/" + n), itemPic = id => icon(id);
 const FOLK = [["cat","🐱"],["dog","🐶"],["panda","🐼"],["fox","🦊"],["frog","🐸"],["robot","🤖"],["monkey","🐵"],["rabbit","🐰"]];
 const LINES = ["Hello! I came by bus.","I have been walking all day.","Is there soup in this town?","My feet are sleepy.","I love your desk!","My grandma lives here.","I practiced my smile for this.","I lost a race with a snail."];
 const SHOP = [["cactus","🌵","Cactus","Desk toy",0,"toy"],["dog","🐶","Bobble dog","Desk toy",8,"toy","🐶"],["coffee","☕","Hot mug","Desk toy",15,"toy"],["unicorn","🦄","Unicorn","Desk toy",25,"toy"],
   ["skin_plain","🖋️","Plain stamp","Stamp style",0,"skin",""],["skin_neon","⚡","Glowing stamp","Stamp style",12,"skin","neon"],["skin_gold","🥇","Gold stamp","Stamp style",20,"skin","gold"],["skin_rainbow","🌈","Rainbow stamp","Stamp style",30,"skin","rainbow"]];
 const OPTIONS = {
+  level:["Level",[["easy","🙂 Easy<br>1 rule"],["hard","🧠 Hard<br>2 rules"]]],
   speed:["Time for each traveler",[["0","🧸 No timer"],["10","🚶 10 seconds"],["5","⚡ 5 seconds"]]],
   count:["Number of travelers",[["6","6"],["10","10"],["16","16"]]],
   players:["Players",[["1","1 player"],["2","2 players, take turns"]]],
@@ -168,7 +178,7 @@ const saveText = (k,v) => { try { localStorage.setItem(k,v); } catch {} };
 const list = k => { const v = load(k,[]); return Array.isArray(v) ? v : []; };
 let coins = Number(load("rr_coins",0)) || 0, stamps = list("rr_stamps"), catches = list("rr_mugs"), owned = list("rr_items");
 let best = Object(load("rr_best",{})), toy = loadText("rr_toy","🌵"), skin = loadText("rr_stamp_skin","").replace("skin-","");
-let set = { speed:"0", count:"6", players:"1", swap:"off", hints:"on", text:"normal", sound:"on", buzz:"on", motion:"on", ...Object(load("rr_settings",{})) };
+let set = { level:"easy", speed:"0", count:"6", players:"1", swap:"off", hints:"on", text:"normal", sound:"on", buzz:"on", motion:"on", ...Object(load("rr_settings",{})) };
 let town = TOWNS.find(t => !stamps.includes(t.name)) || TOWNS[0];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -192,31 +202,46 @@ function sfx(n) {
 
 // ---------- Rules ----------
 const cap = s => s[0].toUpperCase() + s.slice(1);
+const ruleFor = (t,hard) => ({ kind:t.kind, item:t.item, second:hard ? SECOND[t.id] : null });
+const base = r => ({ kind:r.kind, item:r.item }), extra = r => ({ kind:"ban", item:r.second });
+const parts = r => r.second ? [base(r),extra(r)] : [r];
+const sign = r => `${r.kind === "twins" ? "" : r.kind === "only" ? "✅ " : "🚫 "}${ruleIcon(r)} ${ruleText(r)}`;
 function ruleText(r) {
+  if (r.second) return parts(r).map(ruleText).join(" + ");
   const many = r.item && ITEMS[r.item][2];
   return r.kind === "twins" ? "No look-alikes" : r.kind === "only" ? `${cap(many)} only` : `No ${many}`;
 }
 function ruleLong(r) {
+  if (r.second) return `<b>Rule 1: ${ruleText(base(r))}.</b> ${ruleLong(base(r)).replace(" Let everyone else in.","").replace("let them in.","rule 1 is OK.").replace("Let in travelers who have","Travelers must have").replace(" Say no to everyone else.","")}<br><b>Rule 2: ${ruleText(extra(r))}.</b> Say no to travelers who have ${ITEMS[r.second][1]}${r.kind === "vip" ? ", even with a gold badge" : ""}.<br><b>If a traveler breaks rule 1 or rule 2, say no.</b>`;
   if (r.kind === "twins") return "Say no if a traveler is the same animal or robot as the one just before. Let everyone else in.";
   const one = ITEMS[r.item][1];
   if (r.kind === "only") return `Let in travelers who have ${one}. Say no to everyone else.`;
-  if (r.kind === "vip") return `Say no to travelers who have ${one}. But if they also have a gold badge 🏅, let them in.`;
+  if (r.kind === "vip") return `Say no to travelers who have ${one}. But if they also have a gold badge ${icon("badge")}, let them in.`;
   return `Say no to travelers who have ${one}. Let everyone else in.`;
 }
-const ruleIcon = r => r.kind === "twins" ? "👥" : ITEMS[r.item][0];
+function catchPic(c) {
+  const [a,b] = c.split("+"), f = FOLK.find(x => x[1] === a), k = Object.keys(ITEMS).find(x => ITEMS[x][0] === b);
+  return (f ? pic("travelers/" + f[0],"ic",f[0]) : esc(a)) + " " + (k ? pic("icons/" + k,"ic",ITEMS[k][1]) : esc(b || ""));
+}
+const SHOPPIC = { dog:"dog-toy", coffee:"mug", skin_plain:"stamp-plain", skin_neon:"stamp-neon", skin_gold:"stamp-gold", skin_rainbow:"stamp-rainbow" };
+const shopPic = id => icon(SHOPPIC[id] || id);
+const toyPic = () => { const x = SHOP.find(x => x[5] === "toy" && x[1] === toy); return x ? shopPic(x[0]) : esc(toy); };
+const ruleIcon = r => r.kind === "twins" ? "👥" : itemPic(r.item);
 function mustBlock(r,t,prev) {
+  if (r.second) return parts(r).some(x => mustBlock(x,t,prev));
   if (r.kind === "twins") return !!prev && prev.who[0] === t.who[0];
   const has = t.items.some(i => i.id === r.item);
   return r.kind === "only" ? !has : r.kind === "vip" ? has && !t.badge : has;
 }
 function reason(r,t,prev) {
+  if (r.second) { const broke = parts(r).filter(x => mustBlock(x,t,prev)); return broke.length ? broke.map(x => reason(x,t,prev)).join(" ") : `The ${t.who[0]} followed both rules.`; }
   const n = `The ${t.who[0]}`, block = mustBlock(r,t,prev);
   if (r.kind === "twins") return !prev ? "The first traveler has no one before them." : `${n} came right after ${block ? "another" : "the"} ${prev.who[0]}.`;
   const one = ITEMS[r.item][1], has = t.items.find(i => i.id === r.item);
   const where = has && has.in ? ` in the ${has.in}` : "";
   return has ? `${n} had ${one}${where}${r.kind === "vip" && t.badge ? " and a gold badge" : ""}.` : `${n} did not have ${one}.`;
 }
-function makeQueue(tw,n,rand) {
+function makeQueue(tw,n,rand,second) {
   const pick = a => a[Math.floor(rand()*a.length)];
   const flags = Array.from({length:n},(_,i) => i % 2 === 0);
   for (let i = n-1; i > 0; i--) { const j = Math.floor(rand()*(i+1)); [flags[i],flags[j]] = [flags[j],flags[i]]; }
@@ -224,16 +249,19 @@ function makeQueue(tw,n,rand) {
   const q = [];
   flags.forEach((block,i) => {
     const prev = q[i-1];
-    const who = tw.kind === "twins" && block ? prev.who : pick(prev ? FOLK.filter(f => f[0] !== prev.who[0]) : FOLK);
+    // Hard level: a rule-breaker breaks rule 1, rule 2 or both.
+    const cause = !block ? 0 : !second ? 1 : 1 + Math.floor(rand()*3), one = cause === 1 || cause === 3, two = cause >= 2;
+    const who = tw.kind === "twins" && one && prev ? prev.who : pick(prev ? FOLK.filter(f => f[0] !== prev.who[0]) : FOLK);
     const items = []; let badge = false;
     if (tw.kind !== "twins") {
-      let has = tw.kind === "only" ? !block : block;
-      if (tw.kind === "vip") { badge = !block && rand() < .65; if (badge) has = rand() < .7; }
+      let has = tw.kind === "only" ? !one : one;
+      if (tw.kind === "vip") { badge = !one && rand() < .65; if (badge) has = rand() < .7; }
       if (has) items.push({id:tw.item});
     }
-    const bad = [tw.item, ...(CLASH[tw.item] || [])];
+    if (two) items.push({id:second});
+    const bad = [tw.item, second, ...(CLASH[tw.item] || []), ...(CLASH[second] || [])];
     const extras = Object.keys(ITEMS).filter(k => !bad.includes(k));
-    const want = Math.floor(rand()*2) + (items.length ? 0 : 1);
+    const want = second && items.length + badge > 1 ? 0 : Math.floor(rand()*2) + (items.length ? 0 : 1);
     for (let k = 0; k < want; k++) {
       const ok = extras.filter(x => !items.some(it => it.id === x || (CLASH[x] || []).includes(it.id)));
       items.push({id:pick(ok)});
@@ -241,7 +269,8 @@ function makeQueue(tw,n,rand) {
     items.sort(() => rand() - .5);
     // In hidden-item towns most travelers have a closed bag or coat, with or without the banned item in it.
     if (tw.hidden && rand() < .8) {
-      const target = items.find(it => it.id === tw.item) || items[0];
+      const broken = items.filter(it => it.id === tw.item || it.id === second);
+      const target = broken.length ? broken[Math.floor(rand()*broken.length)] : items[0];
       target.in = rand() < .5 ? "bag" : "coat";
     }
     q.push({ who, items, badge, line:pick(LINES), open:false });
@@ -282,10 +311,11 @@ const dayNumber = () => { const d = new Date(); return Math.floor(Date.UTC(d.get
 const dailyTown = () => TOWNS[dayNumber() % TOWNS.length];
 const HELP = [
   ["📜","Read the rule","Each town has one rule. For example: No hats."],
-  ["🐱 🎩","Look at the traveler","See what they have. If there is a closed bag or coat, tap it to look inside."],
+  [pic("travelers/cat") + " " + icon("hat"),"Look at the traveler","See what they have. If there is a closed bag or coat, tap it to look inside."],
   ["✋ ✅","Make your choice","Tap “Say no” if they break the rule. Tap “Let in” if they follow it. You can also swipe left for no, or right to let in."],
   ["❤️❤️❤️","You have 3 hearts","A wrong choice costs 1 heart. Each right choice earns 1 star. After 5 right choices in a row, each right choice earns 2 stars."],
-  ["🛂","Win the stamp","Check every traveler before you lose all 3 hearts. You win that town's passport stamp."]
+  ["🛂","Win the stamp","Check every traveler before you lose all 3 hearts. You win that town's passport stamp."],
+  ["🧠 " + icon("badge"),"Want it harder?","Pick Hard in game setup. Each town then has 2 rules. Say no if a traveler breaks either rule. Win to turn the stamp gold."]
 ];
 const SCREENS = {
   home: () => `<div class="stack center"><div><img class="hero" src="img/hero.webp" alt="A cat officer is surprised by a fox in a giant top hat"><h2>Passport Patrol</h2><p>Each town has one strange rule.<br>Who can come in? You decide!</p></div>
@@ -297,51 +327,54 @@ const SCREENS = {
     <p><a href="/privacy.html" style="color:inherit;display:inline-block;padding:12px">Privacy</a></p></div>`,
   help: () => { const [e,h,p] = HELP[step]; return `<div class="stack center"><p class="soft">Step ${step+1} of ${HELP.length}</p><div class="panel stack"><div class="emoji">${e}</div><h2>${h}</h2><p>${p}</p></div>
     <div class="two">${btn("step:-1","◀ Back")}${step < HELP.length-1 ? btn("step:1","Next ▶","sun") : btn("go:setup","Play ▶","go")}</div></div>`; },
-  towns: () => `<div class="stack"><p>Tap any town. All ${TOWNS.length} are open.</p><div class="grid">` + TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? "done" : ""}" data-act="town:${t.id}"><span class="emoji">${ruleIcon(t)}</span><b>${t.name}</b><span>${ruleText(t)}</span><span aria-label="Best: ${best[t.id] || 0} of 3 stars">${starRow(best[t.id] || 0)}</span></button>`).join("") + `</div></div>`,
-  setup: () => { const i = TOWNS.indexOf(town);
-    return `<div class="stack"><div class="two">${btn("near:-1","◀ Previous")}${btn("near:1","Next ▶")}</div>
-    <div class="panel stack"><h2 class="center">${i+1}. ${town.name}</h2><div class="rule">${ruleIcon(town)} ${ruleText(town)}</div><p>${ruleLong(town)}</p>
-    <p class="soft">Why? ${town.why}</p>${town.hidden ? "<p><b>🧳 Tap closed bags and coats to look inside.</b></p>" : ""}</div>
-    ${btn("start","▶ Start","go")}
-    <h2>Change the game</h2>${town.kind === "ban" || town.kind === "only" ? optionHTML(OPTIONS) : optionHTML({speed:OPTIONS.speed,count:OPTIONS.count,players:OPTIONS.players,hints:OPTIONS.hints})}
+  towns: () => `<div class="stack"><p>Tap any town. All ${TOWNS.length} are open.</p><div class="grid">` + TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? "done" : ""}" data-act="town:${t.id}"><span class="emoji">${ruleIcon(t)}</span><b>${t.name}</b><span>${ruleText(t)}</span><span aria-label="Easy: ${best[t.id] || 0} of 3 stars">${starRow(best[t.id] || 0)}</span><span aria-label="Hard: ${best["h"+t.id] || 0} of 3 stars">🧠 ${starRow(best["h"+t.id] || 0)}</span></button>`).join("") + `</div></div>`,
+  setup: () => { const i = TOWNS.indexOf(town), hard = set.level === "hard", R = ruleFor(town,hard), o = {...OPTIONS};
+    if (hard || (town.kind !== "ban" && town.kind !== "only")) delete o.swap;
+    const lv = o.level; delete o.level;
+    return `<div class="stack"><div class="two">${btn("near:-1","◀ Previous")}${btn("near:1","Next ▶")}</div>${optionHTML({level:lv})}
+    <div class="panel stack"><h2 class="center">${i+1}. ${town.name}</h2><div class="rule">${parts(R).map(sign).join("<br>")}</div><p>${ruleLong(R)}</p>
+    <p class="soft">Why? ${town.why}</p>${town.hidden ? `<p><b>${icon("bag")} Tap closed bags and coats to look inside.</b></p>` : ""}</div>
+    ${btn("start",`▶ Start ${hard ? "Hard" : "Easy"}`,"go")}
+    <h2>Change the game</h2>${optionHTML(o)}
     ${btn("start","▶ Start","go")}</div>`; },
   play: () => {
     const t = G.q[G.i], r = G.rule, prev = G.q[G.i-1], hid = t.items.find(i => i.in);
     const art = ART.travelers.includes(t.who[0]) ? `<img src="img/travelers/${t.who[0]}.webp" alt="${t.who[0]}">` : t.who[1];
     const bg = ART.towns.includes(G.town.id) ? ` style="background-image:url(img/towns/${G.town.id}.webp)"` : "";
-    const things = (t.badge ? `<span class="thing"><em>🏅</em> gold badge</span>` : "") + t.items.map(i => i.in && !t.open
-      ? `<button class="thing" data-act="look">${i.in === "bag" ? "🧳 Look in the bag" : "🧥 Look in the coat"}</button>`
-      : `<span class="thing ${G.state === "wrong" && i.id === r.item ? "hit" : ""}"><em>${ITEMS[i.id][0]}</em> ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
-    const hint = !G.hints || G.state !== "wait" ? "" : hid && !t.open ? `Look in the ${hid.in} first.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : "Check the rule, then choose.";
-    return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy" data-act="toy" aria-label="Desk toy">${esc(toy)}</button></div>
-    <div class="rule">${r.kind === "twins" ? "👥" : r.kind === "only" ? "✅ " + ruleIcon(r) : "🚫 " + ruleIcon(r)} ${ruleText(r)}${r.kind === "vip" ? "<br><small>Gold badge 🏅 = let in</small>" : ""}</div>
+    const things = (t.badge ? `<span class="thing">${icon("badge")} gold badge</span>` : "") + t.items.map(i => i.in && !t.open
+      ? `<button class="thing" data-act="look">${i.in === "bag" ? icon("bag") + " Look in the bag" : icon("coat") + " Look in the coat"}</button>`
+      : `<span class="thing ${G.state === "wrong" && (i.id === r.second || (i.id === r.item && r.kind !== "only" && !(r.kind === "vip" && t.badge))) ? "hit" : ""}">${itemPic(i.id)} ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
+    const hint = !G.hints || G.state !== "wait" ? "" : hid && !t.open ? `Look in the ${hid.in} first.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : r.second ? "Check both rules." : "Check the rule, then choose.";
+    return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy" data-act="toy" aria-label="Desk toy">${toyPic()}</button></div>
+    <div class="rule">${parts(r).map(sign).join("<br>")}${r.kind === "vip" ? `<br><small>Gold badge ${icon("badge")} = ${r.second ? "balloon is OK" : "let in"}</small>` : ""}</div>
     ${G.speed ? `<div class="time" aria-hidden="true"><i id="tb"></i></div>` : ""}
-    <div class="booth"><div class="card" id="card"${bg}><div class="say">“${t.line}”</div><div class="face" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
+    <div class="booth"><div class="card" id="card"${bg}>${r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
     ${G.ink ? `<div class="ink ${G.ink} ${skin}">${G.ink === "yes" ? "LET IN" : "NO ENTRY"}</div>` : ""}</div></div>
     <div class="two choose">${btn("choose:no","✋ Say no","stop")}${btn("choose:yes","✅ Let in","go")}</div>`; },
   result: () => { const L = last, i = TOWNS.indexOf(L.town);
-    return `<div class="stack center"><div class="emoji">${L.win ? "🎉" : "💪"}</div><h2>${L.players === 2 ? (L.score[0] === L.score[1] ? "It's a tie!" : `Player ${L.score[0] > L.score[1] ? 1 : 2} wins!`) : L.win ? (L.newStamp ? `New stamp: ${L.town.name}!` : `You finished ${L.town.name}!`) : "Out of hearts. Try again!"}</h2>
+    return `<div class="stack center"><div>${L.newStamp || L.newGold ? pic("stamps/" + L.town.id,"stamp") : pic(L.win ? "moments/win" : "moments/try-again","moment")}</div><h2>${L.players === 2 ? (L.score[0] === L.score[1] ? "It's a tie!" : `Player ${L.score[0] > L.score[1] ? 1 : 2} wins!`) : L.win ? (L.newGold ? `Gold stamp: ${L.town.name}!` : L.newStamp ? `New stamp: ${L.town.name}!` : `You finished ${L.town.name}${L.hard ? " on Hard" : ""}!`) : "Out of hearts. Try again!"}</h2>
     <div class="panel stack"><p>${L.players === 2 ? `Player 1: ${L.score[0]} right<br>Player 2: ${L.score[1]} right` : `${L.right} of ${L.total} right${L.win ? `<br><span style="font-size:1.8rem" aria-label="${L.rating} of 3 stars">${starRow(L.rating)}</span>` : ""}`}</p><p><b>You earned ⭐ ${L.won}</b>${L.bonus ? `<br>(includes ${L.bonus} bonus stars)` : ""}</p></div>
-    ${btn("again","🔄 Play again",L.win ? "blue" : "sun")}${!L.daily && i < TOWNS.length-1 ? btn("nexttown",`Next: ${TOWNS[i+1].name} ▶`,L.win ? "sun" : "plain") : ""}
+    ${L.win && !L.hard && !L.daily && L.players === 1 ? btn("tryhard","🧠 Try Hard: 2 rules","go") : ""}${btn("again","🔄 Play again",L.win ? "blue" : "sun")}${!L.daily && i < TOWNS.length-1 ? btn("nexttown",`Next: ${TOWNS[i+1].name} ▶`,L.win ? "sun" : "plain") : ""}
     ${btn("go:towns","🗺️ Choose a town")}<div class="two">${btn("share","📤 Share")}${btn("go:home","🏠 Home")}</div></div>`; },
   passport: () => `<div class="stack"><div class="opts"><button data-act="tab:stamps" aria-pressed="${tab === "stamps"}">🛂 Stamps ${stamps.length}/${TOWNS.length}</button><button data-act="tab:catches" aria-pressed="${tab === "catches"}">📸 Found items ${catches.length}</button></div>` +
-    (tab === "stamps" ? `<div class="grid">${TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? "done" : ""}" data-act="town:${t.id}"><span class="emoji">${stamps.includes(t.name) ? ruleIcon(t) : "🔲"}</span><b>${t.name}</b><span>${stamps.includes(t.name) ? "Stamped ✓" : "Not stamped yet"}</span></button>`).join("")}</div>`
-    : catches.length ? `<div class="grid">${catches.map(c => `<div class="tile"><span class="emoji">${esc(String(c).replace("+"," "))}</span></div>`).join("")}</div>` : `<p class="panel">Nothing here yet. Find a banned item in a closed bag or coat, then say no.</p>`) + `</div>`,
+    (tab === "stamps" ? `<div class="grid">${TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? best["h"+t.id] ? "gold" : "done" : ""}" data-act="town:${t.id}">${stamps.includes(t.name) ? pic("stamps/" + t.id,"stamp") : `<span class="emoji">🔲</span>`}<b>${t.name}</b><span>${stamps.includes(t.name) ? best["h"+t.id] ? "🏅 Gold stamp" : "Stamped ✓" : "Not stamped yet"}</span></button>`).join("")}</div>`
+    : catches.length ? `<div class="grid">${catches.map(c => `<div class="tile"><span class="emoji">${catchPic(String(c))}</span></div>`).join("")}</div>` : `<p class="panel">Nothing here yet. Find a banned item in a closed bag or coat, then say no.</p>`) + `</div>`,
   shop: () => `<div class="stack"><p>You have <b>⭐ ${coins}</b>. Earn stars by making right choices.</p>` + SHOP.map(([id,e,n,kind,price,type,val]) => {
     const have = !price || owned.includes(id), on = type === "toy" ? toy === e : skin === val;
-    return `<div class="panel row"><span class="emoji" style="font-size:2rem">${e}</span><div><b>${n}</b><br><span class="soft">${kind}</span></div><button data-act="buy:${id}" ${on || (!have && coins < price) ? "disabled" : ""}>${on ? "In use" : have ? "Use" : `⭐ ${price}`}</button></div>`; }).join("") + `</div>`,
+    return `<div class="panel row"><span class="emoji" style="font-size:2rem">${shopPic(id)}</span><div><b>${n}</b><br><span class="soft">${kind}</span></div><button data-act="buy:${id}" ${on || (!have && coins < price) ? "disabled" : ""}>${on ? "In use" : have ? "Use" : `⭐ ${price}`}</button></div>`; }).join("") + `</div>`,
   settings: () => `<div class="stack"><h2>This device</h2>${optionHTML(DEVICE)}<h2>The game</h2>${optionHTML(OPTIONS)}${btn("reset","🗑️ Erase my progress")}</div>`
 };
 
 // ---------- Playing ----------
 function start(daily) {
   const tw = daily ? dailyTown() : town;
+  const hard = !daily && set.level === "hard", rule = ruleFor(tw,hard);
   let seed = dayNumber() * 2654435761 >>> 0;
   const seeded = () => { seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
   const n = daily ? 8 : +set.count;
-  G = { town:tw, rule:{kind:tw.kind,item:tw.item}, q:makeQueue(tw,n,daily ? seeded : Math.random), i:0, lives:3, streak:0, won:0, right:0, score:[0,0], marks:"",
+  G = { town:tw, hard, rule, first:rule, q:makeQueue(tw,n,daily ? seeded : Math.random,rule.second), i:0, lives:3, streak:0, won:0, right:0, score:[0,0], marks:"",
     daily:!!daily, players:daily ? 1 : +set.players, speed:daily ? 10 : +set.speed, hints:daily ? false : set.hints === "on",
-    swap:!daily && set.swap === "on" && (tw.kind === "ban" || tw.kind === "only"), state:"wait", ink:"", left:0 };
+    swap:!daily && !hard && set.swap === "on" && (tw.kind === "ban" || tw.kind === "only"), state:"wait", ink:"", left:0 };
   G.left = G.speed; go("play", here() === "result" || here() === "play");
 }
 function choose(yes,late) {
@@ -351,18 +384,18 @@ function choose(yes,late) {
   if (ok) {
     G.state = "done"; G.streak++; G.right++; G.score[G.i % 2]++;
     const n = G.streak >= 5 ? 2 : 1; G.won += n; coins += n; save("rr_coins",coins);
-    const hid = t.items.find(i => i.in && i.id === G.rule.item), id = hid && t.who[1] + "+" + ITEMS[hid.id][0];
+    const hid = t.items.find(i => i.in && (i.id === G.rule.item || i.id === G.rule.second)), id = hid && t.who[1] + "+" + ITEMS[hid.id][0];
     if (hid && block && !catches.includes(id)) { catches.push(id); save("rr_mugs",catches); }
     sfx("yes"); draw(); if (G.streak % 5 === 0) confetti();
     const game = G; setTimeout(() => { if (G === game) next(); }, 750);
   } else {
     G.streak = 0; if (G.players === 1) G.lives--;
-    G.state = "wrong"; G.why = (late ? "Time ran out. " : "") + reason(G.rule,t,G.q[G.i-1]) + ` The rule is “${ruleText(G.rule)}.” The right choice was: ${block ? "✋ Say no" : "✅ Let in"}.`;
+    G.state = "wrong"; G.why = (late ? "Time ran out. " : "") + reason(G.rule,t,G.q[G.i-1]) + ` ${G.hard ? "The rules are" : "The rule is"} “${ruleText(G.rule)}.” The right choice was: ${block ? "✋ Say no" : "✅ Let in"}.`;
     if (late) G.ink = ""; sfx("no"); draw();
   }
 }
-function showWrong() { ask(`<div class="stack center"><div class="emoji">🤔</div><h2>Not quite</h2><p>${G.why}</p>${btn("next","Next ▶","sun")}</div>`); }
-function showSwap() { ask(`<div class="stack center"><div class="emoji">🔄</div><h2>New rule!</h2><div class="rule">${ruleIcon(G.rule)} ${ruleText(G.rule)}</div><p>${ruleLong(G.rule)}</p>${btn("swapok","I'm ready ▶","sun")}</div>`); }
+function showWrong() { ask(`<div class="stack center"><div>${pic("moments/not-quite","moment")}</div><h2>Not quite</h2><p>${G.why}</p>${btn("next","Next ▶","sun")}</div>`); }
+function showSwap() { ask(`<div class="stack center"><div>${pic("moments/new-rule","moment")}</div><h2>New rule!</h2><div class="rule">${ruleIcon(G.rule)} ${ruleText(G.rule)}</div><p>${ruleLong(G.rule)}</p>${btn("swapok","I'm ready ▶","sun")}</div>`); }
 function next() {
   if (dlg.open && G.state === "wrong") dlg.close();
   if (G.lives <= 0 || G.i >= G.q.length-1) return finish();
@@ -372,12 +405,13 @@ function next() {
 }
 function finish() {
   const win = G.lives > 0, rating = Math.max(1, 3 - (G.q.length - G.right)), newStamp = win && G.players === 1 && !stamps.includes(G.town.name);
-  let bonus = win ? 5 : 0;
+  const key = (G.hard ? "h" : "") + G.town.id, newGold = win && G.players === 1 && G.hard && !best[key];
+  let bonus = win ? (G.hard ? 10 : 5) : 0;
   if (G.daily && win) { if (load("rr_daily","") === today()) bonus = 0; else { bonus = 10; save("rr_daily",today()); } }
   if (newStamp) { stamps.push(G.town.name); save("rr_stamps",stamps); }
-  if (win && G.players === 1) { best[G.town.id] = Math.max(best[G.town.id] || 0, rating); save("rr_best",best); }
+  if (win && G.players === 1) { best[key] = Math.max(best[key] || 0, rating); save("rr_best",best); }
   coins += bonus; save("rr_coins",coins);
-  last = { ...G, win, rating, newStamp, bonus, total:G.q.length, won:G.won + bonus };
+  last = { ...G, win, rating, newStamp, newGold, bonus, total:G.q.length, won:G.won + bonus };
   const shown = here() === "play"; G = null;
   if (shown) go("result",true); else draw();
   if (win) confetti();
@@ -399,7 +433,7 @@ let toastTimer;
 function toast(m) { $("#toast").textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").textContent = "", 2500); }
 async function share() {
   const L = last, score = L.players === 2 ? `Player 1: ${L.score[0]} right. Player 2: ${L.score[1]} right.` : `${L.right} of ${L.total} right`;
-  const text = `🛂 Rule Road: ${L.daily ? `daily challenge ${today()}, ` : ""}${L.town.name}\nRule: ${ruleText(L.town)}\n${L.marks}\n${score}\nPlay: https://streetanomaly.pages.dev`;
+  const text = `🛂 Rule Road: ${L.daily ? `daily challenge ${today()}, ` : ""}${L.town.name}\n${L.hard ? "Hard rules" : "Rule"}: ${ruleText(L.first)}\n${L.marks}\n${score}\nPlay: https://streetanomaly.pages.dev`;
   try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); toast("Result copied. Paste it to a friend."); } }
   catch (e) { if (e.name !== "AbortError") toast("Sharing did not work on this device."); }
 }
@@ -423,6 +457,7 @@ const ACT = {
   restart: () => { dlg.close(); const d = G.daily; if (!d) town = G.town; start(d); },
   leave: r => { dlg.close(); go(r); },
   again: () => { if (!last.daily) town = last.town; start(last.daily); },
+  tryhard: () => { town = last.town; set.level = "hard"; save("rr_settings",set); go("setup",true); },
   nexttown: () => { town = TOWNS[TOWNS.indexOf(last.town)+1]; go("setup",true); },
   reset: () => ask(`<div class="stack center"><h2>Erase everything?</h2><p>Your stars, stamps, found items and shop items will be gone. You cannot undo this.</p>${btn("resume","No, keep them","go")}${btn("erase","Yes, erase","stop")}</div>`),
   erase: () => { ["rr_coins","rr_stamps","rr_mugs","rr_items","rr_best","rr_toy","rr_stamp_skin","rr_daily"].forEach(k => { delete mem[k]; try { localStorage.removeItem(k); } catch {} });
@@ -440,6 +475,7 @@ addEventListener("keydown", e => {
   if (here() !== "play" || dlg.open || e.repeat) return;
   if (e.key === "ArrowLeft") choose(false); else if (e.key === "ArrowRight") choose(true); else if (e.key === "ArrowUp" && G.q[G.i].items.some(i => i.in)) ACT.look(); else if (e.key === "Escape") pause();
 });
+[...Object.keys(ITEMS),"badge","bag","coat"].forEach(n => { new Image().src = `img/icons/${n}.webp`; });
 ART.travelers.forEach(n => { new Image().src = `img/travelers/${n}.webp`; });
 trail = [here()]; draw();
 if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(() => {});

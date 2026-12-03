@@ -1,8 +1,11 @@
 // Rule Road offline support. Bump VERSION when cached files other than index.html change.
-const VERSION = "rule-road-v65";
+const VERSION = "rule-road-v66";
 const CORE = ["/", "/manifest.webmanifest", "/icons/favicon-32.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/img/hero.webp",
   ...["cat", "dog", "panda", "fox", "frog", "robot", "monkey", "rabbit"].map(n => `/img/travelers/${n}.webp`),
-  ...Array.from({ length: 15 }, (_, i) => `/img/towns/${i + 1}.webp`)];
+  ...Array.from({ length: 15 }, (_, i) => [`/img/towns/${i + 1}.webp`, `/img/stamps/${i + 1}.webp`]).flat(),
+  ...["win", "try-again", "not-quite", "new-rule"].map(n => `/img/moments/${n}.webp`),
+  ...["hat", "glasses", "mustache", "crown", "food", "balloon", "phone", "bone", "watch", "scarf", "umbrella", "flower", "guitar", "book", "ball", "teddy", "badge", "bag", "coat",
+    "cactus", "dog-toy", "mug", "unicorn", "stamp-plain", "stamp-neon", "stamp-gold", "stamp-rainbow"].map(n => `/img/icons/${n}.webp`)];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
