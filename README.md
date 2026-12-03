@@ -1,4 +1,4 @@
-```
+
 # Rule Road 🛂
 
 &gt; **A browser game from Street Anomaly.** Every town has one strange rule.
@@ -29,20 +29,6 @@ Designed to be ultra-lightweight, zero-latency, and playable anywhere:
 - **Procedural Web Audio:** All sound effects (ink stamps, scan pops, chimes, and buzzers) are synthesized on the fly via the native Web Audio API—no external audio files to download.
 - **Mobile First &amp; PWA Ready:** Locked to `100dvh` with safe-area padding, swipe gestures (Left to Reject, Right to Admit), and offline caching via Service Worker (`sw.js`).
 - **Instant Deployment:** Automatically deployed by **Cloudflare Pages** from the `main` branch on every push.
-
----
-
-## 🚀 Running Locally
-
-No `npm install`, dependencies, or build tools required:
-
-```bash
-# Clone the repository
-git clone [suspicious link removed]
-cd street-anomaly-rule-road
-
-# Open directly in any modern browser
-open index.html
 
 ```
 
