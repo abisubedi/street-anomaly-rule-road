@@ -27,13 +27,11 @@ Designed to be ultra-lightweight, zero-latency, and playable anywhere:
 
 - **Zero Build Step:** Built entirely in static, vanilla HTML5, CSS3, and modern JavaScript (`index.html`).
 - **Procedural Web Audio:** All sound effects (ink stamps, scan pops, chimes, and buzzers) are synthesized on the fly via the native Web Audio API—no external audio files to download.
-- **Mobile First &amp; PWA Ready:** Locked to `100dvh` with safe-area padding, swipe gestures (Left to Reject, Right to Admit), and offline caching via Service Worker (`sw.js`).
+- **Mobile First, PWA Ready:** Locked to `100dvh` with safe-area padding, swipe gestures (Left to Reject, Right to Admit), and offline caching via Service Worker (`sw.js`).
 - **Instant Deployment:** Automatically deployed by **Cloudflare Pages** from the `main` branch on every push.
-
-```
 
 ---
 
-## ⚖️ Disclaimer
+⚖️ Disclaimer
 
 All towns, characters, and local regulations depicted in this game are entirely works of fiction. Any conceptual takeaways are general narrative ideas and do not constitute financial, legal, or professional advice.
