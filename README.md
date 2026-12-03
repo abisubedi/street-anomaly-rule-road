@@ -1,7 +1,7 @@
 
 # Rule Road 🛂
 
-&gt; **A browser game from Street Anomaly.** Every town has one strange rule.
+**A browser game from Street Anomaly.** Every town has one strange rule.
 
 Live one day by the rule, find the catch, and collect passport stamps along the way.
 
