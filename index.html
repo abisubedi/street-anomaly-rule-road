@@ -107,6 +107,7 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .tile.gold { border-color:#A87400; background:#FFF3C4; }
 .hero { display:block; width:100%; aspect-ratio:40/21; max-height:20vh; object-fit:cover; object-position:50% 80%; border-radius:18px; margin-bottom:8px; }
 .say { background:#fff; border:2px solid var(--line); border-radius:14px; padding:4px 12px; text-align:center; }
+.say.quip { display:block !important; background:#FFF3C4; font-weight:700; animation:quip .3s cubic-bezier(.2,1.6,.4,1); } @keyframes quip { from { transform:scale(.5); } }
 .things { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:48px; align-items:center; }
 .thing { background:#EAF1FB; border-radius:12px; padding:6px 10px; font-weight:700; white-space:nowrap; }
 .thing em { font-style:normal; font-size:1.5rem; vertical-align:middle; }
@@ -187,6 +188,11 @@ const pic = (path,cls="ic",alt="") => `<img class="${cls}" src="img/${path}.webp
 const icon = n => pic("icons/" + n), itemPic = id => icon(id);
 const FOLK = [["cat","🐱"],["dog","🐶"],["panda","🐼"],["fox","🦊"],["frog","🐸"],["robot","🤖"],["monkey","🐵"],["rabbit","🐰"]];
 const LINES = ["Hello! I came by bus.","I have been walking all day.","Is there soup in this town?","My feet are sleepy.","I love your desk!","My grandma lives here.","I practiced my smile for this.","I lost a race with a snail."];
+// Said when you look inside. They never name an item, so they cannot give away the answer.
+const QUIPS = {
+  bag:["Hey, that's private!","Please ignore the mess!","I packed in a hurry!","My socks are shy!","Careful, it took an hour to close!","Mom packed it!"],
+  coat:["Hey, that tickles!","Your hands are cold!","It has 40 pockets!","I just ironed that!","Ooh, so that's where it went!","Mind the buttons!"]
+};
 const SHOP = [["cactus","🌵","Cactus","Desk toy",0,"toy"],["dog","🐶","Bobble dog","Desk toy",8,"toy","🐶"],["coffee","☕","Hot mug","Desk toy",15,"toy"],["unicorn","🦄","Unicorn","Desk toy",25,"toy"],
   ["skin_plain","🖋️","Plain stamp","Stamp style",0,"skin",""],["skin_neon","⚡","Glowing stamp","Stamp style",12,"skin","neon"],["skin_gold","🥇","Gold stamp","Stamp style",20,"skin","gold"],["skin_rainbow","🌈","Rainbow stamp","Stamp style",30,"skin","rainbow"]];
 const OPTIONS = {
@@ -223,11 +229,24 @@ applyDevice();
 // ---------- Sound ----------
 let audio;
 const TONES = { yes:["sine",523,1046,.2], stamp:["triangle",110,40,.12], no:["sawtooth",160,65,.25], pop:["sine",700,1200,.08], toy:["triangle",320,680,.14] };
+// Zipper: fast clicks that rise in pitch. Rustle: a few soft puffs of noise.
+function noise(ctx,kind,t) {
+  const len = kind === "zip" ? .38 : .42, n = Math.floor(ctx.sampleRate*len), buf = ctx.createBuffer(1,n,ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    const x = i/n, gate = kind === "zip" ? ((x*x*.5 + x*.6)*42 % 1 < .45 ? 1 : .08) : Math.pow(Math.abs(Math.sin(x*11)),3)*.9 + .1;
+    d[i] = (Math.random()*2-1)*gate*Math.min(1,x*20,(1-x)*8);
+  }
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = buf;
+  f.type = kind === "zip" ? "bandpass" : "highpass"; f.Q.value = kind === "zip" ? 2.5 : .5;
+  f.frequency.setValueAtTime(kind === "zip" ? 1600 : 1800,t); f.frequency.linearRampToValueAtTime(kind === "zip" ? 4200 : 2600,t+len);
+  g.gain.value = kind === "zip" ? .5 : .16; src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+}
 function sfx(n) {
   if (set.buzz === "on" && navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(n === "no" ? [40,40,40] : 20);
   if (set.sound !== "on") return;
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
+    if (n === "zip" || n === "rustle") return noise(audio,n,audio.currentTime);
     const [type,a,b,len] = TONES[n], o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
     o.type = type; o.frequency.setValueAtTime(a,t); o.frequency.exponentialRampToValueAtTime(b,t+len);
     g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.01,t+len);
@@ -389,17 +408,17 @@ const SCREENS = {
     const things = (t.badge ? `<span class="thing">${icon("badge")} gold badge</span>` : "") + t.items.map(i => i.in && !t.open
       ? `<button class="thing" data-act="look">${i.in === "bag" ? icon("bag") + " Look in the bag" : icon("coat") + " Look in the coat"}</button>`
       : `<span class="thing ${G.state === "wrong" && (i.id === r.second || (i.id === r.item && r.kind !== "only" && !(r.kind === "vip" && t.badge))) ? "hit" : ""}">${itemPic(i.id)} ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
-    const hint = !G.hints || G.state !== "wait" ? "" : hid && !t.open ? `Look in the ${hid.in} first.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : r.second ? "Check both rules." : "Check the rule, then choose.";
+    const hint = !G.hints || G.state !== "wait" || t.quip ? "" : hid && !t.open ? `Look in the ${hid.in} first.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : r.second ? "Check both rules." : "Check the rule, then choose.";
     return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy" data-act="toy" aria-label="Desk toy">${toyPic()}</button></div>
     <div class="rule">${parts(r).map(sign).join("<br>")}${r.kind === "vip" ? `<br><small>Gold badge ${icon("badge")} = ${r.second ? "balloon is OK" : "let in"}</small>` : ""}</div>
     ${G.speed ? `<div class="time" aria-hidden="true"><i id="tb"></i></div>` : ""}
-    <div class="booth"><div class="card${G.fresh ? " enter" : ""}" id="card"${bg}>${r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
+    <div class="booth"><div class="card${G.fresh ? " enter" : ""}" id="card"${bg}>${t.quip ? `<div class="say quip" role="status">“${t.quip}”</div>` : r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
     ${G.ink ? `<div class="ink ${G.ink} ${skin}">${G.ink === "yes" ? "LET IN" : "NO ENTRY"}</div>` : ""}</div></div>
     <div class="two choose">${btn("choose:no","✋ Say no","stop")}${btn("choose:yes","✅ Let in","go")}</div>`; },
   result: () => { const L = last, i = TOWNS.indexOf(L.town);
     return `<div class="stack center"><div>${L.newStamp || L.newGold ? pic("stamps/" + L.town.id,"stamp") : pic(L.win ? "moments/win" : "moments/try-again","moment")}</div><h2>${L.players === 2 ? (L.score[0] === L.score[1] ? "It's a tie!" : `Player ${L.score[0] > L.score[1] ? 1 : 2} wins!`) : L.win ? (L.newGold ? `Gold stamp: ${L.town.name}!` : L.newStamp ? `New stamp: ${L.town.name}!` : `You finished ${L.town.name}${L.hard ? " on Hard" : ""}!`) : "Out of hearts. Try again!"}</h2>
     <div class="panel stack"><p>${L.players === 2 ? `Player 1: ${L.score[0]} right<br>Player 2: ${L.score[1]} right` : `${L.right} of ${L.total} right${L.win ? `<br><span style="font-size:1.8rem" aria-label="${L.rating} of 3 stars">${starRow(L.rating)}</span>` : ""}`}</p><p><b>You earned ⭐ ${L.won}</b>${L.bonus ? `<br>(includes ${L.bonus} bonus stars)` : ""}</p></div>
-    ${L.win && !L.hard && !L.daily && L.players === 1 ? btn("tryhard","🧠 Try Hard: 2 rules","go") : ""}${btn("again","🔄 Play again",L.win ? "blue" : "sun")}${!L.daily && i < TOWNS.length-1 ? btn("nexttown",`Next: ${TOWNS[i+1].name} ▶`,L.win ? "sun" : "plain") : ""}
+    ${L.daily ? btn("copy","📋 Copy scorecard","sun") : ""}${L.win && !L.hard && !L.daily && L.players === 1 ? btn("tryhard","🧠 Try Hard: 2 rules","go") : ""}${btn("again","🔄 Play again",L.win ? "blue" : "sun")}${!L.daily && i < TOWNS.length-1 ? btn("nexttown",`Next: ${TOWNS[i+1].name} ▶`,L.win ? "sun" : "plain") : ""}
     ${btn("go:towns","🗺️ Choose a town")}<div class="two">${btn("share","📤 Share")}${btn("go:home","🏠 Home")}</div></div>`; },
   passport: () => `<div class="stack"><div class="opts"><button data-act="tab:stamps" aria-pressed="${tab === "stamps"}">🛂 Stamps ${stamps.length}/${TOWNS.length}</button><button data-act="tab:catches" aria-pressed="${tab === "catches"}">📸 Found items ${catches.length}</button></div>` +
     (tab === "stamps" ? `<div class="grid">${TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? best["h"+t.id] ? "gold" : "done" : ""}" data-act="town:${t.id}">${stamps.includes(t.name) ? pic("stamps/" + t.id,"stamp") : `<span class="emoji">🔲</span>`}<b>${t.name}</b><span>${stamps.includes(t.name) ? best["h"+t.id] ? "🏅 Gold stamp" : "Stamped ✓" : "Not stamped yet"}</span></button>`).join("")}</div>`
@@ -522,7 +541,7 @@ function start(daily) {
   const seeded = () => { seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
   const n = daily ? 8 : +set.count;
   G = { town:tw, hard, rule, first:rule, q:makeQueue(tw,n,daily ? seeded : Math.random,rule.second), i:0, lives:3, streak:0, won:0, right:0, score:[0,0], marks:"",
-    daily:!!daily, players:daily ? 1 : +set.players, speed:daily ? 10 : +set.speed, hints:daily ? false : set.hints === "on",
+    daily:!!daily, day:dailyNumber(), players:daily ? 1 : +set.players, speed:daily ? 10 : +set.speed, hints:daily ? false : set.hints === "on",
     swap:!daily && !hard && set.swap === "on" && (tw.kind === "ban" || tw.kind === "only"), state:"wait", ink:"", left:0 };
   G.left = G.speed; go("play", here() === "result" || here() === "play");
 }
@@ -580,10 +599,14 @@ function confetti() {
 }
 let toastTimer;
 function toast(m) { $("#toast").textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").textContent = "", 2500); }
+// Daily #1 is December 3, 2026. The scorecard does not name the rule.
+const dailyNumber = () => Math.max(1,dayNumber() - Date.UTC(2026,11,3)/864e5 + 1);
+const copyText = async text => { try { await navigator.clipboard.writeText(text); toast("Copied! Paste it to a friend."); } catch { ask(`<div class="stack center"><h2>Your scorecard</h2><p>Press and hold to copy it.</p><p style="user-select:text;-webkit-user-select:text;white-space:pre-line" class="panel">${esc(text)}</p>${btn("resume","Close","sun")}</div>`); } };
+const scorecard = () => `🛂 Rule Road Daily #${last.day} 🏛️ ${last.town.name}\n${last.marks}\n🏆 ${Math.round(last.right/last.total*100)}%\nhttps://streetanomaly.pages.dev`;
 async function share() {
   const L = last, score = L.players === 2 ? `Player 1: ${L.score[0]} right. Player 2: ${L.score[1]} right.` : `${L.right} of ${L.total} right`;
-  const text = `🛂 Rule Road: ${L.daily ? `daily challenge ${today()}, ` : ""}${L.town.name}\n${L.hard ? "Hard rules" : "Rule"}: ${ruleText(L.first)}\n${L.marks}\n${score}\nPlay: https://streetanomaly.pages.dev`;
-  try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); toast("Result copied. Paste it to a friend."); } }
+  const text = L.daily ? scorecard() : `🛂 Rule Road: ${L.town.name}\n${L.hard ? "Hard rules" : "Rule"}: ${ruleText(L.first)}\n${L.marks}\n${score}\nPlay: https://streetanomaly.pages.dev`;
+  try { if (navigator.share) await navigator.share({text}); else await copyText(text); }
   catch (e) { if (e.name !== "AbortError") toast("Sharing did not work on this device."); }
 }
 function buy(id) {
@@ -598,13 +621,17 @@ const ACT = {
   qpick: i => { if (Q.open) QUIZ[Q.i].ok.includes(+i) ? qRight() : qWrong(); }, qnum: () => { if (Q.open && QUIZ[Q.i].num) qRight(); },
   qskip: () => { if (Q.skips && Q.open) { Q.skips--; Q.open = false; Q.i++; if (FLAGS.includes(Q.i) && Q.flag < Q.i) { Q.flag = Q.i; toast("🚩 Place saved!"); } draw(); } },
   qretry: () => { dlg.close(); draw(); }, qagain: () => { Q.i = Q.flag; Q.lives = 3; dlg.close(); draw(); },
-  back, pause, share, next, start: () => start(false), daily: () => start(true), go: r => go(r),
+  back, pause, share, copy: () => copyText(scorecard()), next, start: () => start(false), daily: () => start(true), go: r => go(r),
   help: () => { step = 0; go("help"); }, step: d => { if (+d < 0 && step === 0) return back(); step = Math.min(HELP.length-1, step + +d); draw(); },
   town: id => { town = TOWNS[id-1]; go("setup"); },
   near: d => { town = TOWNS[(TOWNS.indexOf(town) + +d + TOWNS.length) % TOWNS.length]; redrawKeepFocus("near:" + d); },
   set: (k,v) => { set[k] = v; save("rr_settings",set); applyDevice(); if (k === "hints" && G && !G.daily) G.hints = v === "on"; redrawKeepFocus(`set:${k}:${v}`); },
   tab: v => { tab = v; draw(); }, buy,
-  look: () => { if (G.state !== "wait") return; G.q[G.i].open = true; sfx("pop"); draw(); },
+  look: () => {
+    const t = G.q[G.i], hid = t.items.find(i => i.in); if (G.state !== "wait" || t.open || !hid) return;
+    const L = QUIPS[hid.in].filter(x => x !== G.quip); t.open = true; G.quip = t.quip = L[Math.floor(Math.random()*L.length)];
+    sfx(hid.in === "bag" ? "zip" : "rustle"); draw();
+  },
   toy: () => { sfx("toy"); const t = $(".toy"); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); },
   choose: v => choose(v === "yes"), resume: () => dlg.close(), swapok: () => { dlg.close(); G.state = "wait"; draw(); },
   restart: () => { dlg.close(); const d = G.daily; if (!d) town = G.town; start(d); },
