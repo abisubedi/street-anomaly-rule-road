@@ -62,6 +62,15 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .row button { min-height:48px; min-width:6rem; border:0; border-radius:12px; background:var(--sun); font-weight:800; padding:6px 10px; }
 .row button:disabled { background:#DCE3EE; color:var(--soft); }
 .ex { display:flex; align-items:center; gap:10px; } .ex span { font-size:1.9rem; white-space:nowrap; }
+.rule.sym { display:flex; justify-content:center; flex-wrap:wrap; gap:4px 26px; font-size:1.9rem; line-height:1; padding:8px; white-space:nowrap; } .rule.sym > span { display:inline-flex; align-items:center; gap:6px; }
+.also { display:inline-flex; align-items:center; background:#FFFDF6; border-radius:12px; padding:2px 8px; font-size:1.2rem; margin-left:8px; }
+.thing.good { outline:4px solid var(--go); } .thing.ghost img { opacity:.4; } .hit { animation:flash .4s 2; } .face.hit img { border-color:var(--stop); } .card.fine { border-color:var(--go); box-shadow:0 0 0 5px var(--go); }
+@keyframes flash { 50% { transform:scale(.92); } }
+.flash { position:absolute; top:10px; left:50%; translate:-50% 0; white-space:nowrap; background:var(--navy); color:#fff; border-radius:14px; padding:6px 16px; font:700 1.25rem var(--fun); z-index:2; }
+.card.outR { animation:outR .24s .22s forwards ease-in; } .card.outL { animation:outL .24s .22s forwards ease-in; }
+@keyframes outR { to { transform:translateX(130%) rotate(18deg); opacity:0; } } @keyframes outL { to { transform:translateX(-130%) rotate(-18deg); opacity:0; } }
+.card[data-go]::after { position:absolute; top:10px; font-size:3rem; } .card[data-go=yes]::after { content:"✅"; left:14px; } .card[data-go=no]::after { content:"✋"; right:14px; } .card[data-go=yes] { border-color:var(--go); } .card[data-go=no] { border-color:var(--stop); }
+.toy { position:relative; } .toy.party img { animation:wag .5s infinite; } @keyframes wag { 25% { transform:rotate(-12deg); } 75% { transform:rotate(12deg); } } .toy i { position:absolute; right:40px; top:-4px; font:700 .95rem var(--fun); background:#fff; border-radius:10px; padding:1px 6px; white-space:nowrap; animation:pop .3s; }
 /* Opening animation */
 #splash { position:fixed; inset:0; z-index:50; overflow:hidden; background:linear-gradient(#8AD4F5 0 58%,#FFD23F 58% 66%,#7DB956 66%); cursor:pointer; animation:sOut .35s 2.75s forwards; }
 #splash .line { position:absolute; left:0; right:0; bottom:13%; display:flex; justify-content:center; gap:2vw; }
@@ -187,11 +196,11 @@ const SECOND = { 1:"phone", 2:"food", 3:"bone", 4:"watch", 5:"umbrella", 6:"ball
 const pic = (path,cls="ic",alt="") => `<img class="${cls}" src="img/${path}.webp" alt="${alt}" draggable="false">`;
 const icon = n => pic("icons/" + n), itemPic = id => icon(id);
 const FOLK = [["cat","🐱"],["dog","🐶"],["panda","🐼"],["fox","🦊"],["frog","🐸"],["robot","🤖"],["monkey","🐵"],["rabbit","🐰"]];
-const LINES = ["Hello! I came by bus.","I have been walking all day.","Is there soup in this town?","My feet are sleepy.","I love your desk!","My grandma lives here.","I practiced my smile for this.","I lost a race with a snail."];
+const LINES = ["Hello there!","Nice desk!","Long bus ride!","Any soup here?","I'm innocent!","Visiting grandma!","Sleepy feet!","Pick me!","Beep beep!","Lovely day!"];
 // Said when you look inside. They never name an item, so they cannot give away the answer.
 const QUIPS = {
-  bag:["Hey, that's private!","Please ignore the mess!","I packed in a hurry!","My socks are shy!","Careful, it took an hour to close!","Mom packed it!"],
-  coat:["Hey, that tickles!","Your hands are cold!","It has 40 pockets!","I just ironed that!","Ooh, so that's where it went!","Mind the buttons!"]
+  bag:["Hey, private!","Ignore the mess!","Packed too fast!","Shy socks inside!","Please don't shake!","Mom packed it!"],
+  coat:["That tickles!","Cold hands!","So many pockets!","I just ironed!","Mind the buttons!","Ooh, fancy!"]
 };
 const SHOP = [["cactus","🌵","Cactus","Desk toy",0,"toy"],["dog","🐶","Bobble dog","Desk toy",8,"toy","🐶"],["coffee","☕","Hot mug","Desk toy",15,"toy"],["unicorn","🦄","Unicorn","Desk toy",25,"toy"],
   ["skin_plain","🖋️","Plain stamp","Stamp style",0,"skin",""],["skin_neon","⚡","Glowing stamp","Stamp style",12,"skin","neon"],["skin_gold","🥇","Gold stamp","Stamp style",20,"skin","gold"],["skin_rainbow","🌈","Rainbow stamp","Stamp style",30,"skin","rainbow"]];
@@ -201,6 +210,7 @@ const OPTIONS = {
   count:["Number of travelers",[["6","6"],["10","10"],["16","16"]]],
   players:["Players",[["1","1 player"],["2","2 players, take turns"]]],
   swap:["Change the rule halfway",[["off","No"],["on","Yes"]]],
+  explain:["After a mistake",[["quick","⚡ Quick flash"],["full","💬 Explain it"]]],
   hints:["Show hints",[["on","Yes"],["off","No"]]]
 };
 const DEVICE = {
@@ -219,7 +229,7 @@ const saveText = (k,v) => { try { localStorage.setItem(k,v); } catch {} };
 const list = k => { const v = load(k,[]); return Array.isArray(v) ? v : []; };
 let coins = Number(load("rr_coins",0)) || 0, stamps = list("rr_stamps"), catches = list("rr_mugs"), owned = list("rr_items");
 let best = Object(load("rr_best",{})), toy = loadText("rr_toy","🌵"), skin = loadText("rr_stamp_skin","").replace("skin-","");
-let set = { level:"easy", speed:"0", count:"6", players:"1", swap:"off", hints:"on", text:"normal", sound:"on", buzz:"on", motion:"on", ...Object(load("rr_settings",{})) };
+let set = { level:"easy", speed:"0", count:"6", players:"1", swap:"off", hints:"on", explain:"quick", text:"normal", sound:"on", buzz:"on", motion:"on", ...Object(load("rr_settings",{})) };
 let town = TOWNS.find(t => !stamps.includes(t.name)) || TOWNS[0];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -260,6 +270,8 @@ const ruleFor = (t,hard) => ({ kind:t.kind, item:t.item, second:hard ? SECOND[t.
 const base = r => ({ kind:r.kind, item:r.item }), extra = r => ({ kind:"ban", item:r.second });
 const parts = r => r.second ? [base(r),extra(r)] : [r];
 const sign = r => `${r.kind === "twins" ? "" : r.kind === "only" ? "✅ " : "🚫 "}${ruleIcon(r)} ${ruleText(r)}`;
+const symbol = r => r.kind === "twins" ? `🚫 ${pic("travelers/fox")}${pic("travelers/fox")}`
+  : r.kind === "vip" ? `🚫 ${itemPic(r.item)} <span class="also">${icon("badge")}${itemPic(r.item)} ✅</span>` : `${r.kind === "only" ? "✅" : "🚫"} ${itemPic(r.item)}`;
 function ruleText(r) {
   if (r.second) return parts(r).map(ruleText).join(" + ");
   const many = r.item && ITEMS[r.item][2];
@@ -357,7 +369,7 @@ function draw() {
   s.className = r === "play" ? "playing" : "";
   s.innerHTML = SCREENS[r]();
   if (r === "quiz") mountQuiz();
-  if (r === "play") { bindSwipe(); tickBar(); if (G.state === "wrong") showWrong(); else if (G.state === "swap") showSwap(); }
+  if (r === "play") { bindSwipe(); tickBar(); if (G.state === "wrong") { if (G.full) showWrong(); } else if (G.state === "swap") showSwap(); }
 }
 const optionHTML = (defs) => Object.entries(defs).map(([k,[label,vals]]) => `<fieldset class="panel"><legend>${label}</legend><div class="opts">` +
   vals.map(([v,t]) => `<button data-act="set:${k}:${v}" aria-pressed="${set[k] === v}">${t}</button>`).join("") + `</div></fieldset>`).join("");
@@ -367,9 +379,9 @@ const dayNumber = () => { const d = new Date(); return Math.floor(Date.UTC(d.get
 const dailyTown = () => TOWNS[dayNumber() % TOWNS.length];
 const HELP = [
   ["📜","Read the rule","Each town has one rule. For example: No hats."],
-  [pic("travelers/cat") + " " + icon("hat"),"Look at the traveler","See what they have. If there is a closed bag or coat, tap it to look inside."],
+  [pic("travelers/cat") + " " + icon("hat"),"Look at the traveler","See what they have. If there is a closed bag or coat, tap the traveler to look inside."],
   ["✋ ✅","Make your choice","Tap “Say no” if they break the rule. Tap “Let in” if they follow it. You can also swipe left for no, or right to let in."],
-  ["❤️❤️❤️","You have 3 hearts","A wrong choice costs 1 heart. Each right choice earns 1 star. After 5 right choices in a row, each right choice earns 2 stars."],
+  ["❤️❤️❤️","You have 3 hearts","A wrong choice costs 1 heart. A red outline shows what broke the rule. Each right choice earns 1 star. After 5 right choices in a row, each right choice earns 2 stars."],
   ["🛂","Win the stamp","Check every traveler before you lose all 3 hearts. You win that town's passport stamp."],
   ["🧠 " + icon("badge"),"Want it harder?","Pick Hard in game setup. Each town then has 2 rules. Say no if a traveler breaks either rule. Win to turn the stamp gold."]
 ];
@@ -405,15 +417,17 @@ const SCREENS = {
     const t = G.q[G.i], r = G.rule, prev = G.q[G.i-1], hid = t.items.find(i => i.in);
     const art = ART.travelers.includes(t.who[0]) ? `<img src="img/travelers/${t.who[0]}.webp" alt="${t.who[0]}">` : t.who[1];
     const bg = ART.towns.includes(G.town.id) ? ` style="background-image:url(img/towns/${G.town.id}.webp)"` : "";
+    const bad = G.state === "wrong", block = mustBlock(r,t,prev), twin = bad && parts(r).some(x => x.kind === "twins" && mustBlock(x,t,prev)), ghost = bad && r.kind === "only" && !t.items.some(i => i.id === r.item);
+    const mark = i => !bad ? "" : i.id === r.second || (i.id === r.item && r.kind !== "only" && !(r.kind === "vip" && t.badge)) ? "hit" : i.id === r.item ? "good" : "";
     const things = (t.badge ? `<span class="thing">${icon("badge")} gold badge</span>` : "") + t.items.map(i => i.in && !t.open
       ? `<button class="thing" data-act="look">${i.in === "bag" ? icon("bag") + " Look in the bag" : icon("coat") + " Look in the coat"}</button>`
-      : `<span class="thing ${G.state === "wrong" && (i.id === r.second || (i.id === r.item && r.kind !== "only" && !(r.kind === "vip" && t.badge))) ? "hit" : ""}">${itemPic(i.id)} ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
-    const hint = !G.hints || G.state !== "wait" || t.quip ? "" : hid && !t.open ? `Look in the ${hid.in} first.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : r.second ? "Check both rules." : "Check the rule, then choose.";
-    return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy" data-act="toy" aria-label="Desk toy">${toyPic()}</button></div>
-    <div class="rule">${parts(r).map(sign).join("<br>")}${r.kind === "vip" ? `<br><small>Gold badge ${icon("badge")} = ${r.second ? "balloon is OK" : "let in"}</small>` : ""}</div>
+      : `<span class="thing ${mark(i)}">${itemPic(i.id)} ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
+    const hint = !G.hints || G.state !== "wait" || t.quip ? "" : hid && !t.open ? `Tap to look in the ${hid.in}.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : r.kind === "vip" ? "Gold badge = balloon OK" : ruleText(r);
+    return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy${G.streak >= 5 ? " party" : ""}" data-act="toy" aria-label="Desk toy">${toyPic()}${G.streak >= 5 ? `<i>${({"🐶":"Woof!","☕":"♨️","🦄":"✨","🌵":"🌸"})[toy] || "🎉"}</i>` : ""}</button></div>
+    <div class="rule sym" role="img" aria-label="${ruleText(r)}${r.kind === "vip" ? ". A balloon is OK with a gold badge" : ""}">${parts(r).map(x => `<span>${symbol(x)}</span>`).join("")}</div>
     ${G.speed ? `<div class="time" aria-hidden="true"><i id="tb"></i></div>` : ""}
-    <div class="booth"><div class="card${G.fresh ? " enter" : ""}" id="card"${bg}>${t.quip ? `<div class="say quip" role="status">“${t.quip}”</div>` : r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
-    ${G.ink ? `<div class="ink ${G.ink} ${skin}">${G.ink === "yes" ? "LET IN" : "NO ENTRY"}</div>` : ""}</div></div>
+    <div class="booth"><div class="card${G.fresh ? " enter" : ""}${G.state === "done" ? G.ink === "yes" ? " outR" : " outL" : ""}${bad && !block ? " fine" : ""}" id="card"${bg}>${t.quip ? `<div class="say quip" role="status">“${t.quip}”</div>` : r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face${twin ? " hit" : ""}" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}${ghost ? `<span class="thing hit ghost">${itemPic(r.item)} ?</span>` : ""}${twin ? `<span class="thing hit">${pic("travelers/" + prev.who[0])} again</span>` : ""}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
+    ${bad ? `<div class="flash" role="status">${G.late ? "⏰ Too slow!" : block ? "✋ Not allowed!" : "✅ That was OK!"}</div>` : G.ink ? `<div class="ink ${G.ink} ${skin}">${G.ink === "yes" ? "LET IN" : "NO ENTRY"}</div>` : ""}</div></div>
     <div class="two choose">${btn("choose:no","✋ Say no","stop")}${btn("choose:yes","✅ Let in","go")}</div>`; },
   result: () => { const L = last, i = TOWNS.indexOf(L.town);
     return `<div class="stack center"><div>${L.newStamp || L.newGold ? pic("stamps/" + L.town.id,"stamp") : pic(L.win ? "moments/win" : "moments/try-again","moment")}</div><h2>${L.players === 2 ? (L.score[0] === L.score[1] ? "It's a tie!" : `Player ${L.score[0] > L.score[1] ? 1 : 2} wins!`) : L.win ? (L.newGold ? `Gold stamp: ${L.town.name}!` : L.newStamp ? `New stamp: ${L.town.name}!` : `You finished ${L.town.name}${L.hard ? " on Hard" : ""}!`) : "Out of hearts. Try again!"}</h2>
@@ -554,12 +568,14 @@ function choose(yes,late) {
     const n = G.streak >= 5 ? 2 : 1; G.won += n; coins += n; save("rr_coins",coins);
     const hid = t.items.find(i => i.in && (i.id === G.rule.item || i.id === G.rule.second)), id = hid && t.who[1] + "+" + ITEMS[hid.id][0];
     if (hid && block && !catches.includes(id)) { catches.push(id); save("rr_mugs",catches); }
-    sfx("yes"); draw(); if (G.streak % 5 === 0) confetti();
-    const game = G; setTimeout(() => { if (G === game) next(); }, 750);
+    sfx("yes"); if (G.streak % 5 === 0) sfx("toy"); draw(); if (G.streak % 5 === 0) confetti();
+    const game = G; setTimeout(() => { if (G === game) next(); }, 480);
   } else {
     G.streak = 0; if (G.players === 1) G.lives--;
     G.state = "wrong"; G.why = (late ? "Time ran out. " : "") + reason(G.rule,t,G.q[G.i-1]) + ` ${G.hard ? "The rules are" : "The rule is"} “${ruleText(G.rule)}.” The right choice was: ${block ? "✋ Say no" : "✅ Let in"}.`;
-    if (late) G.ink = ""; sfx("no"); draw();
+    G.late = late; G.full = set.explain === "full"; sfx("no"); draw();
+    const a = $("#app"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
+    const game = G, at = G.i; if (!G.full) setTimeout(() => { if (G === game && G.i === at && G.state === "wrong") next(); },1200);
   }
 }
 function showWrong() { ask(`<div class="stack center"><div>${pic("moments/not-quite","moment")}</div><h2>Not quite</h2><p>${G.why}</p>${btn("next","Next ▶","sun")}</div>`); }
@@ -612,7 +628,7 @@ async function share() {
 function buy(id) {
   const [,e,,,price,type,val] = SHOP.find(s => s[0] === id);
   if (price && !owned.includes(id)) { if (coins < price) return; coins -= price; owned.push(id); save("rr_coins",coins); save("rr_items",owned); sfx("toy"); }
-  if (type === "toy") { toy = e; saveText("rr_toy",e); } else { skin = val; saveText("rr_stamp_skin",val ? "skin-" + val : ""); }
+  if (type === "toy") { toy = e; saveText("rr_toy",e); toast("It is on your desk!"); } else { skin = val; saveText("rr_stamp_skin",val ? "skin-" + val : ""); }
   draw();
 }
 function redrawKeepFocus(sel) { const y = $("#screen").scrollTop; draw(); $("#screen").scrollTop = y; document.querySelector(`[data-act="${sel}"]`)?.focus({preventScroll:true}); }
@@ -644,12 +660,18 @@ const ACT = {
     coins = 0; stamps = []; catches = []; owned = []; best = {}; toy = "🌵"; skin = ""; G = last = Q = null; qBest = 0; town = TOWNS[0]; dlg.close(); draw(); toast("Progress erased."); }
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; const [f,...a] = b.dataset.act.split(":"); ACT[f](...a); });
+// Swipe anywhere on the card to choose. Tap it to look inside.
 function bindSwipe() {
-  const c = $("#card"); let x0 = null, dx = 0;
-  c.onpointerdown = e => { if (G.state === "wait" && !e.target.closest("button")) { x0 = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); } };
-  c.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; c.style.transform = `translateX(${dx}px) rotate(${dx/25}deg)`; };
-  c.onpointerup = () => { if (x0 === null) return; x0 = null; c.style.transform = ""; if (Math.abs(dx) > 70) choose(dx > 0); };
-  c.onpointercancel = () => { x0 = null; c.style.transform = ""; };
+  const c = $("#card"); let x0 = null, dx = 0, drag = false;
+  const reset = () => { x0 = null; drag = false; c.style.transform = ""; delete c.dataset.go; };
+  c.onpointerdown = e => { if (G.state === "wait" && e.isPrimary) { x0 = e.clientX; dx = 0; drag = false; } };
+  c.onpointermove = e => {
+    if (x0 === null) return; dx = e.clientX - x0;
+    if (!drag && Math.abs(dx) > 10) { drag = true; c.setPointerCapture(e.pointerId); }
+    if (drag) { c.style.transform = `translateX(${dx}px) rotate(${dx/25}deg)`; if (Math.abs(dx) > 60) c.dataset.go = dx > 0 ? "yes" : "no"; else delete c.dataset.go; }
+  };
+  c.onpointerup = e => { if (x0 === null) return; const d = dx, was = drag, onButton = e.target.closest("button"); reset(); if (was) { if (Math.abs(d) > 60) choose(d > 0); } else if (!onButton) ACT.look(); };
+  c.onpointercancel = reset;
 }
 addEventListener("keydown", e => {
   if (here() !== "play" || dlg.open || e.repeat) return;
