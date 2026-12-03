@@ -64,8 +64,8 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .ex { display:flex; align-items:center; gap:10px; } .ex span { font-size:1.9rem; white-space:nowrap; }
 .rule.sym { display:flex; justify-content:center; flex-wrap:wrap; gap:4px 26px; font-size:1.9rem; line-height:1; padding:8px; white-space:nowrap; } .rule.sym > span { display:inline-flex; align-items:center; gap:6px; }
 .also { display:inline-flex; align-items:center; background:#FFFDF6; border-radius:12px; padding:2px 8px; font-size:1.2rem; margin-left:8px; }
-.thing.good { outline:4px solid var(--go); } .thing.ghost img { opacity:.4; } .hit { animation:flash .4s 2; } .face.hit img { border-color:var(--stop); } .card.fine { border-color:var(--go); box-shadow:0 0 0 5px var(--go); }
-@keyframes flash { 50% { transform:scale(.92); } }
+.thing.good { outline:4px solid var(--go); } .thing.ghost img { opacity:.4; } .hit .ic,.hit > img { animation:wobble .3s 3; } .face.hit img { border-color:var(--stop); } .card.fine { border-color:var(--go); box-shadow:0 0 0 5px var(--go); }
+@keyframes wobble { 25% { transform:rotate(-16deg) scale(1.2); } 75% { transform:rotate(16deg) scale(1.2); } }
 .flash { position:absolute; top:10px; left:50%; translate:-50% 0; white-space:nowrap; background:var(--navy); color:#fff; border-radius:14px; padding:6px 16px; font:700 1.25rem var(--fun); z-index:2; }
 .card.outR { animation:outR .24s .22s forwards ease-in; } .card.outL { animation:outL .24s .22s forwards ease-in; }
 @keyframes outR { to { transform:translateX(130%) rotate(18deg); opacity:0; } } @keyframes outL { to { transform:translateX(-130%) rotate(-18deg); opacity:0; } }
@@ -114,7 +114,12 @@ fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; flo
 .thing .ic { height:2.1em; width:2.1em; } .tile .ic { height:1.7em; width:1.7em; } .toy .ic { height:44px; width:44px; }
 .moment { height:8.5rem; max-width:100%; aspect-ratio:1; border-radius:18px; } .stamp { height:9rem; aspect-ratio:1; } .tile .stamp { height:5.5rem; }
 .tile.gold { border-color:#A87400; background:#FFF3C4; }
-.hero { display:block; width:100%; aspect-ratio:40/21; max-height:20vh; object-fit:cover; object-position:50% 80%; border-radius:18px; margin-bottom:8px; }
+.home { display:flex; flex-direction:column; gap:14px; min-height:100%; } .home h2 { font-size:1.7rem; }
+.big.main { min-height:92px; font-size:1.6rem; border-radius:24px; box-shadow:0 6px 0 #C79A00; animation:beat 1.2s infinite ease-in-out; } @keyframes beat { 50% { transform:scale(1.035); box-shadow:0 6px 0 #C79A00,0 0 0 10px #FFD23F66; } }
+.pills { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } .foot { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:auto; background:var(--paper); border:2px solid var(--line); border-radius:20px; padding:4px; }
+.pills button,.foot button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0; min-height:72px; padding:6px 2px; border:0; border-radius:18px; background:var(--blue); color:#fff; font:600 1rem/1.15 var(--fun); overflow-wrap:anywhere; }
+.foot button { background:none; color:var(--ink); font-size:.9rem; min-height:62px; } .pills b { font-size:1.7rem; } .foot b { font-size:1.4rem; }
+.hero { display:block; width:100%; aspect-ratio:40/21; max-height:27vh; object-fit:cover; object-position:50% 80%; border-radius:18px; }
 .say { background:#fff; border:2px solid var(--line); border-radius:14px; padding:4px 12px; text-align:center; }
 .say.quip { display:block !important; background:#FFF3C4; font-weight:700; animation:quip .3s cubic-bezier(.2,1.6,.4,1); } @keyframes quip { from { transform:scale(.5); } }
 .things { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:48px; align-items:center; }
@@ -152,6 +157,8 @@ dialog::backdrop { background:#0B1428B3; }
   .booth { grid-column:1; grid-row:1 / span 5; min-height:200px; } #screen.playing > :not(.booth) { grid-column:2; }
   .face { font-size:3.6rem; } .face img { height:5.5rem; } .two.choose { align-self:end; }
 }
+@media (max-height:620px) { .home { gap:8px; } .home h2 { display:none; } .home .hero { max-height:21vh; } .big.main { min-height:72px; font-size:1.35rem; } .pills button { min-height:62px; } .foot button { min-height:54px; } .pills b { font-size:1.3rem; } .foot b { font-size:1.15rem; } }
+@media (orientation:landscape) and (max-height:520px) { .home .hero { display:none; } .home { justify-content:center; min-height:100%; } .foot { margin-top:0; } }
 /* Tablets and computers: a centered game, with buttons close to the thumbs */
 @media (min-width:600px) and (min-height:521px) { body { display:grid; place-items:center; background:#A9D6EF; } #app { width:100%; max-width:520px; height:min(100%,940px); overflow:hidden; box-shadow:0 0 40px #14213D40; } }
 @media (min-width:600px) and (min-height:960px) { #app { border-radius:26px; } }
@@ -352,12 +359,12 @@ function makeQueue(tw,n,rand,second) {
 }
 
 // ---------- Screens and navigation (the phone's own back button works too) ----------
-const TITLES = { home:"Rule Road", quizstart:"Trick Test", quiz:"Trick Test", help:"How to play", towns:"Choose a town", setup:"Game setup", play:"", result:"Results", passport:"My passport", shop:"Shop", settings:"Settings" };
-const PARENT = { quizstart:"home", quiz:"quizstart", help:"home", towns:"home", setup:"towns", play:"setup", result:"home", passport:"home", shop:"home", settings:"home" };
+const TITLES = { home:"Rule Road", daily:"Daily challenge", quizstart:"Trick Test", quiz:"Trick Test", help:"How to play", towns:"Choose a town", setup:"Game setup", play:"", result:"Results", passport:"My passport", shop:"Shop", settings:"Settings" };
+const PARENT = { daily:"home", quizstart:"home", quiz:"quizstart", help:"home", towns:"home", setup:"towns", play:"setup", result:"home", passport:"home", shop:"home", settings:"home" };
 let trail = [], step = 0, tab = "stamps", G = null, last = null, Q = null, qStop = [];
-const here = () => { const r = location.hash.slice(1); return TITLES[r] === undefined || (r === "play" && !G) || (r === "result" && !last) || (r === "quiz" && !Q) ? "home" : r; };
+const here = () => { const r = location.hash.slice(1).replace(/^daily=.*/,"daily"); return TITLES[r] === undefined || (r === "play" && !G) || (r === "result" && !last) || (r === "quiz" && !Q) ? "home" : r; };
 function go(r,replace) {
-  if (here() === r && location.hash) return draw();
+  if (here() === r && location.hash === "#" + r) return draw();
   if (replace) { trail.pop(); location.replace("#" + r); } else location.hash = r;
 }
 function back() { if (here() === "help" && step > 0) { step--; return draw(); } trail.length > 1 ? history.back() : go(PARENT[here()] || "home",true); }
@@ -383,7 +390,12 @@ const optionHTML = (defs) => Object.entries(defs).map(([k,[label,vals]]) => `<fi
 const starRow = n => "⭐".repeat(n) + "☆".repeat(3-n);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const dayNumber = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 864e5); };
-const dailyTown = () => TOWNS[dayNumber() % TOWNS.length];
+// A link such as #daily=5 opens that day's challenge. One day ahead is allowed, for friends in other time zones.
+const DAY0 = Date.UTC(2026,11,3)/864e5;
+const dailyNumber = () => Math.max(1,dayNumber() - DAY0 + 1);
+let heldDay = 0;
+function pickDay() { const m = /^#daily(?:=(\d{1,6}))?$/.exec(location.hash); if (m) heldDay = m[1] ? Math.min(Math.max(1,+m[1]),dailyNumber()+1) : dailyNumber(); return heldDay || dailyNumber(); }
+const dailyTown = day => TOWNS[(day - 1 + DAY0) % TOWNS.length];
 const HELP = [
   ["📜","Read the rule","Each town has one rule. For example: No hats."],
   [pic("travelers/cat") + " " + icon("hat"),"Look at the traveler","See what they have. If there is a closed bag or coat, tap the traveler to look inside."],
@@ -400,14 +412,13 @@ const SCREENS = {
   quiz: () => { const x = QUIZ[Q.i];
     return `<div class="stack"><div class="qtop"><button data-act="qnum">Question ${Q.i+1}</button><span aria-label="${Q.lives} hearts left">${"❤️".repeat(Q.lives)}${"🤍".repeat(3-Q.lives)}</span><button data-act="qskip" aria-label="Skip. You have ${Q.skips}" ${Q.skips && Q.i < QUIZ.length-1 ? "" : "disabled"}>⏭️ ${Q.skips}</button></div>
     ${x.bomb && set.bombs !== "off" ? `<div class="center bomb">💣 <span id="qb">${qTime}</span></div>` : ""}<p class="qtext">${x.q}</p><div class="qbox" id="qbox">${(x.a || []).map((a,i) => `<button class="qbtn" data-act="qpick:${i}" ${x.style ? `style="${x.style[i]}"` : ""}>${a}</button>`).join("")}</div></div>`; },
-  home: () => `<div class="stack center"><div><img class="hero" src="img/hero.webp" alt="A cat officer is surprised by a fox in a giant top hat"><h2>Passport Patrol</h2><p>Each town has one strange rule.<br>Who can come in? You decide!</p></div>
-    ${G ? btn("go:play",`▶ Keep playing ${esc(G.town.name)}`,"go") : ""}
-    ${btn("go:setup",`▶ Play ${esc(town.name)}`,G ? "plain" : "sun")}
-    ${btn("go:quizstart",`🤪 Trick Test${qBest ? ` ${Math.min(qBest,QUIZ.length)}/${QUIZ.length}` : ""}`,"stop")}
-    ${btn("go:towns","🗺️ Choose a town","blue")}
-    ${btn("daily",`📅 Today's challenge${load("rr_daily","") === today() ? " ✓ Done" : ""}`,"blue")}
-    <div class="two">${btn("help","❓ How to play")}${btn("go:passport",`📖 Passport ${stamps.length}/${TOWNS.length}`)}${btn("go:shop","🏪 Shop")}${btn("go:settings","⚙️ Settings")}</div>
-    <p><a href="/privacy.html" style="color:inherit;display:inline-block;padding:12px">Privacy</a></p></div>`,
+  home: () => `<div class="home center"><img class="hero" src="img/hero.webp" alt="A cat officer is surprised by a fox in a giant top hat"><h2>Passport Patrol</h2>
+    ${G ? btn("go:play",`▶ Keep playing ${esc(G.town.name)}`,"sun main") : btn("start",`▶ Play ${esc(town.name)}`,"sun main")}
+    <div class="pills"><button data-act="go:towns"><b>🗺️</b>Towns</button><button data-act="go:daily"><b>📅</b>Daily${load("rr_daily","") === today() ? " ✓" : ""}</button><button data-act="go:quizstart"><b>🤪</b>${qBest ? `Tricks ${Math.min(qBest,QUIZ.length)}/${QUIZ.length}` : "Trick Test"}</button></div>
+    <nav class="foot" aria-label="More"><button data-act="go:passport"><b>📖</b>Passport</button><button data-act="go:shop"><b>🏪</b>Shop</button><button data-act="go:settings"><b>⚙️</b>Settings</button><button data-act="help"><b>❓</b>Help</button></nav></div>`,
+  daily: () => { const t = dailyTown(pickDay()), R = ruleFor(t), mine = pickDay() === dailyNumber();
+    return `<div class="stack center"><div class="panel stack"><h2>${mine ? "Today's challenge" : "Challenge from a friend"}</h2><p class="soft">Daily #${pickDay()}. Everyone gets the same travelers.</p><h2>${t.name}</h2><div class="rule">${sign(R)}</div><p>${ruleLong(R)}</p><p>🧍 8 travelers &nbsp; ⏱️ 10 seconds each</p></div>
+    ${btn("daily","▶ Start","go")}${mine ? "" : btn("go:daily","📅 Play today's challenge")}</div>`; },
   help: () => { const [e,h,p] = HELP[step]; return `<div class="stack center"><p class="soft">Step ${step+1} of ${HELP.length}</p><div class="panel stack"><div class="emoji">${e}</div><h2>${h}</h2><p>${p}</p></div>
     <div class="two">${btn("step:-1","◀ Back")}${step < HELP.length-1 ? btn("step:1","Next ▶","sun") : btn("go:setup","Play ▶","go")}</div></div>`; },
   towns: () => `<div class="stack"><p>Tap any town. All ${TOWNS.length} are open.</p><div class="grid">` + TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? "done" : ""}" data-act="town:${t.id}"><span class="emoji">${ruleIcon(t)}</span><b>${t.name}</b><span>${ruleText(t)}</span><span aria-label="Easy: ${best[t.id] || 0} of 3 stars">${starRow(best[t.id] || 0)}</span><span aria-label="Hard: ${best["h"+t.id] || 0} of 3 stars">🧠 ${starRow(best["h"+t.id] || 0)}</span></button>`).join("") + `</div></div>`,
@@ -447,7 +458,7 @@ const SCREENS = {
   shop: () => `<div class="stack"><p>You have <b>⭐ ${coins}</b>. Earn stars by making right choices.</p>` + SHOP.map(([id,e,n,kind,price,type,val]) => {
     const have = !price || owned.includes(id), on = type === "toy" ? toy === e : skin === val;
     return `<div class="panel row"><span class="emoji" style="font-size:2rem">${shopPic(id)}</span><div><b>${n}</b><br><span class="soft">${kind}</span></div><button data-act="buy:${id}" ${on || (!have && coins < price) ? "disabled" : ""}>${on ? "In use" : have ? "Use" : `⭐ ${price}`}</button></div>`; }).join("") + `</div>`,
-  settings: () => `<div class="stack"><h2>This device</h2>${optionHTML(DEVICE)}<h2>The game</h2>${optionHTML(OPTIONS)}${btn("reset","🗑️ Erase my progress")}</div>`
+  settings: () => `<div class="stack"><h2>This device</h2>${optionHTML(DEVICE)}<h2>The game</h2>${optionHTML(OPTIONS)}<p class="center"><a href="/privacy.html" style="color:inherit;display:inline-block;padding:12px">Privacy</a></p>${btn("reset","🗑️ Erase my progress")}</div>`
 };
 
 // ---------- Trick Test ----------
@@ -548,7 +559,7 @@ function qWrong() {
 }
 // ---------- Opening animation: plays once each time the game opens; tap to skip ----------
 function splash() {
-  if (here() !== "home" || set.motion === "off" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  if (set.motion === "off" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   const d = document.createElement("div"); d.id = "splash"; d.setAttribute("aria-hidden","true");
   d.innerHTML = `<div class="line">${["cat","frog","robot","fox"].map((w,i) => `<img src="img/travelers/${w}.webp" alt="" style="animation-delay:${i*.13}s">`).join("")}</div><div class="gate"></div><div class="title">RULE ROAD</div><img class="tool" src="img/icons/stamp-plain.webp" alt=""><div class="sub">Who gets in? You decide!</div><div class="skip">Tap to skip</div>`;
   const end = () => d.remove(); d.onclick = end; addEventListener("keydown",end,{once:true}); document.body.append(d); setTimeout(end,3150);
@@ -556,13 +567,13 @@ function splash() {
 
 // ---------- Playing ----------
 function start(daily) {
-  const tw = daily ? dailyTown() : town;
+  const day = pickDay(), tw = daily ? dailyTown(day) : town;
   const hard = !daily && set.level === "hard", rule = ruleFor(tw,hard);
-  let seed = dayNumber() * 2654435761 >>> 0;
+  let seed = (day - 1 + DAY0) * 2654435761 >>> 0;
   const seeded = () => { seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
   const n = daily ? 8 : +set.count;
   G = { town:tw, hard, rule, first:rule, q:makeQueue(tw,n,daily ? seeded : Math.random,rule.second), i:0, lives:3, streak:0, peak:0, won:0, right:0, score:[0,0], marks:"",
-    daily:!!daily, day:dailyNumber(), players:daily ? 1 : +set.players, speed:daily ? 10 : +set.speed, hints:daily ? false : set.hints === "on",
+    daily:!!daily, day, players:daily ? 1 : +set.players, speed:daily ? 10 : +set.speed, hints:daily ? false : set.hints === "on",
     swap:!daily && !hard && set.swap === "on" && (tw.kind === "ban" || tw.kind === "only"), state:"wait", ink:"", left:0 };
   G.left = G.speed; go("play", here() === "result" || here() === "play");
 }
@@ -581,7 +592,6 @@ function choose(yes,late) {
     G.streak = 0; if (G.players === 1) G.lives--;
     G.state = "wrong"; G.why = (late ? "Time ran out. " : "") + reason(G.rule,t,G.q[G.i-1]) + ` ${G.hard ? "The rules are" : "The rule is"} “${ruleText(G.rule)}.” The right choice was: ${block ? "✋ Say no" : "✅ Let in"}.`;
     G.late = late; G.full = set.explain === "full"; sfx("no"); draw();
-    const a = $("#app"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
     const game = G, at = G.i; if (!G.full) setTimeout(() => { if (G === game && G.i === at && G.state === "wrong") next(); },1200);
   }
 }
@@ -598,8 +608,8 @@ function finish() {
   const win = G.lives > 0, rating = Math.max(1, 3 - (G.q.length - G.right)), newStamp = win && G.players === 1 && !stamps.includes(G.town.name);
   const key = (G.hard ? "h" : "") + G.town.id, newGold = win && G.players === 1 && G.hard && !best[key];
   let bonus = win ? (G.hard ? 10 : 5) : 0;
-  if (G.daily && win) { if (load("rr_daily","") === today()) bonus = 0; else { bonus = 10; save("rr_daily",today()); } }
-  if (newStamp) { stamps.push(G.town.name); save("rr_stamps",stamps); }
+  if (G.daily && win) { if (G.day !== dailyNumber() || load("rr_daily","") === today()) bonus = 0; else { bonus = 10; save("rr_daily",today()); } }
+  if (newStamp) { stamps.push(G.town.name); town = TOWNS.find(t => !stamps.includes(t.name)) || town; save("rr_stamps",stamps); }
   if (win && G.players === 1) { best[key] = Math.max(best[key] || 0, rating); save("rr_best",best); }
   coins += bonus; save("rr_coins",coins);
   last = { ...G, win, rating, newStamp, newGold, bonus, total:G.q.length, won:G.won + bonus };
@@ -623,12 +633,11 @@ function confetti() {
 let toastTimer;
 function toast(m) { $("#toast").textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").textContent = "", 2500); }
 // Daily #1 is December 3, 2026. Cards never name the rule. Daily marks do not show which choice was right, because everyone gets the same travelers.
-const dailyNumber = () => Math.max(1,dayNumber() - Date.UTC(2026,11,3)/864e5 + 1);
 const copyText = async text => { try { await navigator.clipboard.writeText(text); toast("Copied! Paste it to a friend."); } catch { ask(`<div class="stack center"><h2>Your scorecard</h2><p>Press and hold to copy it.</p><p style="user-select:text;-webkit-user-select:text;white-space:pre-line" class="panel">${esc(text)}</p>${btn("resume","Close","sun")}</div>`); } };
 function scorecard() {
   const L = last, grid = [...L.marks].join("").replace(/(?:.{8})(?=.)/gu,"$&\n");
   const score = L.players === 2 ? `👤 Player 1: ${L.score[0]}  👤 Player 2: ${L.score[1]}` : `🔥 Best streak: ${L.peak}  🏆 ${Math.round(L.right/L.total*100)}%`;
-  return `🛂 Rule Road${L.daily ? ` Daily #${L.day}` : ""}\n🏛️ ${L.town.name}${L.hard ? " 🧠 Hard" : ""}\n${grid}\n${score}\nCan you beat me?\nhttps://streetanomaly.pages.dev`;
+  return `🛂 Rule Road${L.daily ? ` Daily #${L.day}` : ""}\n🏛️ ${L.town.name}${L.hard ? " 🧠 Hard" : ""}\n${grid}\n${score}\nCan you beat me?\nhttps://streetanomaly.pages.dev${L.daily ? `/#daily=${L.day}` : ""}`;
 }
 async function share() {
   if (!navigator.share) return copyText(scorecard());
@@ -659,9 +668,9 @@ const ACT = {
   },
   toy: () => { sfx("toy"); const t = $(".toy"); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); },
   choose: v => choose(v === "yes"), resume: () => dlg.close(), swapok: () => { dlg.close(); G.state = "wait"; draw(); },
-  restart: () => { dlg.close(); const d = G.daily; if (!d) town = G.town; start(d); },
+  restart: () => { dlg.close(); const d = G.daily; if (d) heldDay = G.day; else town = G.town; start(d); },
   leave: r => { dlg.close(); go(r); },
-  again: () => { if (!last.daily) town = last.town; start(last.daily); },
+  again: () => { if (last.daily) heldDay = last.day; else town = last.town; start(last.daily); },
   tryhard: () => { town = last.town; set.level = "hard"; save("rr_settings",set); go("setup",true); },
   nexttown: () => { town = TOWNS[TOWNS.indexOf(last.town)+1]; go("setup",true); },
   reset: () => ask(`<div class="stack center"><h2>Erase everything?</h2><p>Your stars, stamps, found items and shop items will be gone. You cannot undo this.</p>${btn("resume","No, keep them","go")}${btn("erase","Yes, erase","stop")}</div>`),
