@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rule Road: Passport Patrol (Junior Inspector)</title>
+  <title>Rule Road: Passport Patrol</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
-      background: #111827;
+      background: #0f141c;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
@@ -16,46 +16,47 @@
       overflow: hidden;
     }
 
-    /* Top Navigation & Status */
+    /* Top Navigation HUD */
     #top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 18px;
-      background: #1f2937;
-      border-bottom: 2px solid #374151;
+      padding: 10px 16px;
+      background: #18202c;
+      border-bottom: 2px solid #273449;
     }
-    .hud-stat { font-weight: 800; font-size: 0.95rem; }
-    .hearts { color: #ef4444; font-size: 1.1rem; letter-spacing: 2px; }
-    .mute-btn {
-      background: #374151;
-      border: none;
+    .hud-left, .hud-right { display: flex; align-items: center; gap: 10px; }
+    .hud-btn {
+      background: #273449;
+      border: 1px solid #3c4f6d;
       color: #fff;
-      font-size: 1.1rem;
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
       cursor: pointer;
     }
+    .hearts { color: #f43f5e; font-size: 1.1rem; letter-spacing: 2px; }
 
-    /* Header & Rule Badge */
-    #header { padding: 14px 16px 8px; text-align: center; }
+    /* Header & Town Law */
+    #header { padding: 12px 16px 6px; text-align: center; }
+    .town-tag { font-size: 0.75rem; font-weight: 800; color: #38bdf8; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
     .rule-container {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      background: #dc2626;
-      padding: 8px 20px;
+      gap: 8px;
+      background: #be123c;
+      padding: 6px 18px;
       border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+      box-shadow: 0 4px 14px rgba(190, 18, 60, 0.4);
     }
-    .forbidden-icon { font-size: 1.6rem; }
-    #rule-text { font-size: 1.15rem; font-weight: 900; letter-spacing: 1px; }
+    #rule-text { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.5px; }
 
     #timer-track {
       width: 100%;
       max-width: 360px;
-      height: 10px;
-      background: #374151;
+      height: 8px;
+      background: #273449;
       margin: 10px auto 0;
       border-radius: 999px;
       overflow: hidden;
@@ -66,15 +67,8 @@
       background: #38bdf8;
       transition: width 0.05s linear;
     }
-    #training-badge {
-      display: none;
-      color: #fbbf24;
-      font-weight: 800;
-      font-size: 0.85rem;
-      margin-top: 6px;
-    }
 
-    /* Central Character Stage */
+    /* Inspection Viewport */
     #viewport {
       flex: 1;
       display: flex;
@@ -83,54 +77,99 @@
       justify-content: center;
       position: relative;
     }
+
+    /* Passport Card */
+    #card-container {
+      position: relative;
+      width: 250px;
+      height: 270px;
+    }
     #card {
-      width: 240px;
-      height: 240px;
-      background: radial-gradient(circle, #374151 0%, #1f2937 100%);
-      border: 4px solid #4b5563;
-      border-radius: 32px;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 30%, #2a374a 0%, #151d28 100%);
+      border: 3px solid #3c4f6d;
+      border-radius: 28px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
       cursor: pointer;
-      box-shadow: 0 16px 32px rgba(0,0,0,0.4);
-      transition: transform 0.15s ease, border-color 0.2s ease;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.5);
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-    #card:active { transform: scale(0.96); }
-
     #char-icon {
       font-size: 6.5rem;
       line-height: 1;
-      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.4));
-      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,0.5));
     }
     #char-sub {
       position: absolute;
-      top: 14px;
+      top: 18px;
       right: 18px;
-      font-size: 3.2rem;
+      font-size: 3rem;
       line-height: 1;
-      background: rgba(17, 24, 39, 0.7);
+      background: rgba(15, 20, 28, 0.7);
       border-radius: 50%;
       padding: 6px;
-      border: 3px solid #f87171;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
-      animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    @keyframes popIn {
-      from { transform: scale(0.3); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+      border: 2px solid #f43f5e;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
     }
 
-    .hint-label {
-      margin-top: 10px;
-      font-size: 0.8rem;
-      color: #9ca3af;
-      font-weight: 600;
+    /* Physical Ink Stamps */
+    .ink-stamp {
+      position: absolute;
+      top: 35%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-14deg) scale(2);
+      opacity: 0;
+      padding: 10px 22px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 2rem;
+      letter-spacing: 3px;
+      pointer-events: none;
+      z-index: 50;
+      border: 5px dashed;
+    }
+    .stamp-approved {
+      color: #10b981;
+      border-color: #10b981;
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+    .stamp-denied {
+      color: #ef4444;
+      border-color: #ef4444;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+    }
+    .ink-stamp.slammed {
+      animation: stampSlam 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes stampSlam {
+      to { transform: translate(-50%, -50%) rotate(-14deg) scale(1); opacity: 0.95; }
     }
 
-    /* Big Friendly Buttons */
+    /* Scanner Ring Feedback */
+    .scanner-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 36px;
+      border: 3px solid #38bdf8;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scanner-active { animation: scanPulse 0.4s ease-out; }
+    @keyframes scanPulse {
+      0% { transform: scale(0.95); opacity: 1; }
+      100% { transform: scale(1.1); opacity: 0; }
+    }
+
+    /* Card Exit Slides */
+    .slide-right { transform: translateX(380px) rotate(15deg) !important; opacity: 0; }
+    .slide-left { transform: translateX(-380px) rotate(-15deg) !important; opacity: 0; }
+
+    /* Controls */
     #controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -160,11 +199,11 @@
     .btn-deny { background: #ef4444; }
     .btn-admit { background: #10b981; }
 
-    /* Modals (Welcome / Feedback) */
+    /* Modals */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.95);
+      background: rgba(15, 20, 28, 0.95);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -174,272 +213,327 @@
     .modal-box {
       max-width: 360px;
       width: 100%;
-      background: #1f2937;
-      border: 2px solid #374151;
+      background: #18202c;
+      border: 2px solid #273449;
       padding: 24px;
       border-radius: 24px;
       text-align: center;
     }
-    .instruction-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #111827;
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      text-align: left;
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
     }
-    .instruction-card span { font-size: 1.8rem; }
-    .instruction-card p { font-size: 0.85rem; color: #d1d5db; font-weight: 600; }
+    .passport-slot {
+      background: #0f141c;
+      border: 2px dashed #3c4f6d;
+      border-radius: 14px;
+      padding: 12px 6px;
+      font-size: 0.75rem;
+      color: #8892b0;
+    }
+    .passport-slot.unlocked {
+      border-style: solid;
+      border-color: #38bdf8;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
 
   <!-- Top Status Bar -->
   <div id="top-bar">
-    <div class="hud-stat">⭐ STAMP SCORE: <span id="score-val" style="color: #38bdf8;">0</span></div>
-    <div class="hearts" id="heart-display">❤️❤️❤️</div>
-    <button class="mute-btn" onclick="toggleMute()" id="mute-btn">🔊</button>
-  </div>
-
-  <!-- Welcome / How to Play Screen -->
-  <div id="welcome-screen" class="modal">
-    <div class="modal-box">
-      <div style="font-size: 3rem; margin-bottom: 8px;">🛂</div>
-      <h1 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 4px;">JUNIOR INSPECTOR</h1>
-      <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 18px;">Welcome to Rule Road! Check every traveler carefully.</p>
-
-      <div class="instruction-card">
-        <span>🚫🎩</span>
-        <p>Look at the <b>Town Rule</b> at the top. The banned item has a slash!</p>
-      </div>
-      <div class="instruction-card">
-        <span>🔍</span>
-        <p><b>Tap the character</b> to take a closer look or bounce them!</p>
-      </div>
-      <div class="instruction-card">
-        <span>✅❌</span>
-        <p>Tap <b>ADMIT</b> if clean, or <b>REJECT</b> if they broke the rule!</p>
-      </div>
-
-      <button class="btn btn-admit" style="width: 100%; margin-top: 12px;" onclick="startPractice()">
-        START WARM-UP (3 HEARTS)
-      </button>
+    <div class="hud-left">
+      <span class="hud-btn" onclick="openPassport()">📖 PASSPORT (<span id="stamp-count">0</span>)</span>
+    </div>
+    <div class="hud-right">
+      <div id="heart-display" class="hearts">❤️❤️❤️</div>
+      <button class="hud-btn" onclick="toggleMute()" id="mute-btn">🔊</button>
     </div>
   </div>
 
   <!-- Header & Rule -->
   <div id="header">
+    <div class="town-tag" id="town-name">TOWN OF LEASHVILLE</div>
     <div class="rule-container">
-      <span class="forbidden-icon">🚫</span>
+      <span style="font-size: 1.5rem;">🚫</span>
       <span id="rule-icon" style="font-size: 1.5rem;">🎩</span>
       <span id="rule-text">NO HATS</span>
     </div>
-    <div id="training-badge">✨ TRAINING SHIFT (NO TIMER)</div>
     <div id="timer-track"><div id="timer-bar"></div></div>
   </div>
 
-  <!-- Character Inspection Card -->
+  <!-- Inspection Stage -->
   <div id="viewport">
-    <div id="card" onclick="inspectTap()">
-      <span id="char-icon">🐱</span>
-      <span id="char-sub" style="display: none;">🎩</span>
+    <div id="card-container">
+      <div id="scanner" class="scanner-ring"></div>
+      <div id="card" onclick="inspectTap()">
+        <span id="char-icon">🐱</span>
+        <span id="char-sub" style="display: none;">🎩</span>
+        <div id="stamp-admit" class="ink-stamp stamp-approved">APPROVED</div>
+        <div id="stamp-deny" class="ink-stamp stamp-denied">DENIED</div>
+      </div>
     </div>
-    <div class="hint-label">💡 Tap character to inspect</div>
+    <div style="margin-top: 14px; font-size: 0.8rem; color: #8892b0; font-weight: 600;">
+      💡 Tap character to inspect disguise
+    </div>
   </div>
 
-  <!-- Action Controls -->
+  <!-- Action Buttons -->
   <div id="controls">
-    <button class="btn btn-deny" onclick="handleDecision(false)">❌ REJECT</button>
-    <button class="btn btn-admit" onclick="handleDecision(true)">✅ ADMIT</button>
+    <button class="btn btn-deny" onclick="decide(false)">❌ REJECT</button>
+    <button class="btn btn-admit" onclick="decide(true)">✅ ADMIT</button>
   </div>
 
-  <!-- Shift Complete / Game Over Modal -->
-  <div id="gameover-modal" class="modal" style="display: none;">
+  <!-- Welcome / Mode Selection Modal -->
+  <div id="welcome-modal" class="modal">
     <div class="modal-box">
-      <div id="over-emoji" style="font-size: 3rem; margin-bottom: 8px;">🎉</div>
-      <h2 id="over-title" style="font-size: 1.7rem; font-weight: 900;">SHIFT FINISHED!</h2>
-      <p id="over-msg" style="color: #9ca3af; margin: 8px 0 16px;">You collected 8 Passport Stamps!</p>
-      <button class="btn btn-admit" style="width: 100%;" onclick="startPractice()">PLAY AGAIN</button>
+      <div style="font-size: 2.8rem; margin-bottom: 6px;">🛂</div>
+      <h1 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 4px;">RULE ROAD</h1>
+      <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px;">Every town has one strange rule. Inspect travelers before admitting them!</p>
+      
+      <button class="btn btn-admit" style="width: 100%; margin-bottom: 10px;" onclick="chooseMode('junior')">
+        🧸 JUNIOR PATROL (RELAXED)
+      </button>
+      <button class="btn btn-deny" style="width: 100%; background: #0284c7;" onclick="chooseMode('rush')">
+        ⚡ BORDER RUSH (SPEED & COMBO)
+      </button>
+    </div>
+  </div>
+
+  <!-- Passport Book Modal -->
+  <div id="passport-modal" class="modal" style="display: none;">
+    <div class="modal-box">
+      <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 4px;">ANOMALY PASSPORT</h2>
+      <p style="color: #94a3b8; font-size: 0.85rem;">Complete shifts to collect town stamps!</p>
+      <div class="stamp-grid" id="stamp-grid"></div>
+      <button class="btn btn-admit" style="width: 100%;" onclick="closePassport()">RESUME SHIFT</button>
+    </div>
+  </div>
+
+  <!-- Shift Summary Modal -->
+  <div id="summary-modal" class="modal" style="display: none;">
+    <div class="modal-box">
+      <div id="sum-icon" style="font-size: 3rem; margin-bottom: 6px;">🎉</div>
+      <h2 id="sum-title" style="font-size: 1.7rem; font-weight: 900;">SHIFT FINISHED!</h2>
+      <p id="sum-msg" style="color: #94a3b8; margin: 8px 0 16px;">You collected new stamps!</p>
+      <button class="btn btn-admit" style="width: 100%;" onclick="startShift()">NEXT SHIFT</button>
     </div>
   </div>
 
   <script>
-    // --- Gentle Audio Engine (Web Audio API) ---
-    let audioCtx = null;
-    let isMuted = false;
-
+    // --- Audio Engine (Web Audio API) ---
+    let audioCtx = null, isMuted = false;
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
-
     function toggleMute() {
       isMuted = !isMuted;
       document.getElementById('mute-btn').textContent = isMuted ? '🔇' : '🔊';
     }
-
-    function playNote(freq, type = 'sine', duration = 0.15) {
+    function playSound(type) {
       if (isMuted) return;
       initAudio();
       try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        const t = audioCtx.currentTime;
+
+        if (type === 'stamp') {
+          // Deep rubber thud
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(120, t);
+          osc.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+          gain.gain.setValueAtTime(0.25, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
+          osc.start(t);
+          osc.stop(t + 0.12);
+        } else if (type === 'inspect') {
+          // High electronic chime
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, t);
+          osc.frequency.exponentialRampToValueAtTime(880, t + 0.1);
+          gain.gain.setValueAtTime(0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+          osc.start(t);
+          osc.stop(t + 0.1);
+        } else if (type === 'bonk') {
+          // Cartoon mistake bonk
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, t);
+          osc.frequency.exponentialRampToValueAtTime(90, t + 0.25);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+          osc.start(t);
+          osc.stop(t + 0.25);
+        }
       } catch (e) {}
     }
 
-    // Friendly Sound Cues
-    function soundPass() { playNote(523.25, 'sine', 0.12); setTimeout(() => playNote(659.25, 'sine', 0.15), 80); } // C5 -> E5 chime
-    function soundInspect() { playNote(440, 'triangle', 0.08); } // Little pop
-    function soundMistake() { playNote(180, 'sine', 0.25); } // Gentle cartoon bonk
-
-    // --- Game Rules & Characters ---
-    const CHARACTERS = ['🐱', '🐶', '🐼', '🦊', '🐸', '🤖', '🐵', '🐰'];
-    const RULES = [
-      { rule: 'NO HATS', icon: '🎩' },
-      { rule: 'NO GLASSES', icon: '🕶️' },
-      { rule: 'NO CROWNS', icon: '👑' },
-      { rule: 'NO BALLOONS', icon: '🎈' }
+    // --- Towns & Laws ---
+    const TOWNS = [
+      { name: 'Leashville', rule: 'NO HATS', icon: '🎩' },
+      { name: 'Ocular City', rule: 'NO GLASSES', icon: '🕶️' },
+      { name: 'Monarch Peak', rule: 'NO CROWNS', icon: '👑' },
+      { name: 'Float Port', rule: 'NO BALLOONS', icon: '🎈' },
+      { name: 'Snack Oasis', rule: 'NO FOOD', icon: '🍕' }
     ];
+    const CHARACTERS = ['🐱', '🐶', '🐼', '🦊', '🐸', '🤖', '🐵', '🐰'];
 
-    let lives = 3;
-    let score = 0;
-    let round = 0;
-    let activeLaw = RULES[0];
+    let gameMode = 'junior';
+    let shiftRound = 0, shiftMax = 8;
+    let lives = 3, score = 0;
+    let activeTown = TOWNS[0];
     let currentHasAnomaly = false;
-    let timerId = null;
-    let timeLeft = 100;
+    let timerId = null, timeLeft = 100, isInspected = false;
+    let unlockedStamps = JSON.parse(localStorage.getItem('rr_stamps') || '[]');
 
-    function startPractice() {
+    function chooseMode(mode) {
       initAudio();
-      document.getElementById('welcome-screen').style.display = 'none';
-      document.getElementById('gameover-modal').style.display = 'none';
+      gameMode = mode;
+      document.getElementById('welcome-modal').style.display = 'none';
+      startShift();
+    }
+
+    function startShift() {
+      document.getElementById('summary-modal').style.display = 'none';
       lives = 3;
-      score = 0;
-      round = 0;
-      updateHud();
-      nextTurn();
+      shiftRound = 0;
+      activeTown = TOWNS[Math.floor(Math.random() * TOWNS.length)];
+      
+      document.getElementById('town-name').textContent = 'TOWN OF ' + activeTown.name.toUpperCase();
+      document.getElementById('rule-text').textContent = activeTown.rule;
+      document.getElementById('rule-icon').textContent = activeTown.icon;
+
+      updateHUD();
+      nextTraveler();
     }
 
-    function updateHud() {
-      document.getElementById('score-val').textContent = score;
+    function updateHUD() {
+      document.getElementById('stamp-count').textContent = unlockedStamps.length;
       document.getElementById('heart-display').textContent = '❤️'.repeat(Math.max(0, lives)) || '💔';
+      document.getElementById('heart-display').style.display = gameMode === 'junior' ? 'block' : 'none';
     }
 
-    function nextTurn() {
-      round++;
-      // Change town law every 4 turns
-      if (round === 1 || round % 4 === 1) {
-        activeLaw = RULES[Math.floor(Math.random() * RULES.length)];
-        document.getElementById('rule-text').textContent = activeLaw.rule;
-        document.getElementById('rule-icon').textContent = activeLaw.icon;
+    function nextTraveler() {
+      shiftRound++;
+      if (shiftRound > shiftMax) {
+        completeShift();
+        return;
       }
 
-      currentHasAnomaly = Math.random() > 0.45;
-      
-      // Random character
-      const char = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
-      document.getElementById('char-icon').textContent = char;
+      isInspected = false;
+      const card = document.getElementById('card');
+      card.className = '';
+      document.getElementById('stamp-admit').classList.remove('slammed');
+      document.getElementById('stamp-deny').classList.remove('slammed');
 
-      // Anomaly badge
+      currentHasAnomaly = Math.random() > 0.45;
+      document.getElementById('char-icon').textContent = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+
       const sub = document.getElementById('char-sub');
       if (currentHasAnomaly) {
-        sub.textContent = activeLaw.icon;
+        sub.textContent = activeTown.icon;
         sub.style.display = 'block';
       } else {
         sub.textContent = '';
         sub.style.display = 'none';
       }
 
-      // Warm-up rounds: No timer pressure on turns 1 and 2
-      const isTraining = round <= 2;
-      const trainingBadge = document.getElementById('training-badge');
+      // Timer handling
+      clearInterval(timerId);
       const timerTrack = document.getElementById('timer-track');
-      
-      if (isTraining) {
-        trainingBadge.style.display = 'block';
-        timerTrack.style.display = 'none';
-        clearInterval(timerId);
-      } else {
-        trainingBadge.style.display = 'none';
+      if (gameMode === 'rush') {
         timerTrack.style.display = 'block';
-        startTimer();
+        timeLeft = 100;
+        timerId = setInterval(() => {
+          timeLeft -= 1.8;
+          document.getElementById('timer-bar').style.width = Math.max(0, timeLeft) + '%';
+          if (timeLeft <= 0) decide(false);
+        }, 50);
+      } else {
+        timerTrack.style.display = 'none';
       }
     }
 
-    function startTimer() {
-      clearInterval(timerId);
-      timeLeft = 100;
-      // Generous 3.5s timer for beginners
-      timerId = setInterval(() => {
-        timeLeft -= 1.4;
-        document.getElementById('timer-bar').style.width = Math.max(0, timeLeft) + '%';
-        if (timeLeft <= 0) {
-          handleMistake('Out of time! Take a quick look and decide.');
-        }
-      }, 50);
-    }
-
-    // Interactive Inspection Action (Tap or Click character)
+    // Hands-on Inspection Tap
     function inspectTap() {
-      soundInspect();
-      const card = document.getElementById('card');
+      playSound('inspect');
+      const scanner = document.getElementById('scanner');
+      scanner.classList.remove('scanner-active');
+      void scanner.offsetWidth;
+      scanner.classList.add('scanner-active');
+
       const char = document.getElementById('char-icon');
-      
-      // Little cartoon boing animation
-      char.style.transform = 'scale(1.15) rotate(5deg)';
-      card.style.borderColor = '#38bdf8';
-      setTimeout(() => {
-        char.style.transform = 'scale(1) rotate(0deg)';
-        card.style.borderColor = '#4b5563';
-      }, 180);
+      char.style.transform = 'scale(1.15) rotate(4deg)';
+      setTimeout(() => char.style.transform = 'scale(1)', 160);
     }
 
-    function handleDecision(isAdmit) {
+    // Physical Ink Stamp Action
+    function decide(isAdmit) {
       clearInterval(timerId);
+      playSound('stamp');
+
+      const stamp = document.getElementById(isAdmit ? 'stamp-admit' : 'stamp-deny');
+      stamp.classList.add('slammed');
+
       const isCorrect = (isAdmit && !currentHasAnomaly) || (!isAdmit && currentHasAnomaly);
 
-      if (isCorrect) {
-        score++;
-        soundPass();
-        updateHud();
-        nextTurn();
-      } else {
-        const reason = isAdmit 
-          ? `Watch out! That traveler had a forbidden ${activeLaw.icon}!`
-          : `That traveler had no ${activeLaw.icon}! They were safe to enter.`;
-        handleMistake(reason);
-      }
+      setTimeout(() => {
+        const card = document.getElementById('card');
+        card.classList.add(isAdmit ? 'slide-right' : 'slide-left');
+
+        setTimeout(() => {
+          if (isCorrect) {
+            score++;
+          } else {
+            playSound('bonk');
+            lives--;
+            updateHUD();
+            if (lives <= 0 && gameMode === 'junior') {
+              completeShift(false);
+              return;
+            }
+          }
+          nextTraveler();
+        }, 220);
+      }, 250);
     }
 
-    function handleMistake(reason) {
-      soundMistake();
-      lives--;
-      updateHud();
-
-      // Highlight the mistake gently without instant death
-      const card = document.getElementById('card');
-      card.style.borderColor = '#ef4444';
-      setTimeout(() => card.style.borderColor = '#4b5563', 300);
-
-      if (lives <= 0) {
-        clearInterval(timerId);
-        document.getElementById('over-emoji').textContent = '⭐';
-        document.getElementById('over-title').textContent = 'SHIFT FINISHED!';
-        document.getElementById('over-msg').textContent = `Awesome effort! You collected ${score} stamps today!`;
-        document.getElementById('gameover-modal').style.display = 'flex';
-      } else {
-        // Continue to next traveler
-        nextTurn();
+    function completeShift(success = true) {
+      clearInterval(timerId);
+      if (success && !unlockedStamps.includes(activeTown.name)) {
+        unlockedStamps.push(activeTown.name);
+        localStorage.setItem('rr_stamps', JSON.stringify(unlockedStamps));
       }
+      updateHUD();
+
+      document.getElementById('sum-icon').textContent = success ? '🎉' : '💔';
+      document.getElementById('sum-title').textContent = success ? 'SHIFT COMPLETE!' : 'DUTY SUSPENDED';
+      document.getElementById('sum-msg').textContent = success 
+        ? `You cleared the shift! Town stamp "${activeTown.name}" awarded to your passport!` 
+        : 'Too many violations permitted. Review town laws and retry!';
+      document.getElementById('summary-modal').style.display = 'flex';
+    }
+
+    // Passport Book Logic
+    function openPassport() {
+      const grid = document.getElementById('stamp-grid');
+      grid.innerHTML = '';
+      TOWNS.forEach(t => {
+        const hasIt = unlockedStamps.includes(t.name);
+        const slot = document.createElement('div');
+        slot.className = 'passport-slot' + (hasIt ? ' unlocked' : '');
+        slot.innerHTML = `<div style="font-size:1.8rem; margin-bottom:4px;">${hasIt ? t.icon : '❓'}</div><div>${t.name}</div>`;
+        grid.appendChild(slot);
+      });
+      document.getElementById('passport-modal').style.display = 'flex';
+    }
+    function closePassport() {
+      document.getElementById('passport-modal').style.display = 'none';
     }
   </script>
 </body>
