@@ -109,5 +109,103 @@
 
     startGame();
   </script>
+  <!-- HTML elements above (welcome screen, header, viewport, controls, overlay) -->
+
+  <script>
+    let score = 0;
+    let timeLeft = 100;
+    let timerId = null;
+    let currentHasAnomaly = false;
+    let gameStarted = false;
+
+    // Characters & illegal anomalies
+    const CHARACTERS = ['🐱', '🐶', '🐼', '🦊', '🐸', '🤖'];
+    const ANOMALIES = [
+      { rule: 'NO HATS', icon: '🎩' },
+      { rule: 'NO GLASSES', icon: '🕶️' },
+      { rule: 'NO CROWNS', icon: '👑' },
+      { rule: 'NO FOOD', icon: '🍕' }
+    ];
+
+    let activeLaw = ANOMALIES[0];
+
+    function startFromWelcome() {
+      const welcome = document.getElementById('welcome-screen');
+      if (welcome) welcome.style.display = 'none';
+      gameStarted = true;
+      startGame();
+    }
+
+    function startGame() {
+      document.getElementById('overlay').classList.remove('active');
+      score = 0;
+      
+      // Random law for this run
+      activeLaw = ANOMALIES[Math.floor(Math.random() * ANOMALIES.length)];
+      document.getElementById('rule-badge').textContent = activeLaw.rule;
+      nextTurn();
+    }
+
+    function nextTurn() {
+      currentHasAnomaly = Math.random() > 0.5;
+      
+      // Random base character
+      const char = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+      document.getElementById('char-icon').textContent = char;
+      
+      // Display or hide anomaly accessory
+      const subElem = document.getElementById('char-sub');
+      if (currentHasAnomaly) {
+        subElem.textContent = activeLaw.icon;
+        subElem.style.display = 'block';
+      } else {
+        subElem.textContent = '';
+        subElem.style.display = 'none';
+      }
+
+      // Reset timer countdown
+      timeLeft = 100;
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft -= 2.5; // ~2 seconds total
+        document.getElementById('timer-bar').style.width = Math.max(0, timeLeft) + '%';
+        if (timeLeft <= 0) gameOver();
+      }, 50);
+    }
+
+    function decide(isAdmit) {
+      if (!gameStarted) return;
+      clearInterval(timerId);
+
+      const isCorrect = (isAdmit && !currentHasAnomaly) || (!isAdmit && currentHasAnomaly);
+      if (isCorrect) {
+        score++;
+        nextTurn();
+      } else {
+        gameOver();
+      }
+    }
+
+    function gameOver() {
+      clearInterval(timerId);
+      document.getElementById('fail-score').textContent = 'Score: ' + score;
+      document.getElementById('overlay').classList.add('active');
+    }
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        if (!gameStarted) {
+          startFromWelcome();
+        } else if (document.getElementById('overlay').classList.contains('active')) {
+          startGame();
+        }
+      }
+      if (e.key === 'ArrowLeft') decide(false);
+      if (e.key === 'ArrowRight') decide(true);
+    });
+  </script>
+</body>
+</html>
 </body>
 </html>
