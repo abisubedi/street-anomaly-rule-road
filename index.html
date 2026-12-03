@@ -6,12 +6,12 @@
   <title>Rule Road: Passport Patrol</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --booth: #151c28;
-      --card-border: #263347;
-      --accent-cyan: #38bdf8;
-      --deny-red: #ef4444;
-      --admit-green: #10b981;
+      --bg: #0a0e17;
+      --booth: #131a26;
+      --card-border: #243044;
+      --cyan: #38bdf8;
+      --red: #ef4444;
+      --green: #10b981;
       --gold: #f59e0b;
     }
 
@@ -53,13 +53,13 @@
       justify-content: space-between;
       align-items: center;
       padding: 8px 14px;
-      background: #111722;
-      border-bottom: 2px solid #1e293b;
+      background: #0f1520;
+      border-bottom: 2px solid #1a2333;
     }
     .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; }
     .hud-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: #1a2333;
+      border: 1px solid #2e3e57;
       color: #fff;
       padding: 6px 10px;
       border-radius: 10px;
@@ -75,9 +75,9 @@
       font-weight: 900;
       color: var(--gold);
     }
-    .hearts { color: #f43f5e; font-size: 1.1rem; letter-spacing: 2px; }
+    .hearts { color: #f43f5e; font-size: 1.15rem; letter-spacing: 2px; }
 
-    /* Header & Town Law */
+    /* Header & Town Law Banner */
     #header {
       padding: 8px 16px 4px;
       text-align: center;
@@ -85,7 +85,7 @@
     .town-tag {
       font-size: 0.7rem;
       font-weight: 900;
-      color: var(--accent-cyan);
+      color: var(--cyan);
       letter-spacing: 1.5px;
       text-transform: uppercase;
       margin-bottom: 3px;
@@ -105,7 +105,7 @@
       width: 100%;
       max-width: 320px;
       height: 6px;
-      background: #1e293b;
+      background: #1a2333;
       margin: 8px auto 0;
       border-radius: 999px;
       overflow: hidden;
@@ -113,41 +113,11 @@
     #timer-bar {
       width: 100%;
       height: 100%;
-      background: var(--accent-cyan);
+      background: var(--cyan);
       transition: width 0.05s linear;
     }
 
-    /* Gadget Tool Tray */
-    #gadget-tray {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      padding: 6px 0;
-      background: #0f1622;
-      border-bottom: 1px solid #1e293b;
-    }
-    .gadget-btn {
-      background: #182232;
-      border: 2px solid #28374d;
-      color: #94a3b8;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .gadget-btn.active {
-      background: #0369a1;
-      border-color: var(--accent-cyan);
-      color: #fff;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
-    }
-
-    /* Booth Playfield */
+    /* Inspection Stage */
     #viewport {
       flex: 1;
       display: flex;
@@ -157,24 +127,29 @@
       position: relative;
     }
 
-    /* Desk Mascot in Booth Corner */
+    /* Living Desk Mascot */
     #desk-mascot {
       position: absolute;
       bottom: 8px;
-      left: 24px;
+      left: 20px;
       font-size: 2.5rem;
       cursor: pointer;
       filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
-      transition: transform 0.1s ease;
+      transition: transform 0.15s ease;
       z-index: 20;
     }
-    #desk-mascot:active { transform: scale(1.25) rotate(-8deg); }
+    #desk-mascot:active { transform: scale(1.3) rotate(-8deg); }
+    .mascot-react { animation: mascotHop 0.35s ease; }
+    @keyframes mascotHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-16px) scale(1.2); }
+    }
 
     /* Traveler Card */
     #card {
       width: 250px;
-      height: 270px;
-      background: radial-gradient(circle at 50% 30%, #1e2838 0%, #111722 100%);
+      height: 260px;
+      background: radial-gradient(circle at 50% 30%, #1a2333 0%, #0d121c 100%);
       border: 3px solid var(--card-border);
       border-radius: 32px;
       display: flex;
@@ -188,56 +163,87 @@
     }
 
     #char-icon {
-      font-size: 6rem;
+      font-size: 5.8rem;
       line-height: 1;
       filter: drop-shadow(0 10px 14px rgba(0,0,0,0.5));
       transition: transform 0.2s ease;
     }
 
-    /* Anomaly Accessory */
+    /* Anomaly Item */
     #char-sub {
       position: absolute;
-      top: 16px;
-      right: 18px;
-      font-size: 2.8rem;
+      top: 14px;
+      right: 16px;
+      font-size: 2.6rem;
       line-height: 1;
-      background: rgba(11, 15, 23, 0.8);
+      background: rgba(10, 14, 23, 0.85);
       border-radius: 50%;
       padding: 6px;
       border: 2px solid #f43f5e;
       filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
     }
 
-    /* X-Ray Scanner Overlay */
-    .xray-active {
-      border-color: #38bdf8 !important;
-      background: radial-gradient(circle, #0284c7 0%, #032b43 100%) !important;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.5) !important;
+    /* Mistake "Why" Alert Overlay */
+    #why-badge {
+      position: absolute;
+      bottom: 14px;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.5);
+      display: none;
+      z-index: 60;
+      animation: popWhy 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-    .xray-active #char-icon { opacity: 0.35; filter: drop-shadow(0 0 8px #38bdf8); }
-    .xray-active #char-sub { opacity: 1 !important; border-color: #38bdf8 !important; }
+    @keyframes popWhy {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
 
-    /* Magnifier Mode Lens */
+    /* Pulsing Alert Ring around Anomaly */
+    .anomaly-pulse {
+      animation: ringPulse 0.4s 2 ease-in-out !important;
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 20px #ef4444 !important;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.35); }
+    }
+
+    /* Gadget Modes Visuals */
     .magnify-active #char-icon { transform: scale(1.35); }
     .magnify-active #char-sub { transform: scale(1.3); }
 
-    /* Suitcase / Mystery Disguise */
+    .xray-active {
+      border-color: var(--cyan) !important;
+      background: radial-gradient(circle, #0284c7 0%, #022438 100%) !important;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.5) !important;
+    }
+    .xray-active #char-icon { opacity: 0.3; }
+    .xray-active #char-sub { opacity: 1 !important; border-color: var(--cyan) !important; }
+
+    /* Closed Luggage Box */
     #suitcase-bundle {
       position: absolute;
-      bottom: 18px;
-      background: #1e293b;
-      border: 2px dashed var(--accent-cyan);
+      bottom: 16px;
+      background: #162030;
+      border: 2px dashed var(--cyan);
       border-radius: 14px;
-      padding: 4px 12px;
+      padding: 5px 12px;
       font-size: 0.8rem;
       font-weight: 800;
-      color: var(--accent-cyan);
+      color: var(--cyan);
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    /* Rubber Ink Stamps */
+    /* Rubber Ink Stamp Animation */
     .ink-stamp {
       position: absolute;
       top: 36%;
@@ -253,8 +259,8 @@
       z-index: 50;
       border: 5px dashed;
     }
-    .stamp-approved { color: var(--admit-green); border-color: var(--admit-green); }
-    .stamp-denied { color: var(--deny-red); border-color: var(--deny-red); }
+    .stamp-approved { color: var(--green); border-color: var(--green); }
+    .stamp-denied { color: var(--red); border-color: var(--red); }
     .ink-stamp.slammed {
       animation: stampSlam 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
@@ -262,16 +268,59 @@
       to { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 0.95; }
     }
 
-    /* Card Exit Slides */
+    /* Slide Off Screen */
     .slide-right { transform: translateX(360px) rotate(16deg) !important; opacity: 0; }
     .slide-left { transform: translateX(-360px) rotate(-16deg) !important; opacity: 0; }
 
-    /* Action Buttons (Thumb Zone) */
+    /* Bottom Thumb-Zone Controls */
+    #bottom-station {
+      padding: 6px 16px 14px;
+      background: #0d121c;
+      border-top: 1px solid #1a2333;
+    }
+
+    #gadget-tray {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .gadget-btn {
+      flex: 1;
+      max-width: 120px;
+      min-height: 44px;
+      background: #162030;
+      border: 2px solid #283952;
+      color: #94a3b8;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .gadget-btn.active {
+      background: #0369a1;
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+    .tool-glow {
+      animation: pulseTool 0.9s infinite alternate;
+      border-color: var(--cyan) !important;
+    }
+    @keyframes pulseTool {
+      from { box-shadow: 0 0 4px var(--cyan); }
+      to { box-shadow: 0 0 18px var(--cyan); transform: scale(1.05); }
+    }
+
     #controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      padding: 12px 18px 18px;
+      gap: 12px;
     }
     .btn {
       min-height: 56px;
@@ -289,14 +338,14 @@
       transition: transform 0.05s ease;
     }
     .btn:active { transform: translateY(3px); box-shadow: none; }
-    .btn-deny { background: var(--deny-red); }
-    .btn-admit { background: var(--admit-green); }
+    .btn-deny { background: var(--red); }
+    .btn-admit { background: var(--green); }
 
     /* Modals */
     .modal {
       position: absolute;
       inset: 0;
-      background: rgba(11, 15, 23, 0.96);
+      background: rgba(10, 14, 23, 0.96);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -306,25 +355,34 @@
     .modal-box {
       width: 100%;
       max-width: 360px;
-      background: #151c28;
-      border: 2px solid #263347;
+      background: #131a26;
+      border: 2px solid #243044;
       padding: 22px;
       border-radius: 26px;
       text-align: center;
     }
+    .mode-card {
+      background: #0d121c;
+      border: 1px solid #243044;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .mode-card h3 { font-size: 0.95rem; margin-bottom: 2px; }
+    .mode-card p { font-size: 0.75rem; color: #94a3b8; }
+
     .shop-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #0f1520;
-      border: 1px solid #233145;
+      background: #0d121c;
+      border: 1px solid #243044;
       padding: 10px 14px;
       border-radius: 14px;
       margin-bottom: 8px;
     }
-    .shop-info { text-align: left; }
-    .shop-info b { font-size: 0.9rem; }
-    .shop-info p { font-size: 0.72rem; color: #94a3b8; }
     .buy-btn {
       background: var(--gold);
       border: none;
@@ -345,7 +403,7 @@
     <!-- Top Status Bar -->
     <div id="top-bar">
       <div class="hud-left">
-        <button class="hud-btn" onclick="openPassport()">📖 PASSPORT (<span id="stamp-count">0</span>)</button>
+        <button class="hud-btn" onclick="openPassport()">📖 PASSPORT (<span id="stamp-count">0</span>/7)</button>
         <button class="hud-btn" onclick="openShop()">🏪 SHOP</button>
       </div>
       <div class="hud-right">
@@ -355,27 +413,20 @@
       </div>
     </div>
 
-    <!-- Header & Rule -->
+    <!-- Header & Town Law -->
     <div id="header">
       <div class="town-tag" id="town-name">TOWN OF LEASHVILLE</div>
       <div class="rule-badge">
-        <span style="font-size: 1.4rem;">🚫</span>
-        <span id="rule-icon" style="font-size: 1.4rem;">🎩</span>
+        <span id="rule-mode-icon" style="font-size: 1.3rem;">🚫</span>
+        <span id="rule-icon" style="font-size: 1.3rem;">🎩</span>
         <span id="rule-text">NO HATS</span>
       </div>
       <div id="timer-track"><div id="timer-bar"></div></div>
     </div>
 
-    <!-- Inspector Gadget Tray -->
-    <div id="gadget-tray">
-      <button class="gadget-btn active" id="tool-finger" onclick="selectTool('finger')">👆 STAMP</button>
-      <button class="gadget-btn" id="tool-magnify" onclick="selectTool('magnify')">🔍 LENS</button>
-      <button class="gadget-btn" id="tool-xray" onclick="selectTool('xray')">🔦 X-RAY</button>
-    </div>
-
     <!-- Inspection Stage -->
     <div id="viewport">
-      <!-- Desk Mascot -->
+      <!-- Living Desk Mascot -->
       <div id="desk-mascot" onclick="tapMascot()">🌵</div>
 
       <div id="card" onclick="interactCard()">
@@ -388,50 +439,62 @@
         <div id="suitcase-bundle" style="display: none;">
           <span>📦</span><span>TAP TOOL TO CHECK</span>
         </div>
+
+        <div id="why-badge">🚫 BANNED HAT!</div>
       </div>
     </div>
 
-    <!-- Controls -->
-    <div id="controls">
-      <button class="btn btn-deny" onclick="makeDecision(false)">❌ REJECT</button>
-      <button class="btn btn-admit" onclick="makeDecision(true)">✅ ADMIT</button>
+    <!-- Lower Station: Tools + Action Buttons -->
+    <div id="bottom-station">
+      <div id="gadget-tray">
+        <button class="gadget-btn active" id="tool-finger" onclick="selectTool('finger')">👆 HAND</button>
+        <button class="gadget-btn" id="tool-magnify" onclick="selectTool('magnify')">🔍 LENS</button>
+        <button class="gadget-btn" id="tool-xray" onclick="selectTool('xray')">🔦 X-RAY</button>
+      </div>
+
+      <div id="controls">
+        <button id="btn-deny" class="btn btn-deny" onclick="makeDecision(false)">❌ REJECT</button>
+        <button id="btn-admit" class="btn btn-admit" onclick="makeDecision(true)">✅ ADMIT</button>
+      </div>
     </div>
 
-    <!-- Welcome Modal -->
+    <!-- Mode Selection Modal -->
     <div id="welcome-modal" class="modal">
       <div class="modal-box">
-        <div style="font-size: 2.8rem; margin-bottom: 6px;">🛂</div>
-        <h1 style="font-size: 1.7rem; font-weight: 900; margin-bottom: 4px;">RULE ROAD</h1>
-        <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 16px;">Inspect travelers, wield gadgets, and collect stamps!</p>
+        <div style="font-size: 2.8rem; margin-bottom: 4px;">🛂</div>
+        <h1 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 4px;">RULE ROAD</h1>
+        <p style="color: #94a3b8; font-size: 0.82rem; margin-bottom: 14px;">Screen travelers, use gadgets, collect stamps!</p>
         
-        <button class="btn btn-admit" style="width: 100%; margin-bottom: 10px;" onclick="chooseMode('junior')">
-          🧸 JUNIOR PATROL (RELAXED)
-        </button>
-        <button class="btn btn-deny" style="width: 100%; background: #0284c7;" onclick="chooseMode('rush')">
-          ⚡ BORDER RUSH (SPEED & COMBO)
-        </button>
+        <div class="mode-card" onclick="chooseMode('junior')">
+          <h3>🧸 Junior Patrol</h3>
+          <p>Relaxed, 3 hearts, smart tool glow for beginners.</p>
+        </div>
+
+        <div class="mode-card" onclick="chooseMode('rush')">
+          <h3>⚡ Border Rush</h3>
+          <p>Countdown timer, combo streaks, high-score chasing.</p>
+        </div>
+
+        <div class="mode-card" style="border-color: #f59e0b;" onclick="chooseMode('daily')">
+          <h3>📅 Daily Shift</h3>
+          <p>Today's featured rule challenge + daily streak bonus!</p>
+        </div>
       </div>
     </div>
 
-    <!-- Booth Upgrade Shop Modal -->
+    <!-- Shop Modal -->
     <div id="shop-modal" class="modal" style="display: none;">
       <div class="modal-box">
         <h2 style="font-size: 1.5rem; font-weight: 900;">BOOTH UPGRADES</h2>
-        <p style="color: #94a3b8; font-size: 0.8rem; margin-bottom: 14px;">Spend stars earned from shifts!</p>
+        <p style="color: #94a3b8; font-size: 0.8rem; margin-bottom: 12px;">Spend stars earned from your shifts!</p>
         
-        <div id="shop-items-list">
-          <div class="shop-item">
-            <div class="shop-info"><b>🐶 Bobblehead Dog</b><p>Bounces on your desk</p></div>
-            <button class="buy-btn" id="buy-mascot-dog" onclick="buyItem('dog', 10, 'mascot', '🐶')">⭐ 10</button>
-          </div>
-          <div class="shop-item">
-            <div class="shop-info"><b>☕ Hot Detective Mug</b><p>Steamy desk comfort</p></div>
-            <button class="buy-btn" id="buy-mascot-coffee" onclick="buyItem('coffee', 15, 'mascot', '☕')">⭐ 15</button>
-          </div>
-          <div class="shop-item">
-            <div class="shop-info"><b>🛡️ Second-Chance Shield</b><p>Absorbs 1 mistake in Rush</p></div>
-            <button class="buy-btn" id="buy-shield" onclick="buyItem('shield', 25, 'shield')">⭐ 25</button>
-          </div>
+        <div class="shop-item">
+          <div style="text-align: left;"><b>🐶 Bobblehead Dog</b><p style="font-size:0.75rem; color:#94a3b8;">Nods happily on combos</p></div>
+          <button class="buy-btn" id="buy-mascot-dog" onclick="buyItem('dog', 10, 'mascot', '🐶')">⭐ 10</button>
+        </div>
+        <div class="shop-item">
+          <div style="text-align: left;"><b>☕ Hot Detective Mug</b><p style="font-size:0.75rem; color:#94a3b8;">Steams up during fast play</p></div>
+          <button class="buy-btn" id="buy-mascot-coffee" onclick="buyItem('coffee', 15, 'mascot', '☕')">⭐ 15</button>
         </div>
 
         <button class="btn btn-admit" style="width: 100%; min-height: 48px; margin-top: 10px;" onclick="closeShop()">CLOSE SHOP</button>
@@ -442,7 +505,7 @@
     <div id="passport-modal" class="modal" style="display: none;">
       <div class="modal-box">
         <h2 style="font-size: 1.5rem; font-weight: 900;">ANOMALY PASSPORT</h2>
-        <p style="color: #94a3b8; font-size: 0.8rem; margin-bottom: 12px;">Earn stamps across all road trip towns!</p>
+        <p style="color: #94a3b8; font-size: 0.8rem; margin-bottom: 12px;">Earn stamps across all 7 towns!</p>
         <div id="stamp-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;"></div>
         <button class="btn btn-admit" style="width: 100%; min-height: 48px;" onclick="closePassport()">RESUME SHIFT</button>
       </div>
@@ -451,16 +514,16 @@
     <!-- Shift Finished Modal -->
     <div id="summary-modal" class="modal" style="display: none;">
       <div class="modal-box">
-        <div style="font-size: 3rem; margin-bottom: 6px;">🎉</div>
+        <div style="font-size: 3rem; margin-bottom: 4px;">🎉</div>
         <h2 style="font-size: 1.6rem; font-weight: 900;">SHIFT FINISHED!</h2>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 16px;">
-          <div style="background: #0f1520; padding: 10px; border-radius: 14px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 16px;">
+          <div style="background: #0d121c; padding: 10px; border-radius: 14px;">
             <div style="font-size: 0.7rem; color: #8892b0; font-weight: 800;">STARS EARNED</div>
-            <div id="sum-coins" style="font-size: 1.3rem; font-weight: 900; color: var(--gold);">+8</div>
+            <div id="sum-coins" style="font-size: 1.3rem; font-weight: 900; color: var(--gold);">+8 ⭐</div>
           </div>
-          <div style="background: #0f1520; padding: 10px; border-radius: 14px;">
-            <div style="font-size: 0.7rem; color: #8892b0; font-weight: 800;">TOTAL STAMPS</div>
-            <div id="sum-stamps" style="font-size: 1.3rem; font-weight: 900; color: var(--accent-cyan);">1/7</div>
+          <div style="background: #0d121c; padding: 10px; border-radius: 14px;">
+            <div style="font-size: 0.7rem; color: #8892b0; font-weight: 800;">PASSPORT</div>
+            <div id="sum-stamps" style="font-size: 1.3rem; font-weight: 900; color: var(--cyan);">1/7</div>
           </div>
         </div>
         <button class="btn btn-admit" style="width: 100%;" onclick="startShift()">NEXT SHIFT</button>
@@ -470,7 +533,7 @@
   </div>
 
   <script>
-    // --- Audio Engine (Web Audio API) ---
+    // --- Audio Synthesis (Web Audio API) ---
     let audioCtx = null, isMuted = false;
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -506,41 +569,51 @@
           osc.start(t); osc.stop(t + 0.1);
         } else if (type === 'xray') {
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(280, t);
+          osc.frequency.setValueAtTime(260, t);
           osc.frequency.exponentialRampToValueAtTime(540, t + 0.15);
-          gain.gain.setValueAtTime(0.15, t);
+          gain.gain.setValueAtTime(0.14, t);
           gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
           osc.start(t); osc.stop(t + 0.15);
-          if (navigator.vibrate) navigator.vibrate([15, 30, 15]);
-        } else if (type === 'coin') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(784, t);
-          osc.frequency.exponentialRampToValueAtTime(1046, t + 0.12);
-          gain.gain.setValueAtTime(0.15, t);
-          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
-          osc.start(t); osc.stop(t + 0.12);
+          if (navigator.vibrate) navigator.vibrate([15, 10, 15]);
+        } else if (type === 'buzzer') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, t);
+          osc.frequency.exponentialRampToValueAtTime(65, t + 0.25);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+          osc.start(t); osc.stop(t + 0.25);
+        } else if (type === 'mascot') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, t);
+          osc.frequency.exponentialRampToValueAtTime(680, t + 0.15);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
+          osc.start(t); osc.stop(t + 0.15);
         }
       } catch (e) {}
     }
 
-    // --- Towns & Progression Data ---
+    // --- 7 Towns & Escalating Progression ---
     const TOWNS = [
-      { name: 'Leashville', rule: 'NO HATS', icon: '🎩' },
-      { name: 'Hatboro', rule: 'NO GLASSES', icon: '🕶️' },
-      { name: 'Moustache Falls', rule: 'NO MUSTACHES', icon: '🧔' },
-      { name: 'Monarch Peak', rule: 'NO CROWNS', icon: '👑' },
-      { name: 'Float Port', rule: 'NO BALLOONS', icon: '🎈' },
-      { name: 'Snack Oasis', rule: 'NO FOOD', icon: '🍕' },
-      { name: 'Clocktown', rule: 'NO WATCHES', icon: '⌚' }
+      { name: 'Leashville', rule: 'NO HATS', icon: '🎩', mode: 'ban', type: 'simple' },
+      { name: 'Hatboro', rule: 'NO GLASSES', icon: '🕶️', mode: 'ban', type: 'simple' },
+      { name: 'Moustache Falls', rule: 'NO MUSTACHES', icon: '🧔', mode: 'ban', type: 'gadget' },
+      { name: 'Monarch Peak', rule: 'NO CROWNS', icon: '👑', mode: 'ban', type: 'gadget' },
+      { name: 'Snack Oasis', rule: 'NO FOOD', icon: '🍕', mode: 'ban', type: 'gadget' },
+      { name: 'Crown City', rule: 'ONLY HATS ALLOWED', icon: '🎩', mode: 'only', type: 'logic' },
+      { name: 'Doppel Port', rule: 'NO TWIN TRAVELERS', icon: '👥', mode: 'twins', type: 'logic' }
     ];
     const CHARACTERS = ['🐱', '🐶', '🐼', '🦊', '🐸', '🤖', '🐵', '🐰'];
 
     let gameMode = 'junior';
     let shiftRound = 0, shiftTotal = 8;
     let lives = 3, coins = parseInt(localStorage.getItem('rr_coins') || '0');
-    let activeTown = TOWNS;
+    let streak = 0;
+    let activeTown = TOWNS[0];
+    let previousChar = null, currentChar = null;
     let currentHasAnomaly = false;
-    let currentTool = 'finger'; // 'finger', 'magnify', 'xray'
+    let currentTool = 'finger';
+    let isInspected = false;
     let timerId = null, timeLeft = 100;
     let unlockedStamps = JSON.parse(localStorage.getItem('rr_stamps') || '[]');
     let ownedItems = JSON.parse(localStorage.getItem('rr_items') || '["cactus"]');
@@ -558,7 +631,7 @@
 
     function selectTool(tool) {
       currentTool = tool;
-      document.querySelectorAll('.gadget-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.gadget-btn').forEach(b => b.classList.remove('active', 'tool-glow'));
       document.getElementById('tool-' + tool).classList.add('active');
 
       const card = document.getElementById('card');
@@ -577,11 +650,20 @@
       document.getElementById('summary-modal').style.display = 'none';
       lives = 3;
       shiftRound = 0;
-      activeTown = TOWNS[Math.floor(Math.random() * TOWNS.length)];
+      streak = 0;
+      previousChar = null;
+
+      if (gameMode === 'daily') {
+        const dayIdx = (new Date()).getDate() % TOWNS.length;
+        activeTown = TOWNS[dayIdx];
+      } else {
+        activeTown = TOWNS[Math.floor(Math.random() * TOWNS.length)];
+      }
 
       document.getElementById('town-name').textContent = 'TOWN OF ' + activeTown.name.toUpperCase();
       document.getElementById('rule-text').textContent = activeTown.rule;
       document.getElementById('rule-icon').textContent = activeTown.icon;
+      document.getElementById('rule-mode-icon').textContent = activeTown.mode === 'only' ? '⭐' : (activeTown.mode === 'twins' ? '⚠️' : '🚫');
 
       updateHUD();
       selectTool('finger');
@@ -602,6 +684,7 @@
         return;
       }
 
+      isInspected = false;
       const card = document.getElementById('card');
       card.className = '';
       if (currentTool === 'magnify') card.classList.add('magnify-active');
@@ -609,28 +692,52 @@
 
       document.getElementById('stamp-admit').classList.remove('slammed');
       document.getElementById('stamp-deny').classList.remove('slammed');
+      document.getElementById('why-badge').style.display = 'none';
 
-      currentHasAnomaly = Math.random() > 0.45;
-      document.getElementById('char-icon').textContent = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+      // Pick Character
+      previousChar = currentChar;
+      currentChar = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+      document.getElementById('char-icon').textContent = currentChar;
 
       const sub = document.getElementById('char-sub');
-      const suitcase = document.getElementById('suitcase-bundle');
+      sub.classList.remove('anomaly-pulse');
+      sub.style.display = 'none';
 
-      // 35% chance traveler hides anomaly in suitcase for gadget inspection
-      const isHidden = Math.random() > 0.65;
-      if (isHidden) {
-        suitcase.style.display = 'flex';
-        sub.style.display = 'none';
-      } else {
-        suitcase.style.display = 'none';
-        if (currentHasAnomaly) {
+      const suitcase = document.getElementById('suitcase-bundle');
+      suitcase.style.display = 'none';
+
+      // Determine Violation based on town rule logic
+      if (activeTown.mode === 'ban') {
+        currentHasAnomaly = Math.random() > 0.45;
+        const needsGadget = activeTown.type === 'gadget' && Math.random() > 0.5;
+
+        if (needsGadget) {
+          suitcase.style.display = 'flex';
+          // Auto-Glow on tool for kids in Junior Patrol
+          if (gameMode === 'junior') {
+            document.getElementById('tool-xray').classList.add('tool-glow');
+          }
+        } else if (currentHasAnomaly) {
           sub.textContent = activeTown.icon;
           sub.style.display = 'block';
-        } else {
-          sub.style.display = 'none';
         }
+      } else if (activeTown.mode === 'only') {
+        // ONLY HATS: Safe ONLY if wearing hat
+        const wearsHat = Math.random() > 0.5;
+        currentHasAnomaly = !wearsHat; // Rule-breaker if NO hat
+        if (wearsHat) {
+          sub.textContent = activeTown.icon;
+          sub.style.display = 'block';
+        }
+      } else if (activeTown.mode === 'twins') {
+        // NO TWINS: Anomaly if identical to previous
+        const isTwin = previousChar && (Math.random() > 0.5);
+        if (isTwin) currentChar = previousChar;
+        document.getElementById('char-icon').textContent = currentChar;
+        currentHasAnomaly = (currentChar === previousChar && shiftRound > 1);
       }
 
+      // Timer
       clearInterval(timerId);
       const timerTrack = document.getElementById('timer-track');
       if (gameMode === 'rush') {
@@ -651,10 +758,10 @@
       else if (currentTool === 'xray') playSfx('xray');
       else playSfx('lens');
 
-      // Tapping with any gadget reveals suitcase contents
       const suitcase = document.getElementById('suitcase-bundle');
       if (suitcase.style.display === 'flex') {
         suitcase.style.display = 'none';
+        document.getElementById('tool-xray').classList.remove('tool-glow');
         const sub = document.getElementById('char-sub');
         if (currentHasAnomaly) {
           sub.textContent = activeTown.icon;
@@ -676,22 +783,48 @@
       const isCorrect = (isAdmit && !currentHasAnomaly) || (!isAdmit && currentHasAnomaly);
 
       if (isCorrect) {
+        streak++;
         coins++;
         localStorage.setItem('rr_coins', coins);
         updateHUD();
-      } else {
-        lives--;
-        updateHUD();
-        if (lives <= 0 && gameMode === 'junior') {
-          completeShift(false);
-          return;
-        }
-      }
 
-      setTimeout(() => {
-        document.getElementById('card').classList.add(isAdmit ? 'slide-right' : 'slide-left');
-        setTimeout(nextTraveler, 220);
-      }, 220);
+        // Living Desk Mascot reaction on combos
+        if (streak % 3 === 0) triggerMascotReaction();
+
+        setTimeout(() => {
+          document.getElementById('card').classList.add(isAdmit ? 'slide-right' : 'slide-left');
+          setTimeout(nextTraveler, 220);
+        }, 220);
+      } else {
+        // Mistake: Pause 0.5s with "Why" Alert Badge
+        playSfx('buzzer');
+        streak = 0;
+        const why = document.getElementById('why-badge');
+        const sub = document.getElementById('char-sub');
+
+        if (currentHasAnomaly) {
+          why.textContent = `🚫 BANNED ${activeTown.icon}!`;
+          why.style.background = 'var(--red)';
+          sub.style.display = 'block';
+          sub.classList.add('anomaly-pulse');
+        } else {
+          why.textContent = '✅ INNOCENT CITIZEN!';
+          why.style.background = 'var(--green)';
+        }
+        why.style.display = 'block';
+
+        setTimeout(() => {
+          lives--;
+          updateHUD();
+          document.getElementById('card').classList.add(isAdmit ? 'slide-right' : 'slide-left');
+
+          if (lives <= 0 && gameMode !== 'rush') {
+            completeShift(false);
+          } else {
+            setTimeout(nextTraveler, 220);
+          }
+        }, 550);
+      }
     }
 
     function completeShift(success) {
@@ -700,7 +833,6 @@
         unlockedStamps.push(activeTown.name);
         localStorage.setItem('rr_stamps', JSON.stringify(unlockedStamps));
       }
-      playSfx('coin');
       updateHUD();
 
       document.getElementById('sum-coins').textContent = `+${shiftTotal} ⭐`;
@@ -709,29 +841,34 @@
     }
 
     function tapMascot() {
-      playSfx('coin');
+      playSfx('mascot');
+      triggerMascotReaction();
+    }
+
+    function triggerMascotReaction() {
       const m = document.getElementById('desk-mascot');
-      m.style.transform = 'scale(1.3) rotate(10deg)';
-      setTimeout(() => m.style.transform = 'scale(1)', 150);
+      m.classList.remove('mascot-react');
+      void m.offsetWidth;
+      m.classList.add('mascot-react');
     }
 
     // --- Shop System ---
     function openShop() {
-      updateShopButtons();
+      updateShopUI();
       document.getElementById('shop-modal').style.display = 'flex';
     }
     function closeShop() { document.getElementById('shop-modal').style.display = 'none'; }
 
-    function updateShopButtons() {
+    function updateShopUI() {
+      const bDog = document.getElementById('buy-mascot-dog');
       if (ownedItems.includes('dog')) {
-        const b = document.getElementById('buy-mascot-dog');
-        b.textContent = 'EQUIP';
-        b.className = 'buy-btn' + (activeMascot === '🐶' ? ' owned' : '');
+        bDog.textContent = activeMascot === '🐶' ? 'EQUIPPED' : 'EQUIP';
+        bDog.className = 'buy-btn' + (activeMascot === '🐶' ? ' owned' : '');
       }
+      const bCoffee = document.getElementById('buy-mascot-coffee');
       if (ownedItems.includes('coffee')) {
-        const b = document.getElementById('buy-mascot-coffee');
-        b.textContent = 'EQUIP';
-        b.className = 'buy-btn' + (activeMascot === '☕' ? ' owned' : '');
+        bCoffee.textContent = activeMascot === '☕' ? 'EQUIPPED' : 'EQUIP';
+        bCoffee.className = 'buy-btn' + (activeMascot === '☕' ? ' owned' : '');
       }
     }
 
@@ -741,7 +878,7 @@
           activeMascot = icon;
           localStorage.setItem('rr_mascot', icon);
           document.getElementById('desk-mascot').textContent = icon;
-          updateShopButtons();
+          updateShopUI();
         }
         return;
       }
@@ -755,9 +892,9 @@
           localStorage.setItem('rr_mascot', icon);
           document.getElementById('desk-mascot').textContent = icon;
         }
-        playSfx('coin');
+        playSfx('mascot');
         updateHUD();
-        updateShopButtons();
+        updateShopUI();
       }
     }
 
@@ -768,13 +905,32 @@
       TOWNS.forEach(t => {
         const hasIt = unlockedStamps.includes(t.name);
         const slot = document.createElement('div');
-        slot.style.cssText = 'background:#0f1520; border:2px dashed #28374d; border-radius:12px; padding:10px 4px; font-size:0.75rem; text-align:center; color:' + (hasIt ? '#fff' : '#64748b');
+        slot.style.cssText = 'background:#0d121c; border:2px dashed #243044; border-radius:12px; padding:10px 4px; font-size:0.75rem; text-align:center; color:' + (hasIt ? '#fff' : '#64748b');
         slot.innerHTML = `<div style="font-size:1.6rem; margin-bottom:4px;">${hasIt ? t.icon : '❓'}</div><div>${t.name}</div>`;
         grid.appendChild(slot);
       });
       document.getElementById('passport-modal').style.display = 'flex';
     }
     function closePassport() { document.getElementById('passport-modal').style.display = 'none'; }
+
+    // --- Touch Swipe Gestures ---
+    let touchStartX = 0;
+    const cardEl = document.getElementById('card');
+    cardEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+    cardEl.addEventListener('touchend', (e) => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (diffX > 60) makeDecision(true);
+      else if (diffX < -60) makeDecision(false);
+    }, {passive: true});
+
+    // Keyboard support
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') makeDecision(false);
+      if (e.key === 'ArrowRight') makeDecision(true);
+      if (e.key === '1') selectTool('finger');
+      if (e.key === '2') selectTool('magnify');
+      if (e.key === '3') selectTool('xray');
+    });
   </script>
 </body>
 </html>
