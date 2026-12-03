@@ -6,13 +6,14 @@
   <title>Rule Road: Passport Patrol</title>
   <style>
     :root {
-      --bg: #0a0e17;
-      --booth: #131a26;
-      --card-border: #243044;
+      --bg: #090d15;
+      --card-bg: #121824;
+      --border: #222f42;
       --cyan: #38bdf8;
       --red: #ef4444;
       --green: #10b981;
       --gold: #f59e0b;
+      --fever: #ec4899;
     }
 
     * {
@@ -45,6 +46,12 @@
       position: relative;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
+      transition: box-shadow 0.3s ease;
+    }
+
+    /* Fever Mode Border Glow */
+    .fever-active {
+      box-shadow: inset 0 0 25px rgba(236, 72, 153, 0.4), 0 0 30px rgba(245, 158, 11, 0.3);
     }
 
     /* Top HUD */
@@ -53,13 +60,13 @@
       justify-content: space-between;
       align-items: center;
       padding: 8px 14px;
-      background: #0f1520;
-      border-bottom: 2px solid #1a2333;
+      background: #0d121c;
+      border-bottom: 2px solid #192233;
     }
     .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; }
     .hud-btn {
-      background: #1a2333;
-      border: 1px solid #2e3e57;
+      background: #192233;
+      border: 1px solid #29384f;
       color: #fff;
       padding: 6px 10px;
       border-radius: 10px;
@@ -79,7 +86,7 @@
 
     /* Header & Town Law Banner */
     #header {
-      padding: 8px 16px 4px;
+      padding: 6px 16px 4px;
       text-align: center;
     }
     .town-tag {
@@ -95,18 +102,18 @@
       align-items: center;
       gap: 8px;
       background: #be123c;
-      padding: 6px 16px;
+      padding: 5px 16px;
       border-radius: 999px;
       box-shadow: 0 4px 14px rgba(190, 18, 60, 0.4);
     }
-    #rule-text { font-size: 1.05rem; font-weight: 900; }
+    #rule-text { font-size: 1rem; font-weight: 900; }
 
     #timer-track {
       width: 100%;
       max-width: 320px;
       height: 6px;
-      background: #1a2333;
-      margin: 8px auto 0;
+      background: #192233;
+      margin: 6px auto 0;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -115,6 +122,22 @@
       height: 100%;
       background: var(--cyan);
       transition: width 0.05s linear;
+    }
+
+    #fever-pill {
+      display: none;
+      margin: 4px auto 0;
+      background: linear-gradient(90deg, #ec4899, #f59e0b);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      animation: pulseFever 0.8s infinite alternate;
+    }
+    @keyframes pulseFever {
+      from { transform: scale(0.95); opacity: 0.85; }
+      to { transform: scale(1.05); opacity: 1; }
     }
 
     /* Inspection Stage */
@@ -127,19 +150,19 @@
       position: relative;
     }
 
-    /* Living Desk Mascot */
-    #desk-mascot {
+    /* Living Interactive Desk Toy */
+    #desk-toy {
       position: absolute;
       bottom: 8px;
       left: 20px;
-      font-size: 2.5rem;
+      font-size: 2.6rem;
       cursor: pointer;
       filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
       transition: transform 0.15s ease;
       z-index: 20;
     }
-    #desk-mascot:active { transform: scale(1.3) rotate(-8deg); }
-    .mascot-react { animation: mascotHop 0.35s ease; }
+    #desk-toy:active { transform: scale(1.3) rotate(-8deg); }
+    .toy-hop { animation: mascotHop 0.35s ease; }
     @keyframes mascotHop {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-16px) scale(1.2); }
@@ -149,8 +172,8 @@
     #card {
       width: 250px;
       height: 260px;
-      background: radial-gradient(circle at 50% 30%, #1a2333 0%, #0d121c 100%);
-      border: 3px solid var(--card-border);
+      background: radial-gradient(circle at 50% 30%, #192233 0%, #0d121c 100%);
+      border: 3px solid var(--border);
       border-radius: 32px;
       display: flex;
       flex-direction: column;
@@ -169,18 +192,36 @@
       transition: transform 0.2s ease;
     }
 
-    /* Anomaly Item */
+    /* Anomaly Item / VIP Badge */
     #char-sub {
       position: absolute;
       top: 14px;
       right: 16px;
-      font-size: 2.6rem;
+      font-size: 2.5rem;
       line-height: 1;
-      background: rgba(10, 14, 23, 0.85);
+      background: rgba(9, 13, 21, 0.85);
       border-radius: 50%;
       padding: 6px;
       border: 2px solid #f43f5e;
       filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+
+    #vip-badge {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 1.8rem;
+      line-height: 1;
+      background: rgba(245, 158, 11, 0.2);
+      border-radius: 50%;
+      padding: 4px;
+      border: 2px solid var(--gold);
+      display: none;
+      animation: vipShine 1s infinite alternate;
+    }
+    @keyframes vipShine {
+      from { transform: scale(0.95); box-shadow: 0 0 4px var(--gold); }
+      to { transform: scale(1.1); box-shadow: 0 0 14px var(--gold); }
     }
 
     /* Mistake "Why" Alert Overlay */
@@ -193,18 +234,10 @@
       font-weight: 900;
       padding: 6px 14px;
       border-radius: 999px;
-      letter-spacing: 0.5px;
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.5);
       display: none;
       z-index: 60;
-      animation: popWhy 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    @keyframes popWhy {
-      from { transform: scale(0.6); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
     }
 
-    /* Pulsing Alert Ring around Anomaly */
     .anomaly-pulse {
       animation: ringPulse 0.4s 2 ease-in-out !important;
       border-color: #ef4444 !important;
@@ -215,23 +248,22 @@
       50% { transform: scale(1.35); }
     }
 
-    /* Gadget Modes Visuals */
+    /* Gadget Visual Overlays */
     .magnify-active #char-icon { transform: scale(1.35); }
     .magnify-active #char-sub { transform: scale(1.3); }
 
     .xray-active {
       border-color: var(--cyan) !important;
-      background: radial-gradient(circle, #0284c7 0%, #022438 100%) !important;
+      background: radial-gradient(circle, #0284c7 0%, #022033 100%) !important;
       box-shadow: 0 0 24px rgba(56, 189, 248, 0.5) !important;
     }
     .xray-active #char-icon { opacity: 0.3; }
     .xray-active #char-sub { opacity: 1 !important; border-color: var(--cyan) !important; }
 
-    /* Closed Luggage Box */
     #suitcase-bundle {
       position: absolute;
       bottom: 16px;
-      background: #162030;
+      background: #141c2a;
       border: 2px dashed var(--cyan);
       border-radius: 14px;
       padding: 5px 12px;
@@ -268,15 +300,14 @@
       to { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 0.95; }
     }
 
-    /* Slide Off Screen */
     .slide-right { transform: translateX(360px) rotate(16deg) !important; opacity: 0; }
     .slide-left { transform: translateX(-360px) rotate(-16deg) !important; opacity: 0; }
 
-    /* Bottom Thumb-Zone Controls */
+    /* Bottom Station */
     #bottom-station {
       padding: 6px 16px 14px;
-      background: #0d121c;
-      border-top: 1px solid #1a2333;
+      background: #0b0f17;
+      border-top: 1px solid #192233;
     }
 
     #gadget-tray {
@@ -289,8 +320,8 @@
       flex: 1;
       max-width: 120px;
       min-height: 44px;
-      background: #162030;
-      border: 2px solid #283952;
+      background: #141c2a;
+      border: 2px solid #24344c;
       color: #94a3b8;
       border-radius: 14px;
       font-size: 0.8rem;
@@ -345,25 +376,25 @@
     .modal {
       position: absolute;
       inset: 0;
-      background: rgba(10, 14, 23, 0.96);
+      background: rgba(9, 13, 21, 0.96);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 200;
-      padding: 20px;
+      padding: 18px;
     }
     .modal-box {
       width: 100%;
-      max-width: 360px;
-      background: #131a26;
-      border: 2px solid #243044;
-      padding: 22px;
-      border-radius: 26px;
+      max-width: 400px;
+      background: #121824;
+      border: 2px solid #222f42;
+      padding: 20px;
+      border-radius: 24px;
       text-align: center;
     }
     .mode-card {
       background: #0d121c;
-      border: 1px solid #243044;
+      border: 1px solid #222f42;
       border-radius: 16px;
       padding: 12px 14px;
       margin-bottom: 8px;
@@ -373,12 +404,90 @@
     .mode-card h3 { font-size: 0.95rem; margin-bottom: 2px; }
     .mode-card p { font-size: 0.75rem; color: #94a3b8; }
 
+    /* Passport Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px 4px;
+      background: #0d121c;
+      border: 1px solid #222f42;
+      color: #94a3b8;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #0369a1; color: #fff; border-color: var(--cyan); }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      padding-right: 4px;
+    }
+    .town-slot {
+      background: #0d121c;
+      border: 2px dashed #222f42;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+    .town-slot.unlocked { border-style: solid; border-color: var(--cyan); color: #fff; }
+
+    .mugshot-slot {
+      background: #0d121c;
+      border: 1px solid #222f42;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 0.7rem;
+    }
+
+    /* 7-Day Streak Ladder */
+    .streak-ladder {
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0 16px;
+      background: #0d121c;
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1px solid #222f42;
+    }
+    .streak-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #64748b;
+    }
+    .streak-day.active { color: var(--gold); }
+    .streak-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #192233;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+    }
+    .streak-day.active .streak-dot { background: var(--gold); color: #000; }
+
     .shop-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: #0d121c;
-      border: 1px solid #243044;
+      border: 1px solid #222f42;
       padding: 10px 14px;
       border-radius: 14px;
       margin-bottom: 8px;
@@ -403,7 +512,7 @@
     <!-- Top Status Bar -->
     <div id="top-bar">
       <div class="hud-left">
-        <button class="hud-btn" onclick="openPassport()">📖 PASSPORT (<span id="stamp-count">0</span>/7)</button>
+        <button class="hud-btn" onclick="openPassport()">📖 PASSPORT (<span id="stamp-count">0</span>/15)</button>
         <button class="hud-btn" onclick="openShop()">🏪 SHOP</button>
       </div>
       <div class="hud-right">
@@ -413,23 +522,25 @@
       </div>
     </div>
 
-    <!-- Header & Town Law -->
+    <!-- Header & Town Law Banner -->
     <div id="header">
       <div class="town-tag" id="town-name">TOWN OF LEASHVILLE</div>
       <div class="rule-badge">
-        <span id="rule-mode-icon" style="font-size: 1.3rem;">🚫</span>
-        <span id="rule-icon" style="font-size: 1.3rem;">🎩</span>
+        <span id="rule-mode-icon" style="font-size: 1.25rem;">🚫</span>
+        <span id="rule-icon" style="font-size: 1.25rem;">🎩</span>
         <span id="rule-text">NO HATS</span>
       </div>
+      <div id="fever-pill">🔥 2X FEVER COMBO!</div>
       <div id="timer-track"><div id="timer-bar"></div></div>
     </div>
 
     <!-- Inspection Stage -->
     <div id="viewport">
-      <!-- Living Desk Mascot -->
-      <div id="desk-mascot" onclick="tapMascot()">🌵</div>
+      <!-- Living Desk Toy -->
+      <div id="desk-toy" onclick="tapDeskToy()">🌵</div>
 
       <div id="card" onclick="interactCard()">
+        <span id="vip-badge">⭐</span>
         <span id="char-icon">🐱</span>
         <span id="char-sub" style="display: none;">🎩</span>
         
@@ -444,7 +555,7 @@
       </div>
     </div>
 
-    <!-- Lower Station: Tools + Action Buttons -->
+    <!-- Bottom Station -->
     <div id="bottom-station">
       <div id="gadget-tray">
         <button class="gadget-btn active" id="tool-finger" onclick="selectTool('finger')">👆 HAND</button>
@@ -463,69 +574,103 @@
       <div class="modal-box">
         <div style="font-size: 2.8rem; margin-bottom: 4px;">🛂</div>
         <h1 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 4px;">RULE ROAD</h1>
-        <p style="color: #94a3b8; font-size: 0.82rem; margin-bottom: 14px;">Screen travelers, use gadgets, collect stamps!</p>
+        <p style="color: #94a3b8; font-size: 0.82rem; margin-bottom: 14px;">Screen travelers across 15 towns, wield gadgets, collect stamps!</p>
         
         <div class="mode-card" onclick="chooseMode('junior')">
           <h3>🧸 Junior Patrol</h3>
-          <p>Relaxed, 3 hearts, smart tool glow for beginners.</p>
+          <p>Relaxed, 3 hearts, smart tool glow for kids & warm-ups.</p>
         </div>
 
         <div class="mode-card" onclick="chooseMode('rush')">
           <h3>⚡ Border Rush</h3>
-          <p>Countdown timer, combo streaks, high-score chasing.</p>
+          <p>Fuse timer, Fever Combos (2x ⭐), high-score rush.</p>
         </div>
 
         <div class="mode-card" style="border-color: #f59e0b;" onclick="chooseMode('daily')">
           <h3>📅 Daily Shift</h3>
-          <p>Today's featured rule challenge + daily streak bonus!</p>
+          <p id="daily-sub">7-Day Streak Ladder & rotating 15-town challenge!</p>
         </div>
+      </div>
+    </div>
+
+    <!-- Passport Modal with 2 Tabs (Towns & Mugshots) -->
+    <div id="passport-modal" class="modal" style="display: none;">
+      <div class="modal-box">
+        <h2 style="font-size: 1.4rem; font-weight: 900;">ANOMALY PASSPORT</h2>
+        
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tab-btn-towns" onclick="switchPassportTab('towns')">🏛️ TOWNS (0/15)</button>
+          <button class="tab-btn" id="tab-btn-mugs" onclick="switchPassportTab('mugs')">📸 MUGSHOTS (<span id="mug-count">0</span>)</button>
+        </div>
+
+        <!-- Towns View -->
+        <div id="view-towns">
+          <div class="stamp-grid" id="stamp-grid"></div>
+        </div>
+
+        <!-- Caught Mugshots View -->
+        <div id="view-mugs" style="display: none;">
+          <div class="stamp-grid" id="mugshot-grid"></div>
+        </div>
+
+        <button class="btn btn-admit" style="width: 100%; min-height: 46px;" onclick="closePassport()">RESUME SHIFT</button>
       </div>
     </div>
 
     <!-- Shop Modal -->
     <div id="shop-modal" class="modal" style="display: none;">
       <div class="modal-box">
-        <h2 style="font-size: 1.5rem; font-weight: 900;">BOOTH UPGRADES</h2>
-        <p style="color: #94a3b8; font-size: 0.8rem; margin-bottom: 12px;">Spend stars earned from your shifts!</p>
+        <h2 style="font-size: 1.4rem; font-weight: 900;">BOOTH UPGRADES</h2>
+        <p style="color: #94a3b8; font-size: 0.78rem; margin-bottom: 12px;">Earn stars to personalize your desk!</p>
         
         <div class="shop-item">
-          <div style="text-align: left;"><b>🐶 Bobblehead Dog</b><p style="font-size:0.75rem; color:#94a3b8;">Nods happily on combos</p></div>
-          <button class="buy-btn" id="buy-mascot-dog" onclick="buyItem('dog', 10, 'mascot', '🐶')">⭐ 10</button>
+          <div style="text-align: left;">
+            <b>🐶 Bobblehead Dog</b>
+            <p style="font-size:0.72rem; color:#94a3b8;">Barks & dances during Fever</p>
+          </div>
+          <button class="buy-btn" id="buy-mascot-dog" onclick="buyItem('dog', 8, 'mascot', '🐶')">⭐ 8</button>
         </div>
+
         <div class="shop-item">
-          <div style="text-align: left;"><b>☕ Hot Detective Mug</b><p style="font-size:0.75rem; color:#94a3b8;">Steams up during fast play</p></div>
+          <div style="text-align: left;">
+            <b>☕ Hot Detective Mug</b>
+            <p style="font-size:0.72rem; color:#94a3b8;">Boils over during big streaks</p>
+          </div>
           <button class="buy-btn" id="buy-mascot-coffee" onclick="buyItem('coffee', 15, 'mascot', '☕')">⭐ 15</button>
         </div>
 
-        <button class="btn btn-admit" style="width: 100%; min-height: 48px; margin-top: 10px;" onclick="closeShop()">CLOSE SHOP</button>
-      </div>
-    </div>
-
-    <!-- Passport Modal -->
-    <div id="passport-modal" class="modal" style="display: none;">
-      <div class="modal-box">
-        <h2 style="font-size: 1.5rem; font-weight: 900;">ANOMALY PASSPORT</h2>
-        <p style="color: #94a3b8; font-size: 0.8rem; margin-bottom: 12px;">Earn stamps across all 7 towns!</p>
-        <div id="stamp-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;"></div>
-        <button class="btn btn-admit" style="width: 100%; min-height: 48px;" onclick="closePassport()">RESUME SHIFT</button>
+        <button class="btn btn-admit" style="width: 100%; min-height: 46px; margin-top: 10px;" onclick="closeShop()">CLOSE SHOP</button>
       </div>
     </div>
 
     <!-- Shift Finished Modal -->
     <div id="summary-modal" class="modal" style="display: none;">
       <div class="modal-box">
-        <div style="font-size: 3rem; margin-bottom: 4px;">🎉</div>
-        <h2 style="font-size: 1.6rem; font-weight: 900;">SHIFT FINISHED!</h2>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 16px;">
+        <div style="font-size: 2.8rem; margin-bottom: 4px;">🎉</div>
+        <h2 style="font-size: 1.5rem; font-weight: 900;">SHIFT FINISHED!</h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;">
           <div style="background: #0d121c; padding: 10px; border-radius: 14px;">
-            <div style="font-size: 0.7rem; color: #8892b0; font-weight: 800;">STARS EARNED</div>
-            <div id="sum-coins" style="font-size: 1.3rem; font-weight: 900; color: var(--gold);">+8 ⭐</div>
+            <div style="font-size: 0.68rem; color: #8892b0; font-weight: 800;">STARS WON</div>
+            <div id="sum-coins" style="font-size: 1.25rem; font-weight: 900; color: var(--gold);">+10 ⭐</div>
           </div>
           <div style="background: #0d121c; padding: 10px; border-radius: 14px;">
-            <div style="font-size: 0.7rem; color: #8892b0; font-weight: 800;">PASSPORT</div>
-            <div id="sum-stamps" style="font-size: 1.3rem; font-weight: 900; color: var(--cyan);">1/7</div>
+            <div style="font-size: 0.68rem; color: #8892b0; font-weight: 800;">PASSPORT</div>
+            <div id="sum-stamps" style="font-size: 1.25rem; font-weight: 900; color: var(--cyan);">1/15</div>
           </div>
         </div>
+
+        <!-- 7-Day Daily Ladder -->
+        <div class="streak-ladder" id="daily-ladder">
+          <div class="streak-day active"><div class="streak-dot">1</div>D1</div>
+          <div class="streak-day"><div class="streak-dot">2</div>D2</div>
+          <div class="streak-day"><div class="streak-dot">3</div>D3</div>
+          <div class="streak-day"><div class="streak-dot">4</div>D4</div>
+          <div class="streak-day"><div class="streak-dot">5</div>D5</div>
+          <div class="streak-day"><div class="streak-dot">6</div>D6</div>
+          <div class="streak-day"><div class="streak-dot">👑</div>D7</div>
+        </div>
+
         <button class="btn btn-admit" style="width: 100%;" onclick="startShift()">NEXT SHIFT</button>
       </div>
     </div>
@@ -533,7 +678,7 @@
   </div>
 
   <script>
-    // --- Audio Synthesis (Web Audio API) ---
+    // --- Procedural Web Audio Engine ---
     let audioCtx = null, isMuted = false;
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -574,7 +719,7 @@
           gain.gain.setValueAtTime(0.14, t);
           gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
           osc.start(t); osc.stop(t + 0.15);
-          if (navigator.vibrate) navigator.vibrate([15, 10, 15]);
+          if (navigator.vibrate) navigator.vibrate();
         } else if (type === 'buzzer') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(160, t);
@@ -582,45 +727,63 @@
           gain.gain.setValueAtTime(0.2, t);
           gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
           osc.start(t); osc.stop(t + 0.25);
-        } else if (type === 'mascot') {
+        } else if (type === 'fever') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523, t);
+          osc.frequency.exponentialRampToValueAtTime(1046, t + 0.25);
+          gain.gain.setValueAtTime(0.22, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+          osc.start(t); osc.stop(t + 0.25);
+        } else if (type === 'toy') {
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(340, t);
-          osc.frequency.exponentialRampToValueAtTime(680, t + 0.15);
+          osc.frequency.setValueAtTime(320, t);
+          osc.frequency.exponentialRampToValueAtTime(680, t + 0.14);
           gain.gain.setValueAtTime(0.18, t);
-          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
-          osc.start(t); osc.stop(t + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
+          osc.start(t); osc.stop(t + 0.14);
         }
       } catch (e) {}
     }
 
-    // --- 7 Towns & Escalating Progression ---
+    // --- Complete 15 Towns (Original 7 + 8 New) ---
     const TOWNS = [
-      { name: 'Leashville', rule: 'NO HATS', icon: '🎩', mode: 'ban', type: 'simple' },
-      { name: 'Hatboro', rule: 'NO GLASSES', icon: '🕶️', mode: 'ban', type: 'simple' },
-      { name: 'Moustache Falls', rule: 'NO MUSTACHES', icon: '🧔', mode: 'ban', type: 'gadget' },
-      { name: 'Monarch Peak', rule: 'NO CROWNS', icon: '👑', mode: 'ban', type: 'gadget' },
-      { name: 'Snack Oasis', rule: 'NO FOOD', icon: '🍕', mode: 'ban', type: 'gadget' },
-      { name: 'Crown City', rule: 'ONLY HATS ALLOWED', icon: '🎩', mode: 'only', type: 'logic' },
-      { name: 'Doppel Port', rule: 'NO TWIN TRAVELERS', icon: '👥', mode: 'twins', type: 'logic' }
+      { id: 1, name: 'Leashville', rule: 'NO HATS', icon: '🎩', mode: 'ban', teaser: 'Basic Headwear Ban' },
+      { id: 2, name: 'Shades Valley', rule: 'NO GLASSES', icon: '🕶️', mode: 'ban', teaser: 'Tinted Sunglasses Ban' },
+      { id: 3, name: 'Contraband Cove', rule: 'NO MUSTACHES', icon: '🧔', mode: 'gadget', teaser: 'Requires Gadget Inspection' },
+      { id: 4, name: 'Monarch Peak', rule: 'NO CROWNS', icon: '👑', mode: 'gadget', teaser: 'Royal Luggage Inspection' },
+      { id: 5, name: 'Snack Oasis', rule: 'NO FOOD', icon: '🍕', mode: 'gadget', teaser: 'Luggage Contraband Ban' },
+      { id: 6, name: 'Crown City', rule: 'HATS ONLY', icon: '🎩', mode: 'only', teaser: 'Inverted: Must Wear Hat!' },
+      { id: 7, name: 'VIP Lounge', rule: 'NO BALLOONS', icon: '🎈', mode: 'vip', teaser: 'VIP Badges Override Laws!' },
+      // 8 New Additions:
+      { id: 8, name: 'Whispering Pines', rule: 'NO PHONES', icon: '📱', mode: 'gadget', teaser: 'Strict Silence Ordinance' },
+      { id: 9, name: 'Barking Ridge', rule: 'NO BONES', icon: '🦴', mode: 'gadget', teaser: 'Canine Contraband Law' },
+      { id: 10, name: 'Clocktown', rule: 'NO WATCHES', icon: '⌚', mode: 'gadget', teaser: 'Timeless District Law' },
+      { id: 11, name: 'Frosty Peak', rule: 'NO SCARVES', icon: '🧣', mode: 'ban', teaser: 'Winter Dress Code' },
+      { id: 12, name: 'Starlight Harbor', rule: 'NO UMBRELLAS', icon: '☂️', mode: 'ban', teaser: 'Open Skies Ordinance' },
+      { id: 13, name: 'Bubble Bay', rule: 'BALLOONS ONLY', icon: '🎈', mode: 'only', teaser: 'Inverted: Floating Passage' },
+      { id: 14, name: 'Neon District', rule: 'GLASSES ONLY', icon: '🕶️', mode: 'only', teaser: 'Inverted: Night Shades Law' },
+      { id: 15, name: 'Mirror Junction', rule: 'NO TWIN TRAVELERS', icon: '👥', mode: 'twins', teaser: 'Memory: Reject Identical Copies' }
     ];
     const CHARACTERS = ['🐱', '🐶', '🐼', '🦊', '🐸', '🤖', '🐵', '🐰'];
 
     let gameMode = 'junior';
     let shiftRound = 0, shiftTotal = 8;
     let lives = 3, coins = parseInt(localStorage.getItem('rr_coins') || '0');
-    let streak = 0;
-    let activeTown = TOWNS[0];
+    let streak = 0, isFever = false;
+    let activeTown = TOWNS;
     let previousChar = null, currentChar = null;
-    let currentHasAnomaly = false;
-    let currentTool = 'finger';
-    let isInspected = false;
+    let currentHasAnomaly = false, currentIsVIP = false;
+    let currentTool = 'finger', isInspected = false;
     let timerId = null, timeLeft = 100;
+    
+    // Persistent Collections
     let unlockedStamps = JSON.parse(localStorage.getItem('rr_stamps') || '[]');
+    let caughtMugshots = JSON.parse(localStorage.getItem('rr_mugs') || '[]');
     let ownedItems = JSON.parse(localStorage.getItem('rr_items') || '["cactus"]');
-    let activeMascot = localStorage.getItem('rr_mascot') || '🌵';
+    let activeDeskToy = localStorage.getItem('rr_toy') || '🌵';
 
     document.getElementById('coin-val').textContent = coins;
-    document.getElementById('desk-mascot').textContent = activeMascot;
+    document.getElementById('desk-toy').textContent = activeDeskToy;
 
     function chooseMode(mode) {
       initAudio();
@@ -652,6 +815,7 @@
       shiftRound = 0;
       streak = 0;
       previousChar = null;
+      setFever(false);
 
       if (gameMode === 'daily') {
         const dayIdx = (new Date()).getDate() % TOWNS.length;
@@ -673,6 +837,8 @@
     function updateHUD() {
       document.getElementById('coin-val').textContent = coins;
       document.getElementById('stamp-count').textContent = unlockedStamps.length;
+      document.getElementById('mug-count').textContent = caughtMugshots.length;
+      document.getElementById('tab-btn-towns').textContent = `🏛️ TOWNS (${unlockedStamps.length}/15)`;
       document.getElementById('heart-display').textContent = '❤️'.repeat(Math.max(0, lives)) || '💔';
       document.getElementById('heart-display').style.display = gameMode === 'rush' ? 'none' : 'block';
     }
@@ -694,7 +860,6 @@
       document.getElementById('stamp-deny').classList.remove('slammed');
       document.getElementById('why-badge').style.display = 'none';
 
-      // Pick Character
       previousChar = currentChar;
       currentChar = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
       document.getElementById('char-icon').textContent = currentChar;
@@ -703,48 +868,46 @@
       sub.classList.remove('anomaly-pulse');
       sub.style.display = 'none';
 
+      const vip = document.getElementById('vip-badge');
+      vip.style.display = 'none';
+
       const suitcase = document.getElementById('suitcase-bundle');
       suitcase.style.display = 'none';
 
-      // Determine Violation based on town rule logic
-      if (activeTown.mode === 'ban') {
-        currentHasAnomaly = Math.random() > 0.45;
-        const needsGadget = activeTown.type === 'gadget' && Math.random() > 0.5;
+      currentIsVIP = (activeTown.mode === 'vip' && Math.random() > 0.5);
 
-        if (needsGadget) {
-          suitcase.style.display = 'flex';
-          // Auto-Glow on tool for kids in Junior Patrol
-          if (gameMode === 'junior') {
-            document.getElementById('tool-xray').classList.add('tool-glow');
-          }
-        } else if (currentHasAnomaly) {
-          sub.textContent = activeTown.icon;
-          sub.style.display = 'block';
-        }
-      } else if (activeTown.mode === 'only') {
-        // ONLY HATS: Safe ONLY if wearing hat
-        const wearsHat = Math.random() > 0.5;
-        currentHasAnomaly = !wearsHat; // Rule-breaker if NO hat
-        if (wearsHat) {
+      if (activeTown.mode === 'only') {
+        const carriesItem = Math.random() > 0.5;
+        currentHasAnomaly = !carriesItem;
+        if (carriesItem) {
           sub.textContent = activeTown.icon;
           sub.style.display = 'block';
         }
       } else if (activeTown.mode === 'twins') {
-        // NO TWINS: Anomaly if identical to previous
         const isTwin = previousChar && (Math.random() > 0.5);
         if (isTwin) currentChar = previousChar;
         document.getElementById('char-icon').textContent = currentChar;
         currentHasAnomaly = (currentChar === previousChar && shiftRound > 1);
+      } else {
+        currentHasAnomaly = Math.random() > 0.45;
+        const needsGadget = (activeTown.mode === 'gadget') && Math.random() > 0.45;
+
+        if (needsGadget) {
+          suitcase.style.display = 'flex';
+          if (gameMode === 'junior') document.getElementById('tool-xray').classList.add('tool-glow');
+        } else if (currentHasAnomaly) {
+          sub.textContent = activeTown.icon;
+          sub.style.display = 'block';
+        }
       }
 
-      // Timer
       clearInterval(timerId);
       const timerTrack = document.getElementById('timer-track');
       if (gameMode === 'rush') {
         timerTrack.style.display = 'block';
         timeLeft = 100;
         timerId = setInterval(() => {
-          timeLeft -= 1.8;
+          timeLeft -= (isFever ? 2.2 : 1.7);
           document.getElementById('timer-bar').style.width = Math.max(0, timeLeft) + '%';
           if (timeLeft <= 0) makeDecision(false);
         }, 50);
@@ -758,6 +921,10 @@
       else if (currentTool === 'xray') playSfx('xray');
       else playSfx('lens');
 
+      if (currentIsVIP && currentTool === 'magnify') {
+        document.getElementById('vip-badge').style.display = 'block';
+      }
+
       const suitcase = document.getElementById('suitcase-bundle');
       if (suitcase.style.display === 'flex') {
         suitcase.style.display = 'none';
@@ -766,10 +933,34 @@
         if (currentHasAnomaly) {
           sub.textContent = activeTown.icon;
           sub.style.display = 'block';
+          recordMugshot(currentChar, activeTown.icon);
         } else {
           sub.textContent = '✨';
           sub.style.display = 'block';
         }
+      }
+    }
+
+    function recordMugshot(char, icon) {
+      const id = `${char}+${icon}`;
+      if (!caughtMugshots.includes(id)) {
+        caughtMugshots.push(id);
+        localStorage.setItem('rr_mugs', JSON.stringify(caughtMugshots));
+        updateHUD();
+      }
+    }
+
+    function setFever(active) {
+      isFever = active;
+      const app = document.getElementById('app-container');
+      const pill = document.getElementById('fever-pill');
+      if (active) {
+        app.classList.add('fever-active');
+        pill.style.display = 'block';
+        playSfx('fever');
+      } else {
+        app.classList.remove('fever-active');
+        pill.style.display = 'none';
       }
     }
 
@@ -780,29 +971,34 @@
       const stamp = document.getElementById(isAdmit ? 'stamp-admit' : 'stamp-deny');
       stamp.classList.add('slammed');
 
-      const isCorrect = (isAdmit && !currentHasAnomaly) || (!isAdmit && currentHasAnomaly);
+      let isViolation = currentHasAnomaly;
+      if (currentIsVIP && isInspected) isViolation = false;
+
+      const isCorrect = (isAdmit && !isViolation) || (!isAdmit && isViolation);
 
       if (isCorrect) {
         streak++;
-        coins++;
+        const gain = isFever ? 2 : 1;
+        coins += gain;
         localStorage.setItem('rr_coins', coins);
         updateHUD();
 
-        // Living Desk Mascot reaction on combos
-        if (streak % 3 === 0) triggerMascotReaction();
+        if (streak >= 5 && !isFever) setFever(true);
+        if (streak % 2 === 0) triggerToyHop();
 
         setTimeout(() => {
           document.getElementById('card').classList.add(isAdmit ? 'slide-right' : 'slide-left');
           setTimeout(nextTraveler, 220);
         }, 220);
       } else {
-        // Mistake: Pause 0.5s with "Why" Alert Badge
         playSfx('buzzer');
         streak = 0;
+        setFever(false);
+
         const why = document.getElementById('why-badge');
         const sub = document.getElementById('char-sub');
 
-        if (currentHasAnomaly) {
+        if (isViolation) {
           why.textContent = `🚫 BANNED ${activeTown.icon}!`;
           why.style.background = 'var(--red)';
           sub.style.display = 'block';
@@ -829,27 +1025,90 @@
 
     function completeShift(success) {
       clearInterval(timerId);
+      setFever(false);
       if (success && !unlockedStamps.includes(activeTown.name)) {
         unlockedStamps.push(activeTown.name);
         localStorage.setItem('rr_stamps', JSON.stringify(unlockedStamps));
       }
+      
+      const bonusCoins = 10;
+      coins += bonusCoins;
+      localStorage.setItem('rr_coins', coins);
       updateHUD();
 
-      document.getElementById('sum-coins').textContent = `+${shiftTotal} ⭐`;
-      document.getElementById('sum-stamps').textContent = `${unlockedStamps.length}/7`;
+      document.getElementById('sum-coins').textContent = `+${bonusCoins} ⭐`;
+      document.getElementById('sum-stamps').textContent = `${unlockedStamps.length}/15`;
       document.getElementById('summary-modal').style.display = 'flex';
     }
 
-    function tapMascot() {
-      playSfx('mascot');
-      triggerMascotReaction();
+    function tapDeskToy() {
+      playSfx('toy');
+      triggerToyHop();
     }
 
-    function triggerMascotReaction() {
-      const m = document.getElementById('desk-mascot');
-      m.classList.remove('mascot-react');
-      void m.offsetWidth;
-      m.classList.add('mascot-react');
+    function triggerToyHop() {
+      const toy = document.getElementById('desk-toy');
+      toy.classList.remove('toy-hop');
+      void toy.offsetWidth;
+      toy.classList.add('toy-hop');
+    }
+
+    // --- Passport Tabs & 15 Towns Grid ---
+    function openPassport() {
+      switchPassportTab('towns');
+      document.getElementById('passport-modal').style.display = 'flex';
+    }
+    function closePassport() { document.getElementById('passport-modal').style.display = 'none'; }
+
+    function switchPassportTab(tab) {
+      const btnTowns = document.getElementById('tab-btn-towns');
+      const btnMugs = document.getElementById('tab-btn-mugs');
+      const viewTowns = document.getElementById('view-towns');
+      const viewMugs = document.getElementById('view-mugs');
+
+      if (tab === 'towns') {
+        btnTowns.classList.add('active');
+        btnMugs.classList.remove('active');
+        viewTowns.style.display = 'block';
+        viewMugs.style.display = 'none';
+        renderTownStamps();
+      } else {
+        btnTowns.classList.remove('active');
+        btnMugs.classList.add('active');
+        viewTowns.style.display = 'none';
+        viewMugs.style.display = 'block';
+        renderMugshots();
+      }
+    }
+
+    function renderTownStamps() {
+      const grid = document.getElementById('stamp-grid');
+      grid.innerHTML = '';
+      TOWNS.forEach(t => {
+        const hasIt = unlockedStamps.includes(t.name);
+        const slot = document.createElement('div');
+        slot.className = 'town-slot' + (hasIt ? ' unlocked' : '');
+        slot.innerHTML = `<div style="font-size:1.6rem; margin-bottom:2px;">${hasIt ? t.icon : '❓'}</div>
+                          <b style="display:block; font-size:0.75rem;">${t.name}</b>
+                          <span style="font-size:0.65rem; color:#8892b0;">${hasIt ? t.rule : t.teaser}</span>`;
+        grid.appendChild(slot);
+      });
+    }
+
+    function renderMugshots() {
+      const grid = document.getElementById('mugshot-grid');
+      grid.innerHTML = '';
+      if (caughtMugshots.length === 0) {
+        grid.innerHTML = '<div style="grid-column: span 3; font-size:0.75rem; color:#64748b; padding:20px;">No disguised anomalies caught yet! Use LENS or X-RAY to catch them.</div>';
+        return;
+      }
+      caughtMugshots.forEach(m => {
+        const [c, i] = m.split('+');
+        const slot = document.createElement('div');
+        slot.className = 'mugshot-slot';
+        slot.innerHTML = `<div style="font-size:1.6rem;">${c}</div><div style="font-size:1rem;">${i}</div><span style="font-size:0.65rem; color:var(--red);">CAUGHT</span>`;
+        grid.appendChild(slot);
+      });
     }
 
     // --- Shop System ---
@@ -862,22 +1121,22 @@
     function updateShopUI() {
       const bDog = document.getElementById('buy-mascot-dog');
       if (ownedItems.includes('dog')) {
-        bDog.textContent = activeMascot === '🐶' ? 'EQUIPPED' : 'EQUIP';
-        bDog.className = 'buy-btn' + (activeMascot === '🐶' ? ' owned' : '');
+        bDog.textContent = activeDeskToy === '🐶' ? 'EQUIPPED' : 'EQUIP';
+        bDog.className = 'buy-btn' + (activeDeskToy === '🐶' ? ' owned' : '');
       }
       const bCoffee = document.getElementById('buy-mascot-coffee');
       if (ownedItems.includes('coffee')) {
-        bCoffee.textContent = activeMascot === '☕' ? 'EQUIPPED' : 'EQUIP';
-        bCoffee.className = 'buy-btn' + (activeMascot === '☕' ? ' owned' : '');
+        bCoffee.textContent = activeDeskToy === '☕' ? 'EQUIPPED' : 'EQUIP';
+        bCoffee.className = 'buy-btn' + (activeDeskToy === '☕' ? ' owned' : '');
       }
     }
 
     function buyItem(id, price, type, icon = null) {
       if (ownedItems.includes(id)) {
         if (type === 'mascot') {
-          activeMascot = icon;
-          localStorage.setItem('rr_mascot', icon);
-          document.getElementById('desk-mascot').textContent = icon;
+          activeDeskToy = icon;
+          localStorage.setItem('rr_toy', icon);
+          document.getElementById('desk-toy').textContent = icon;
           updateShopUI();
         }
         return;
@@ -888,42 +1147,26 @@
         ownedItems.push(id);
         localStorage.setItem('rr_items', JSON.stringify(ownedItems));
         if (type === 'mascot') {
-          activeMascot = icon;
-          localStorage.setItem('rr_mascot', icon);
-          document.getElementById('desk-mascot').textContent = icon;
+          activeDeskToy = icon;
+          localStorage.setItem('rr_toy', icon);
+          document.getElementById('desk-toy').textContent = icon;
         }
-        playSfx('mascot');
+        playSfx('toy');
         updateHUD();
         updateShopUI();
       }
     }
 
-    // --- Passport Modal ---
-    function openPassport() {
-      const grid = document.getElementById('stamp-grid');
-      grid.innerHTML = '';
-      TOWNS.forEach(t => {
-        const hasIt = unlockedStamps.includes(t.name);
-        const slot = document.createElement('div');
-        slot.style.cssText = 'background:#0d121c; border:2px dashed #243044; border-radius:12px; padding:10px 4px; font-size:0.75rem; text-align:center; color:' + (hasIt ? '#fff' : '#64748b');
-        slot.innerHTML = `<div style="font-size:1.6rem; margin-bottom:4px;">${hasIt ? t.icon : '❓'}</div><div>${t.name}</div>`;
-        grid.appendChild(slot);
-      });
-      document.getElementById('passport-modal').style.display = 'flex';
-    }
-    function closePassport() { document.getElementById('passport-modal').style.display = 'none'; }
-
-    // --- Touch Swipe Gestures ---
+    // --- Mobile Touch Gestures & Shortcuts ---
     let touchStartX = 0;
     const cardEl = document.getElementById('card');
-    cardEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+    cardEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches.screenX; }, {passive: true});
     cardEl.addEventListener('touchend', (e) => {
-      const diffX = e.changedTouches[0].screenX - touchStartX;
+      const diffX = e.changedTouches.screenX - touchStartX;
       if (diffX > 60) makeDecision(true);
       else if (diffX < -60) makeDecision(false);
     }, {passive: true});
 
-    // Keyboard support
     window.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') makeDecision(false);
       if (e.key === 'ArrowRight') makeDecision(true);
