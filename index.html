@@ -1,1389 +1,448 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Rule Road: Passport Patrol</title>
-  <style>
-    :root {
-      --bg: #090d15;
-      --card-bg: #121824;
-      --border: #222f42;
-      --cyan: #38bdf8;
-      --red: #ef4444;
-      --green: #10b981;
-      --gold: #f59e0b;
-      --fever: #ec4899;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-
-    body {
-      background: var(--bg);
-      color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    #app-container {
-      width: 100%;
-      max-width: 480px;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      transition: box-shadow 0.3s ease, filter 0.15s ease;
-    }
-
-    /* Screen Shake & Slow-Mo Freeze */
-    .screen-shake {
-      animation: shake 0.25s cubic-bezier(.36,.07,.19,.97) both;
-    }
-    @keyframes shake {
-      10%, 90% { transform: translate3d(-2px, 0, 0); }
-      20%, 80% { transform: translate3d(3px, 0, 0); }
-      30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
-      40%, 60% { transform: translate3d(5px, 0, 0); }
-    }
-
-    .fever-active {
-      box-shadow: inset 0 0 25px rgba(236, 72, 153, 0.4), 0 0 30px rgba(245, 158, 11, 0.3);
-    }
-
-    /* Top HUD */
-    #top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 14px;
-      background: #0d121c;
-      border-bottom: 2px solid #192233;
-      z-index: 50;
-    }
-    .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; }
-    .hud-btn {
-      background: #192233;
-      border: 1px solid #29384f;
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-    .coin-badge {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.85rem;
-      font-weight: 900;
-      color: var(--gold);
-    }
-    .hearts { color: #f43f5e; font-size: 1.15rem; letter-spacing: 2px; }
-
-    /* Header & Town Law Banner */
-    #header {
-      padding: 6px 16px 4px;
-      text-align: center;
-      position: relative;
-    }
-    .town-tag {
-      font-size: 0.7rem;
-      font-weight: 900;
-      color: var(--cyan);
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      margin-bottom: 3px;
-    }
-    .rule-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #be123c;
-      padding: 5px 16px;
-      border-radius: 999px;
-      box-shadow: 0 4px 14px rgba(190, 18, 60, 0.4);
-    }
-    #rule-text { font-size: 1rem; font-weight: 900; }
-
-    #panic-banner {
-      display: none;
-      background: #f59e0b;
-      color: #000;
-      font-size: 0.75rem;
-      font-weight: 900;
-      padding: 3px 12px;
-      border-radius: 999px;
-      margin: 4px auto 0;
-      width: fit-content;
-      animation: blink 0.6s infinite alternate;
-    }
-    @keyframes blink { from { opacity: 0.8; } to { opacity: 1; transform: scale(1.04); } }
-
-    #timer-track {
-      width: 100%;
-      max-width: 320px;
-      height: 6px;
-      background: #192233;
-      margin: 6px auto 0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    #timer-bar {
-      width: 100%;
-      height: 100%;
-      background: var(--cyan);
-      transition: width 0.05s linear;
-    }
-
-    #fever-pill {
-      display: none;
-      margin: 4px auto 0;
-      background: linear-gradient(90deg, #ec4899, #f59e0b);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 900;
-      padding: 2px 10px;
-      border-radius: 999px;
-      animation: pulseFever 0.8s infinite alternate;
-    }
-    @keyframes pulseFever {
-      from { transform: scale(0.95); opacity: 0.85; }
-      to { transform: scale(1.05); opacity: 1; }
-    }
-
-    /* Inspection Stage */
-    #viewport {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    /* Comic Speech Bubble */
-    #speech-bubble {
-      position: absolute;
-      top: 14px;
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 16px;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.4);
-      display: none;
-      z-index: 70;
-      max-width: 220px;
-      text-align: center;
-      animation: popBubble 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    #speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -6px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 6px 6px 0;
-      border-style: solid;
-      border-color: #ffffff transparent;
-      display: block;
-      width: 0;
-    }
-    @keyframes popBubble {
-      from { transform: scale(0.5) translateY(10px); opacity: 0; }
-      to { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    /* Living Interactive Desk Toys */
-    #desk-toy {
-      position: absolute;
-      bottom: 8px;
-      left: 20px;
-      font-size: 2.6rem;
-      cursor: pointer;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
-      transition: transform 0.15s ease;
-      z-index: 20;
-    }
-    #desk-toy:active { transform: scale(1.3) rotate(-8deg); }
-    .toy-hop { animation: mascotHop 0.35s ease; }
-    @keyframes mascotHop {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-16px) scale(1.2); }
-    }
-
-    /* Traveler Card */
-    #card {
-      width: 250px;
-      height: 260px;
-      background: radial-gradient(circle at 50% 30%, #192233 0%, #0d121c 100%);
-      border: 3px solid var(--border);
-      border-radius: 32px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: pointer;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.5);
-      transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s ease;
-    }
-
-    #char-icon {
-      font-size: 5.8rem;
-      line-height: 1;
-      filter: drop-shadow(0 10px 14px rgba(0,0,0,0.5));
-      transition: transform 0.2s ease;
-    }
-
-    /* Anomaly Item / VIP Badge */
-    #char-sub {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      font-size: 2.5rem;
-      line-height: 1;
-      background: rgba(9, 13, 21, 0.85);
-      border-radius: 50%;
-      padding: 6px;
-      border: 2px solid #f43f5e;
-      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
-    }
-
-    #vip-badge {
-      position: absolute;
-      top: 14px;
-      left: 16px;
-      font-size: 1.8rem;
-      line-height: 1;
-      background: rgba(245, 158, 11, 0.2);
-      border-radius: 50%;
-      padding: 4px;
-      border: 2px solid var(--gold);
-      display: none;
-      animation: vipShine 1s infinite alternate;
-    }
-    @keyframes vipShine {
-      from { transform: scale(0.95); box-shadow: 0 0 4px var(--gold); }
-      to { transform: scale(1.1); box-shadow: 0 0 14px var(--gold); }
-    }
-
-    #why-badge {
-      position: absolute;
-      bottom: 14px;
-      background: var(--red);
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 900;
-      padding: 6px 14px;
-      border-radius: 999px;
-      display: none;
-      z-index: 60;
-    }
-
-    .anomaly-pulse {
-      animation: ringPulse 0.4s 2 ease-in-out !important;
-      border-color: #ef4444 !important;
-      box-shadow: 0 0 20px #ef4444 !important;
-    }
-    @keyframes ringPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.35); }
-    }
-
-    .magnify-active #char-icon { transform: scale(1.35); }
-    .magnify-active #char-sub { transform: scale(1.3); }
-
-    .xray-active {
-      border-color: var(--cyan) !important;
-      background: radial-gradient(circle, #0284c7 0%, #022033 100%) !important;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.5) !important;
-    }
-    .xray-active #char-icon { opacity: 0.3; }
-    .xray-active #char-sub { opacity: 1 !important; border-color: var(--cyan) !important; }
-
-    #suitcase-bundle {
-      position: absolute;
-      bottom: 16px;
-      background: #141c2a;
-      border: 2px dashed var(--cyan);
-      border-radius: 14px;
-      padding: 5px 12px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--cyan);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Rubber Ink Stamp Animation & Custom Skins */
-    .ink-stamp {
-      position: absolute;
-      top: 36%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-12deg) scale(2.2);
-      opacity: 0;
-      padding: 8px 20px;
-      border-radius: 12px;
-      font-weight: 900;
-      font-size: 1.8rem;
-      letter-spacing: 2px;
-      pointer-events: none;
-      z-index: 50;
-      border: 5px dashed;
-    }
-    .stamp-approved { color: var(--green); border-color: var(--green); }
-    .stamp-denied { color: var(--red); border-color: var(--red); }
-
-    /* Custom Stamp Skin Modifiers */
-    .skin-neon.stamp-approved { color: #38bdf8; border-color: #38bdf8; box-shadow: 0 0 24px #38bdf8; border-style: solid; }
-    .skin-neon.stamp-denied { color: #f43f5e; border-color: #f43f5e; box-shadow: 0 0 24px #f43f5e; border-style: solid; }
-    .skin-gold.stamp-approved, .skin-gold.stamp-denied { color: #fbbf24; border-color: #f59e0b; box-shadow: 0 0 26px rgba(245, 158, 11, 0.6); border-style: double; border-width: 6px; }
-
-    .ink-stamp.slammed {
-      animation: stampSlam 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-    @keyframes stampSlam {
-      to { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 0.95; }
-    }
-
-    .slide-right { transform: translateX(360px) rotate(16deg) !important; opacity: 0; }
-    .slide-left { transform: translateX(-360px) rotate(-16deg) !important; opacity: 0; }
-
-    /* Confetti Particle Burst Container */
-    #confetti-box {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 100;
-    }
-    .confetti-particle {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      animation: fall 0.7s ease-out forwards;
-    }
-    @keyframes fall {
-      to { transform: translateY(120px) rotate(360deg); opacity: 0; }
-    }
-
-    /* Bottom Station */
-    #bottom-station {
-      padding: 6px 16px 14px;
-      background: #0b0f17;
-      border-top: 1px solid #192233;
-    }
-
-    #gadget-tray {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .gadget-btn {
-      flex: 1;
-      max-width: 120px;
-      min-height: 44px;
-      background: #141c2a;
-      border: 2px solid #24344c;
-      color: #94a3b8;
-      border-radius: 14px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .gadget-btn.active {
-      background: #0369a1;
-      border-color: var(--cyan);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
-    }
-    .tool-glow {
-      animation: pulseTool 0.9s infinite alternate;
-      border-color: var(--cyan) !important;
-    }
-    @keyframes pulseTool {
-      from { box-shadow: 0 0 4px var(--cyan); }
-      to { box-shadow: 0 0 18px var(--cyan); transform: scale(1.05); }
-    }
-
-    #controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .btn {
-      min-height: 56px;
-      border: none;
-      border-radius: 20px;
-      font-size: 1.15rem;
-      font-weight: 900;
-      cursor: pointer;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.35);
-      transition: transform 0.05s ease;
-    }
-    .btn:active { transform: translateY(3px); box-shadow: none; }
-    .btn-deny { background: var(--red); }
-    .btn-admit { background: var(--green); }
-
-    /* Modals */
-    .modal {
-      position: absolute;
-      inset: 0;
-      background: rgba(9, 13, 21, 0.96);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 18px;
-    }
-    .modal-box {
-      width: 100%;
-      max-width: 400px;
-      background: #121824;
-      border: 2px solid #222f42;
-      padding: 20px;
-      border-radius: 24px;
-      text-align: center;
-    }
-    .mode-card {
-      background: #0d121c;
-      border: 1px solid #222f42;
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      text-align: left;
-    }
-    .mode-card h3 { font-size: 0.95rem; margin-bottom: 2px; }
-    .mode-card p { font-size: 0.75rem; color: #94a3b8; }
-
-    /* Passport Tabs */
-    .tab-bar {
-      display: flex;
-      gap: 6px;
-      margin: 10px 0 14px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 8px 4px;
-      background: #0d121c;
-      border: 1px solid #222f42;
-      color: #94a3b8;
-      border-radius: 10px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: #0369a1; color: #fff; border-color: var(--cyan); }
-
-    .stamp-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      max-height: 270px;
-      overflow-y: auto;
-      margin-bottom: 14px;
-      padding-right: 4px;
-    }
-    .town-slot {
-      background: #0d121c;
-      border: 2px dashed #222f42;
-      border-radius: 12px;
-      padding: 8px 4px;
-      font-size: 0.7rem;
-      color: #64748b;
-    }
-    .town-slot.unlocked { border-style: solid; border-color: var(--cyan); color: #fff; }
-
-    /* Wanted Posters for Mugshots */
-    .wanted-poster {
-      background: #fef3c7;
-      color: #78350f;
-      border: 2px solid #b45309;
-      border-radius: 8px;
-      padding: 6px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-      position: relative;
-    }
-    .wanted-title { font-size: 0.62rem; font-weight: 900; letter-spacing: 1px; }
-    .wanted-icon { font-size: 1.8rem; margin: 2px 0; }
-    .wanted-crime { font-size: 0.58rem; font-weight: 800; color: #92400e; }
-
-    .shop-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0d121c;
-      border: 1px solid #222f42;
-      padding: 10px 14px;
-      border-radius: 14px;
-      margin-bottom: 8px;
-    }
-    .buy-btn {
-      background: var(--gold);
-      border: none;
-      color: #000;
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-weight: 900;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .buy-btn.owned { background: #334155; color: #94a3b8; cursor: default; }
-
-    /* Toast Notification */
-    #toast {
-      position: absolute;
-      top: 60px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(16, 185, 129, 0.95);
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.8rem;
-      padding: 8px 16px;
-      border-radius: 999px;
-      z-index: 300;
-      display: none;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rule Road: Passport Patrol</title>
+<meta name="description" content="Every town has one strange rule. Check each traveler and choose: let them in, or say no.">
+<meta property="og:title" content="Rule Road: Passport Patrol">
+<meta property="og:description" content="Every town has one strange rule. Let them in, or say no?">
+<meta property="og:image" content="https://streetanomaly.pages.dev/img/share.jpg">
+<meta property="og:url" content="https://streetanomaly.pages.dev/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14213D">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root { --navy:#14213D; --sky:#DDF0FB; --paper:#FFFDF6; --ink:#14213D; --soft:#45526E; --line:#B9C6DA; --sun:#FFD23F; --go:#0B7541; --stop:#BF2424; --blue:#155FA8; }
+* { box-sizing:border-box; margin:0; }
+html { font-size:100%; -webkit-text-size-adjust:100%; height:100%; }
+html[data-text="large"] { font-size:118%; }
+html[data-text="xl"] { font-size:136%; }
+body { height:100%; height:100dvh; background:var(--sky); color:var(--ink); font:500 1.0625rem/1.4 Verdana, "Segoe UI", system-ui, sans-serif; overflow:hidden; overscroll-behavior:none; }
+button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:4px solid #E08A00; outline-offset:2px; }
+h1,h2,h3 { line-height:1.15; }
+#app { height:100%; display:flex; flex-direction:column; max-width:640px; margin:0 auto; background:var(--sky);
+  padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); }
+#bar { flex:none; display:flex; align-items:center; gap:8px; background:var(--navy); color:#fff; padding:calc(6px + env(safe-area-inset-top)) 10px 6px; min-height:60px; }
+#bar h1 { flex:1; min-width:0; font-size:1.1rem; overflow-wrap:anywhere; }
+#bar button { flex:none; min-height:48px; min-width:48px; padding:0 12px; border:2px solid #7F92B8; border-radius:12px; background:#22335A; color:#fff; font-weight:700; }
+#bar .stars { flex:none; font-weight:800; white-space:nowrap; }
+#screen { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px calc(18px + env(safe-area-inset-bottom)); }
+#screen:focus { outline:none; }
+.stack { display:flex; flex-direction:column; gap:12px; }
+.center { text-align:center; }
+.soft { color:var(--soft); }
+.panel { background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:14px; }
+.big { display:flex; width:100%; min-height:60px; align-items:center; justify-content:center; gap:10px; border:0; border-radius:16px; padding:10px 14px; background:var(--blue); color:#fff; font-size:1.15rem; font-weight:800; box-shadow:0 4px 0 #0004; }
+.big:active { transform:translateY(3px); box-shadow:none; }
+.big.sun { background:var(--sun); color:var(--ink); }
+.big.go { background:var(--go); } .big.stop { background:var(--stop); }
+.big.plain { background:var(--paper); color:var(--ink); border:2px solid var(--line); box-shadow:none; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.emoji { font-size:3.4rem; line-height:1.1; }
+.rule { background:var(--sun); border-radius:16px; padding:10px 14px; text-align:center; font-weight:800; font-size:1.3rem; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr)); gap:10px; }
+.tile { background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:10px 6px; text-align:center; min-height:7.5rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; overflow-wrap:anywhere; }
+.tile b { line-height:1.15; } .tile .emoji { font-size:2.2rem; }
+.tile.done { border-color:var(--go); background:#E9F8EE; }
+fieldset { border:0; padding:0; } legend { font-weight:800; padding:0 0 6px; float:left; width:100%; } legend + * { clear:both; }
+.opts { display:flex; flex-wrap:wrap; gap:8px; }
+.opts button { flex:1 1 5.5rem; min-height:50px; padding:6px 8px; border:2px solid var(--line); border-radius:12px; background:#fff; font-weight:700; }
+.opts button[aria-pressed=true] { background:var(--navy); border-color:var(--navy); color:#fff; }
+.row { display:flex; align-items:center; gap:12px; }
+.row > div { flex:1; min-width:0; }
+.row button { min-height:48px; min-width:6rem; border:0; border-radius:12px; background:var(--sun); font-weight:800; padding:6px 10px; }
+.row button:disabled { background:#DCE3EE; color:var(--soft); }
+.ex { display:flex; align-items:center; gap:10px; } .ex span { font-size:1.9rem; white-space:nowrap; }
+/* Play */
+#screen.playing { overflow:auto; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; }
+.hud { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:800; }
+.time { height:12px; background:#fff; border:2px solid var(--navy); border-radius:9px; overflow:hidden; }
+.time i { display:block; height:100%; width:100%; background:var(--blue); transform-origin:left; }
+.booth { flex:1 0 auto; display:flex; justify-content:center; position:relative; }
+.card { width:100%; max-width:430px; background:var(--paper) center/cover; border:3px solid var(--navy); border-radius:24px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; position:relative; touch-action:pan-y; user-select:none; -webkit-user-select:none; box-shadow:0 6px 0 #14213D33; }
+.face { font-size:clamp(4rem,15vh,7rem); line-height:1.1; } .face img { height:clamp(7rem,24vh,13rem); aspect-ratio:1; display:block; pointer-events:none; border:5px solid #fff; border-radius:16px; box-shadow:0 2px 8px #0005; }
+.hero { display:block; width:100%; aspect-ratio:40/21; object-fit:cover; border-radius:18px; margin-bottom:8px; }
+.say { background:#fff; border:2px solid var(--line); border-radius:14px; padding:4px 12px; text-align:center; }
+.things { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:48px; align-items:center; }
+.thing { background:#EAF1FB; border-radius:12px; padding:6px 10px; font-weight:700; white-space:nowrap; }
+.thing em { font-style:normal; font-size:1.5rem; vertical-align:middle; }
+button.thing { border:3px dashed var(--blue); min-height:50px; background:#fff; white-space:normal; }
+.thing.hit { outline:4px solid var(--stop); }
+.hint { font-weight:700; text-align:center; color:var(--soft); background:#FFFDF6E6; border-radius:10px; padding:2px 8px; }
+.ink { position:absolute; top:14px; left:50%; white-space:nowrap; font-size:1.5rem; font-weight:900; padding:6px 14px; border:6px dashed; border-radius:12px; background:#fffe; transform:translate(-50%,0) rotate(-5deg); pointer-events:none; animation:slam .18s; }
+.ink.yes { color:var(--go); } .ink.no { color:var(--stop); }
+.ink.neon { border-style:solid; box-shadow:0 0 22px currentColor; } .ink.gold { border:8px double #A87400; } .ink.rainbow { border-image:linear-gradient(90deg,red,orange,green,blue,purple) 1; }
+@keyframes slam { from { transform:translate(-50%,0) rotate(-5deg) scale(2); opacity:0; } }
+.toy { font-size:1.8rem; line-height:1; background:none; border:0; padding:0; min-width:48px; min-height:48px; }
+.card > * { flex-shrink:0; }
+.two.choose { position:sticky; bottom:0; z-index:3; }
+.hop { animation:hop .35s; } @keyframes hop { 50% { transform:translateY(-16px) scale(1.2); } }
+.bit { position:fixed; top:40%; width:10px; height:10px; border-radius:2px; pointer-events:none; animation:fall .9s ease-out forwards; z-index:9; }
+@keyframes fall { to { transform:translateY(45vh) rotate(400deg); opacity:0; } }
+dialog { margin:auto; width:min(92vw,420px); max-height:90dvh; overflow:auto; border:3px solid var(--navy); border-radius:22px; padding:18px; background:var(--paper); color:var(--ink); }
+dialog::backdrop { background:#0B1428B3; }
+#toast { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--navy); color:#fff; font-weight:700; padding:12px 18px; border-radius:14px; z-index:20; width:max-content; max-width:90vw; }
+#toast:empty { display:none; }
+@media (max-width:400px) { #bar h1 { font-size:1rem; } #bar button { padding:0 8px; } html[data-text="xl"] #bar .word { display:none; } }
+@media (max-width:350px) { #bar .word { display:none; } }
+@media (max-height:620px) { .say { display:none; } .face { font-size:4rem; } .face img { height:6.5rem; } .rule { font-size:1.15rem; padding:6px 10px; } }
+@media (orientation:landscape) and (max-height:520px) {
+  #app { max-width:none; } #bar { min-height:52px; padding-bottom:2px; padding-top:2px; }
+  #screen:not(.playing) > * { max-width:760px; margin-left:auto; margin-right:auto; }
+  #screen.playing { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto auto 1fr; column-gap:14px; align-content:start; }
+  .booth { grid-column:1; grid-row:1 / span 5; min-height:200px; } #screen.playing > :not(.booth) { grid-column:2; }
+  .face { font-size:3.6rem; } .face img { height:5.5rem; } .two.choose { align-self:end; }
+}
+html[data-motion="off"] * { animation-duration:.01ms !important; transition:none !important; }
+@media (prefers-reduced-motion:reduce) { * { animation-duration:.01ms !important; transition:none !important; } }
+</style>
 </head>
 <body>
+<div id="app"><header id="bar"></header><main id="screen" tabindex="-1"></main></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<noscript>Please turn on JavaScript to play Rule Road.</noscript>
+<script>
+"use strict";
+// ---------- Pictures: add a name here after saving its file. Emoji are used until then. ----------
+// Travelers: /img/travelers/cat.webp   Towns: /img/towns/1.webp
+const ART = { travelers: ["cat","dog","panda","fox","frog","robot","monkey","rabbit"], towns: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15] };
 
-  <div id="app-container">
+// ---------- Game data ----------
+const ITEMS = {
+  hat:["🎩","a hat","hats"], glasses:["🕶️","glasses","glasses"], mustache:["🥸","a fake mustache","fake mustaches"],
+  crown:["👑","a crown","crowns"], food:["🍕","food","food"], balloon:["🎈","a balloon","balloons"],
+  phone:["📱","a phone","phones"], bone:["🦴","a bone","bones"], watch:["⌚","a watch","watches"],
+  scarf:["🧣","a scarf","scarves"], umbrella:["☂️","an umbrella","umbrellas"], flower:["🌻","a flower","flowers"],
+  guitar:["🎸","a guitar","guitars"], book:["📕","a book","books"], ball:["⚽","a ball","balls"], teddy:["🧸","a teddy bear","teddy bears"]
+};
+// Never show these together: a crown could be called a hat, and the mustache mask has glasses on it.
+const CLASH = { hat:["crown"], crown:["hat"], glasses:["mustache"], mustache:["glasses"], food:["bone"], bone:["food"] };
+const T = (id,name,kind,item,why,hidden) => ({ id,name,kind,item,why,hidden:!!hidden });
+const TOWNS = [
+  T(1,"Leashville","ban","hat","A giant hat blocked the sun for a week."),
+  T(2,"Shades Valley","ban","glasses","The mayor wants to see everyone's eyes."),
+  T(3,"Contraband Cove","ban","mustache","A goat wore one and became mayor.",1),
+  T(4,"Monarch Peak","ban","crown","The queen does not like to share.",1),
+  T(5,"Snack Oasis","ban","food","The seagulls here steal every snack.",1),
+  T(6,"Crown City","only","hat","Birds here nest on bare heads."),
+  T(7,"VIP Lounge","vip","balloon","Balloons popped during the mayor's nap."),
+  T(8,"Whispering Pines","ban","phone","A ringtone woke the sleeping bears.",1),
+  T(9,"Barking Ridge","ban","bone","The dogs could not agree who got it.",1),
+  T(10,"Clocktown","ban","watch","The big clock gets jealous.",1),
+  T(11,"Frosty Peak","ban","scarf","One scarf tied the whole town in a knot."),
+  T(12,"Starlight Harbor","ban","umbrella","Umbrellas hide the stars."),
+  T(13,"Bubble Bay","only","balloon","You need one to float over the water."),
+  T(14,"Neon District","only","glasses","The street lights are far too bright."),
+  T(15,"Mirror Junction","twins",null,"The mirrors get confused.")
+];
+const FOLK = [["cat","🐱"],["dog","🐶"],["panda","🐼"],["fox","🦊"],["frog","🐸"],["robot","🤖"],["monkey","🐵"],["rabbit","🐰"]];
+const LINES = ["Hello! I came by bus.","I have been walking all day.","Is there soup in this town?","My feet are sleepy.","I love your desk!","My grandma lives here.","I practiced my smile for this.","I lost a race with a snail."];
+const SHOP = [["cactus","🌵","Cactus","Desk toy",0,"toy"],["dog","🐶","Bobble dog","Desk toy",8,"toy","🐶"],["coffee","☕","Hot mug","Desk toy",15,"toy"],["unicorn","🦄","Unicorn","Desk toy",25,"toy"],
+  ["skin_plain","🖋️","Plain stamp","Stamp style",0,"skin",""],["skin_neon","⚡","Glowing stamp","Stamp style",12,"skin","neon"],["skin_gold","🥇","Gold stamp","Stamp style",20,"skin","gold"],["skin_rainbow","🌈","Rainbow stamp","Stamp style",30,"skin","rainbow"]];
+const OPTIONS = {
+  speed:["Time for each traveler",[["0","🧸 No timer"],["10","🚶 10 seconds"],["5","⚡ 5 seconds"]]],
+  count:["Number of travelers",[["6","6"],["10","10"],["16","16"]]],
+  players:["Players",[["1","1 player"],["2","2 players, take turns"]]],
+  swap:["Change the rule halfway",[["off","No"],["on","Yes"]]],
+  hints:["Show hints",[["on","Yes"],["off","No"]]]
+};
+const DEVICE = {
+  text:["Text size",[["normal","Normal"],["large","Large"],["xl","Extra large"]]],
+  sound:["Sound",[["on","On"],["off","Off"]]],
+  buzz:["Phone vibration",[["on","On"],["off","Off"]]],
+  motion:["Moving effects",[["on","On"],["off","Off"]]]
+};
 
-    <div id="toast">COPIED TO CLIPBOARD!</div>
-    <div id="confetti-box"></div>
+// ---------- Saving (old save names are kept, so players keep their progress) ----------
+const mem = {};
+const load = (k,d) => { try { const v = localStorage.getItem(k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } };
+const save = (k,v) => { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const loadText = (k,d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+const saveText = (k,v) => { try { localStorage.setItem(k,v); } catch {} };
+const list = k => { const v = load(k,[]); return Array.isArray(v) ? v : []; };
+let coins = Number(load("rr_coins",0)) || 0, stamps = list("rr_stamps"), catches = list("rr_mugs"), owned = list("rr_items");
+let best = Object(load("rr_best",{})), toy = loadText("rr_toy","🌵"), skin = loadText("rr_stamp_skin","").replace("skin-","");
+let set = { speed:"0", count:"6", players:"1", swap:"off", hints:"on", text:"normal", sound:"on", buzz:"on", motion:"on", ...Object(load("rr_settings",{})) };
+let town = TOWNS.find(t => !stamps.includes(t.name)) || TOWNS[0];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function applyDevice() { const d = document.documentElement.dataset; d.text = set.text; d.motion = set.motion; }
+applyDevice();
 
-    <!-- Top Status Bar -->
-    <div id="top-bar">
-      <div class="hud-left">
-        <button class="hud-btn" onclick="openPassport()">📖 PASSPORT (<span id="stamp-count">0</span>/15)</button>
-        <button class="hud-btn" onclick="openShop()">🏪 SHOP</button>
-      </div>
-      <div class="hud-right">
-        <div class="coin-badge">⭐ <span id="coin-val">0</span></div>
-        <div id="heart-display" class="hearts">❤️❤️❤️</div>
-        <button class="hud-btn" onclick="toggleMute()" id="mute-btn">🔊</button>
-      </div>
-    </div>
+// ---------- Sound ----------
+let audio;
+const TONES = { yes:["sine",523,1046,.2], stamp:["triangle",110,40,.12], no:["sawtooth",160,65,.25], pop:["sine",700,1200,.08], toy:["triangle",320,680,.14] };
+function sfx(n) {
+  if (set.buzz === "on" && navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(n === "no" ? [40,40,40] : 20);
+  if (set.sound !== "on") return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
+    const [type,a,b,len] = TONES[n], o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = type; o.frequency.setValueAtTime(a,t); o.frequency.exponentialRampToValueAtTime(b,t+len);
+    g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.01,t+len);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+len);
+  } catch {}
+}
 
-    <!-- Header & Town Law Banner -->
-    <div id="header">
-      <div class="town-tag" id="town-name">TOWN OF LEASHVILLE</div>
-      <div class="rule-badge">
-        <span id="rule-mode-icon" style="font-size: 1.25rem;">🚫</span>
-        <span id="rule-icon" style="font-size: 1.25rem;">🎩</span>
-        <span id="rule-text">NO HATS</span>
-      </div>
-      <div id="panic-banner">🚨 PANIC EVENT: 3s TICKING PARCEL!</div>
-      <div id="fever-pill">🔥 2X FEVER COMBO!</div>
-      <div id="timer-track"><div id="timer-bar"></div></div>
-    </div>
-
-    <!-- Inspection Stage -->
-    <div id="viewport">
-      <!-- Living Desk Toy -->
-      <div id="desk-toy" onclick="tapDeskToy()">🌵</div>
-
-      <!-- Speech Bubble -->
-      <div id="speech-bubble">"It's not a hat, it's my hairdo!"</div>
-
-      <div id="card" onclick="interactCard()">
-        <span id="vip-badge">⭐</span>
-        <span id="char-icon">🐱</span>
-        <span id="char-sub" style="display: none;">🎩</span>
-        
-        <div id="stamp-admit" class="ink-stamp stamp-approved">APPROVED</div>
-        <div id="stamp-deny" class="ink-stamp stamp-denied">DENIED</div>
-
-        <div id="suitcase-bundle" style="display: none;">
-          <span>📦</span><span>TAP TOOL TO CHECK</span>
-        </div>
-
-        <div id="why-badge">🚫 BANNED HAT!</div>
-      </div>
-    </div>
-
-    <!-- Bottom Station -->
-    <div id="bottom-station">
-      <div id="gadget-tray">
-        <button class="gadget-btn active" id="tool-finger" onclick="selectTool('finger')">👆 HAND</button>
-        <button class="gadget-btn" id="tool-magnify" onclick="selectTool('magnify')">🔍 LENS</button>
-        <button class="gadget-btn" id="tool-xray" onclick="selectTool('xray')">🔦 X-RAY</button>
-      </div>
-
-      <div id="controls">
-        <button id="btn-deny" class="btn btn-deny" onclick="makeDecision(false)">❌ REJECT</button>
-        <button id="btn-admit" class="btn btn-admit" onclick="makeDecision(true)">✅ ADMIT</button>
-      </div>
-    </div>
-
-    <!-- Mode Selection Modal -->
-    <div id="welcome-modal" class="modal">
-      <div class="modal-box">
-        <div style="font-size: 2.8rem; margin-bottom: 4px;">🛂</div>
-        <h1 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 4px;">RULE ROAD</h1>
-        <p style="color: #94a3b8; font-size: 0.82rem; margin-bottom: 14px;">Bust eccentric smugglers across 15 towns!</p>
-        
-        <div class="mode-card" onclick="chooseMode('junior')">
-          <h3>🧸 Junior Patrol</h3>
-          <p>Relaxed, 3 hearts, smart tool glow for kids & warm-ups.</p>
-        </div>
-
-        <div class="mode-card" onclick="chooseMode('rush')">
-          <h3>⚡ Border Rush</h3>
-          <p>Fuse timer, Fever Combos (2x ⭐), high-score rush.</p>
-        </div>
-
-        <div class="mode-card" style="border-color: #f59e0b;" onclick="chooseMode('daily')">
-          <h3>📅 Daily Shift</h3>
-          <p id="daily-sub">Wordle-style shareable daily citation challenge!</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Passport Modal with 2 Tabs (Towns & Wanted Posters) -->
-    <div id="passport-modal" class="modal" style="display: none;">
-      <div class="modal-box">
-        <h2 style="font-size: 1.4rem; font-weight: 900;">ANOMALY PASSPORT</h2>
-        
-        <div class="tab-bar">
-          <button class="tab-btn active" id="tab-btn-towns" onclick="switchPassportTab('towns')">🏛️ TOWNS (0/15)</button>
-          <button class="tab-btn" id="tab-btn-mugs" onclick="switchPassportTab('mugs')">📸 MUGSHOTS (<span id="mug-count">0</span>)</button>
-        </div>
-
-        <div id="view-towns">
-          <div class="stamp-grid" id="stamp-grid"></div>
-        </div>
-
-        <div id="view-mugs" style="display: none;">
-          <div class="stamp-grid" id="mugshot-grid"></div>
-        </div>
-
-        <button class="btn btn-admit" style="width: 100%; min-height: 46px;" onclick="closePassport()">RESUME SHIFT</button>
-      </div>
-    </div>
-
-    <!-- Shop Modal with Custom Stamp Skins -->
-    <div id="shop-modal" class="modal" style="display: none;">
-      <div class="modal-box">
-        <h2 style="font-size: 1.4rem; font-weight: 900;">BOOTH UPGRADES</h2>
-        <p style="color: #94a3b8; font-size: 0.78rem; margin-bottom: 12px;">Spend stars to unlock living toys and stamp skins!</p>
-        
-        <div class="shop-item">
-          <div style="text-align: left;">
-            <b>🐶 Bobblehead Dog</b>
-            <p style="font-size:0.72rem; color:#94a3b8;">Barks & dances during Fever</p>
-          </div>
-          <button class="buy-btn" id="buy-mascot-dog" onclick="buyItem('dog', 8, 'toy', '🐶')">⭐ 8</button>
-        </div>
-
-        <div class="shop-item">
-          <div style="text-align: left;">
-            <b>☕ Hot Detective Mug</b>
-            <p style="font-size:0.72rem; color:#94a3b8;">Boils over during big streaks</p>
-          </div>
-          <button class="buy-btn" id="buy-mascot-coffee" onclick="buyItem('coffee', 15, 'toy', '☕')">⭐ 15</button>
-        </div>
-
-        <div class="shop-item">
-          <div style="text-align: left;">
-            <b>⚡ Neon Cyber Stamp</b>
-            <p style="font-size:0.72rem; color:#94a3b8;">Electric glowing ink</p>
-          </div>
-          <button class="buy-btn" id="buy-skin-neon" onclick="buyItem('skin_neon', 12, 'skin', 'skin-neon')">⭐ 12</button>
-        </div>
-
-        <div class="shop-item">
-          <div style="text-align: left;">
-            <b>👑 Imperial Gold Seal</b>
-            <p style="font-size:0.72rem; color:#94a3b8;">Gilded prestige stamp</p>
-          </div>
-          <button class="buy-btn" id="buy-skin-gold" onclick="buyItem('skin_gold', 20, 'skin', 'skin-gold')">⭐ 20</button>
-        </div>
-
-        <button class="btn btn-admit" style="width: 100%; min-height: 46px; margin-top: 10px;" onclick="closeShop()">CLOSE SHOP</button>
-      </div>
-    </div>
-
-    <!-- Shift Finished Modal with Wordle-Style 1-Tap Share -->
-    <div id="summary-modal" class="modal" style="display: none;">
-      <div class="modal-box">
-        <div style="font-size: 2.8rem; margin-bottom: 4px;">🎉</div>
-        <h2 style="font-size: 1.5rem; font-weight: 900;">SHIFT FINISHED!</h2>
-        
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;">
-          <div style="background: #0d121c; padding: 10px; border-radius: 14px;">
-            <div style="font-size: 0.68rem; color: #8892b0; font-weight: 800;">STARS WON</div>
-            <div id="sum-coins" style="font-size: 1.25rem; font-weight: 900; color: var(--gold);">+10 ⭐</div>
-          </div>
-          <div style="background: #0d121c; padding: 10px; border-radius: 14px;">
-            <div style="font-size: 0.68rem; color: #8892b0; font-weight: 800;">PASSPORT</div>
-            <div id="sum-stamps" style="font-size: 1.25rem; font-weight: 900; color: var(--cyan);">1/15</div>
-          </div>
-        </div>
-
-        <!-- 1-Tap Share Shift Report -->
-        <button class="btn" style="background: #3b82f6; width: 100%; margin-bottom: 10px; min-height: 50px;" onclick="shareShiftReport()">
-          📤 SHARE SHIFT TICKET
-        </button>
-
-        <button class="btn btn-admit" style="width: 100%;" onclick="startShift()">NEXT SHIFT</button>
-      </div>
-    </div>
-
-  </div>
-
-  <script>
-    // --- Procedural Web Audio Engine ---
-    let audioCtx = null, isMuted = false;
-    function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+// ---------- Rules ----------
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function ruleText(r) {
+  const many = r.item && ITEMS[r.item][2];
+  return r.kind === "twins" ? "No look-alikes" : r.kind === "only" ? `${cap(many)} only` : `No ${many}`;
+}
+function ruleLong(r) {
+  if (r.kind === "twins") return "Say no if a traveler is the same animal or robot as the one just before. Let everyone else in.";
+  const one = ITEMS[r.item][1];
+  if (r.kind === "only") return `Let in travelers who have ${one}. Say no to everyone else.`;
+  if (r.kind === "vip") return `Say no to travelers who have ${one}. But if they also have a gold badge 🏅, let them in.`;
+  return `Say no to travelers who have ${one}. Let everyone else in.`;
+}
+const ruleIcon = r => r.kind === "twins" ? "👥" : ITEMS[r.item][0];
+function mustBlock(r,t,prev) {
+  if (r.kind === "twins") return !!prev && prev.who[0] === t.who[0];
+  const has = t.items.some(i => i.id === r.item);
+  return r.kind === "only" ? !has : r.kind === "vip" ? has && !t.badge : has;
+}
+function reason(r,t,prev) {
+  const n = `The ${t.who[0]}`, block = mustBlock(r,t,prev);
+  if (r.kind === "twins") return !prev ? "The first traveler has no one before them." : `${n} came right after ${block ? "another" : "the"} ${prev.who[0]}.`;
+  const one = ITEMS[r.item][1], has = t.items.find(i => i.id === r.item);
+  const where = has && has.in ? ` in the ${has.in}` : "";
+  return has ? `${n} had ${one}${where}${r.kind === "vip" && t.badge ? " and a gold badge" : ""}.` : `${n} did not have ${one}.`;
+}
+function makeQueue(tw,n,rand) {
+  const pick = a => a[Math.floor(rand()*a.length)];
+  const flags = Array.from({length:n},(_,i) => i % 2 === 0);
+  for (let i = n-1; i > 0; i--) { const j = Math.floor(rand()*(i+1)); [flags[i],flags[j]] = [flags[j],flags[i]]; }
+  if (tw.kind === "twins" && flags[0]) { const j = flags.indexOf(false); flags[0] = false; flags[j] = true; }
+  const q = [];
+  flags.forEach((block,i) => {
+    const prev = q[i-1];
+    const who = tw.kind === "twins" && block ? prev.who : pick(prev ? FOLK.filter(f => f[0] !== prev.who[0]) : FOLK);
+    const items = []; let badge = false;
+    if (tw.kind !== "twins") {
+      let has = tw.kind === "only" ? !block : block;
+      if (tw.kind === "vip") { badge = !block && rand() < .65; if (badge) has = rand() < .7; }
+      if (has) items.push({id:tw.item});
     }
-    function toggleMute() {
-      isMuted = !isMuted;
-      document.getElementById('mute-btn').textContent = isMuted ? '🔇' : '🔊';
+    const bad = [tw.item, ...(CLASH[tw.item] || [])];
+    const extras = Object.keys(ITEMS).filter(k => !bad.includes(k));
+    const want = Math.floor(rand()*2) + (items.length ? 0 : 1);
+    for (let k = 0; k < want; k++) {
+      const ok = extras.filter(x => !items.some(it => it.id === x || (CLASH[x] || []).includes(it.id)));
+      items.push({id:pick(ok)});
     }
-    function playSfx(type) {
-      if (isMuted) return;
-      initAudio();
-      try {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        const t = audioCtx.currentTime;
-
-        if (type === 'stamp') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(110, t);
-          osc.frequency.exponentialRampToValueAtTime(40, t + 0.12);
-          gain.gain.setValueAtTime(0.35, t);
-          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
-          osc.start(t); osc.stop(t + 0.12);
-          if (navigator.vibrate) navigator.vibrate(25);
-        } else if (type === 'siren') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(450, t);
-          osc.frequency.linearRampToValueAtTime(750, t + 0.2);
-          gain.gain.setValueAtTime(0.2, t);
-          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
-          osc.start(t); osc.stop(t + 0.25);
-        } else if (type === 'pop') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(700, t);
-          osc.frequency.exponentialRampToValueAtTime(1200, t + 0.08);
-          gain.gain.setValueAtTime(0.15, t);
-          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
-          osc.start(t); osc.stop(t + 0.08);
-        } else if (type === 'buzzer') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(160, t);
-          osc.frequency.exponentialRampToValueAtTime(65, t + 0.25);
-          gain.gain.setValueAtTime(0.2, t);
-          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
-          osc.start(t); osc.stop(t + 0.25);
-        } else if (type === 'fever') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(523, t);
-          osc.frequency.exponentialRampToValueAtTime(1046, t + 0.25);
-          gain.gain.setValueAtTime(0.22, t);
-          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
-          osc.start(t); osc.stop(t + 0.25);
-        } else if (type === 'toy') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(320, t);
-          osc.frequency.exponentialRampToValueAtTime(680, t + 0.14);
-          gain.gain.setValueAtTime(0.18, t);
-          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
-          osc.start(t); osc.stop(t + 0.14);
-        }
-      } catch (e) {}
+    items.sort(() => rand() - .5);
+    // In hidden-item towns most travelers have a closed bag or coat, with or without the banned item in it.
+    if (tw.hidden && rand() < .8) {
+      const target = items.find(it => it.id === tw.item) || items[0];
+      target.in = rand() < .5 ? "bag" : "coat";
     }
+    q.push({ who, items, badge, line:pick(LINES), open:false });
+  });
+  return q;
+}
 
-    // --- Ridiculous Procedural Excuses ---
-    const EXCUSES_CLEAN = [
-      "Just passing through!",
-      "I'm an honest tourist!",
-      "I love this checkpoint!",
-      "My passport is spotless!",
-      "Please hurry, I have tea waiting!"
-    ];
-    const EXCUSES_SUSPECT = [
-      "It's not a hat, it's my hair!",
-      "Wait—how did you see my toaster?!",
-      "I'm holding this pizza for the Mayor!",
-      "I swear it's an heirloom!",
-      "Look over there! A UFO!",
-      "I'm totally bald under here!",
-      "Don't X-ray my luggage, it tickles!"
-    ];
+// ---------- Screens and navigation (the phone's own back button works too) ----------
+const TITLES = { home:"Rule Road", help:"How to play", towns:"Choose a town", setup:"Game setup", play:"", result:"Results", passport:"My passport", shop:"Shop", settings:"Settings" };
+const PARENT = { help:"home", towns:"home", setup:"towns", play:"setup", result:"home", passport:"home", shop:"home", settings:"home" };
+let trail = [], step = 0, tab = "stamps", G = null, last = null;
+const here = () => { const r = location.hash.slice(1); return TITLES[r] === undefined || (r === "play" && !G) || (r === "result" && !last) ? "home" : r; };
+function go(r,replace) {
+  if (here() === r && location.hash) return draw();
+  if (replace) { trail.pop(); location.replace("#" + r); } else location.hash = r;
+}
+function back() { if (here() === "help" && step > 0) { step--; return draw(); } trail.length > 1 ? history.back() : go(PARENT[here()] || "home",true); }
+addEventListener("hashchange", () => {
+  const r = here(); if (dlg.open) dlg.close();
+  if (trail.at(-2) === r) trail.pop(); else if (trail.at(-1) !== r) trail.push(r);
+  draw(); $("#screen").scrollTop = 0; $("#screen").focus({preventScroll:true});
+});
+const btn = (act,label,cls="plain",extra="") => `<button class="big ${cls}" data-act="${act}" ${extra}>${label}</button>`;
+function draw() {
+  const r = here(), s = $("#screen");
+  $("#bar").innerHTML = (r === "home" ? "" : `<button data-act="back" aria-label="Back">◀<span class="word"> Back</span></button>`) +
+    `<h1>${r === "play" ? esc(G.town.name) : TITLES[r]}</h1>` +
+    (r === "play" ? `<button data-act="pause" aria-label="Pause">⏸<span class="word"> Pause</span></button>` : `<span class="stars">⭐ ${coins}</span>` + (r === "home" ? "" : `<button data-act="go:home" aria-label="Home">🏠</button>`));
+  s.className = r === "play" ? "playing" : "";
+  s.innerHTML = SCREENS[r]();
+  if (r === "play") { bindSwipe(); tickBar(); if (G.state === "wrong") showWrong(); else if (G.state === "swap") showSwap(); }
+}
+const optionHTML = (defs) => Object.entries(defs).map(([k,[label,vals]]) => `<fieldset class="panel"><legend>${label}</legend><div class="opts">` +
+  vals.map(([v,t]) => `<button data-act="set:${k}:${v}" aria-pressed="${set[k] === v}">${t}</button>`).join("") + `</div></fieldset>`).join("");
+const starRow = n => "⭐".repeat(n) + "☆".repeat(3-n);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const dayNumber = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 864e5); };
+const dailyTown = () => TOWNS[dayNumber() % TOWNS.length];
+const HELP = [
+  ["📜","Read the rule","Each town has one rule. For example: No hats."],
+  ["🐱 🎩","Look at the traveler","See what they have. If there is a closed bag or coat, tap it to look inside."],
+  ["✋ ✅","Make your choice","Tap “Say no” if they break the rule. Tap “Let in” if they follow it. You can also swipe left for no, or right to let in."],
+  ["❤️❤️❤️","You have 3 hearts","A wrong choice costs 1 heart. Each right choice earns 1 star. After 5 right choices in a row, each right choice earns 2 stars."],
+  ["🛂","Win the stamp","Check every traveler before you lose all 3 hearts. You win that town's passport stamp."]
+];
+const SCREENS = {
+  home: () => `<div class="stack center"><div><img class="hero" src="img/hero.webp" alt="A cat officer is surprised by a fox in a giant top hat"><h2>Passport Patrol</h2><p>Each town has one strange rule.<br>Who can come in? You decide!</p></div>
+    ${G ? btn("go:play",`▶ Keep playing ${esc(G.town.name)}`,"go") : ""}
+    ${btn("go:setup",`▶ Play ${esc(town.name)}`,G ? "plain" : "sun")}
+    ${btn("go:towns","🗺️ Choose a town","blue")}
+    ${btn("daily",`📅 Today's challenge${load("rr_daily","") === today() ? " ✓ Done" : ""}`,"blue")}
+    <div class="two">${btn("help","❓ How to play")}${btn("go:passport",`📖 Passport ${stamps.length}/${TOWNS.length}`)}${btn("go:shop","🏪 Shop")}${btn("go:settings","⚙️ Settings")}</div>
+    <p><a href="/privacy.html" style="color:inherit;display:inline-block;padding:12px">Privacy</a></p></div>`,
+  help: () => { const [e,h,p] = HELP[step]; return `<div class="stack center"><p class="soft">Step ${step+1} of ${HELP.length}</p><div class="panel stack"><div class="emoji">${e}</div><h2>${h}</h2><p>${p}</p></div>
+    <div class="two">${btn("step:-1","◀ Back")}${step < HELP.length-1 ? btn("step:1","Next ▶","sun") : btn("go:setup","Play ▶","go")}</div></div>`; },
+  towns: () => `<div class="stack"><p>Tap any town. All ${TOWNS.length} are open.</p><div class="grid">` + TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? "done" : ""}" data-act="town:${t.id}"><span class="emoji">${ruleIcon(t)}</span><b>${t.name}</b><span>${ruleText(t)}</span><span aria-label="Best: ${best[t.id] || 0} of 3 stars">${starRow(best[t.id] || 0)}</span></button>`).join("") + `</div></div>`,
+  setup: () => { const i = TOWNS.indexOf(town);
+    return `<div class="stack"><div class="two">${btn("near:-1","◀ Previous")}${btn("near:1","Next ▶")}</div>
+    <div class="panel stack"><h2 class="center">${i+1}. ${town.name}</h2><div class="rule">${ruleIcon(town)} ${ruleText(town)}</div><p>${ruleLong(town)}</p>
+    <p class="soft">Why? ${town.why}</p>${town.hidden ? "<p><b>🧳 Tap closed bags and coats to look inside.</b></p>" : ""}</div>
+    ${btn("start","▶ Start","go")}
+    <h2>Change the game</h2>${town.kind === "ban" || town.kind === "only" ? optionHTML(OPTIONS) : optionHTML({speed:OPTIONS.speed,count:OPTIONS.count,players:OPTIONS.players,hints:OPTIONS.hints})}
+    ${btn("start","▶ Start","go")}</div>`; },
+  play: () => {
+    const t = G.q[G.i], r = G.rule, prev = G.q[G.i-1], hid = t.items.find(i => i.in);
+    const art = ART.travelers.includes(t.who[0]) ? `<img src="img/travelers/${t.who[0]}.webp" alt="${t.who[0]}">` : t.who[1];
+    const bg = ART.towns.includes(G.town.id) ? ` style="background-image:url(img/towns/${G.town.id}.webp)"` : "";
+    const things = (t.badge ? `<span class="thing"><em>🏅</em> gold badge</span>` : "") + t.items.map(i => i.in && !t.open
+      ? `<button class="thing" data-act="look">${i.in === "bag" ? "🧳 Look in the bag" : "🧥 Look in the coat"}</button>`
+      : `<span class="thing ${G.state === "wrong" && i.id === r.item ? "hit" : ""}"><em>${ITEMS[i.id][0]}</em> ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
+    const hint = !G.hints || G.state !== "wait" ? "" : hid && !t.open ? `Look in the ${hid.in} first.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : "Check the rule, then choose.";
+    return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy" data-act="toy" aria-label="Desk toy">${esc(toy)}</button></div>
+    <div class="rule">${r.kind === "twins" ? "👥" : r.kind === "only" ? "✅ " + ruleIcon(r) : "🚫 " + ruleIcon(r)} ${ruleText(r)}${r.kind === "vip" ? "<br><small>Gold badge 🏅 = let in</small>" : ""}</div>
+    ${G.speed ? `<div class="time" aria-hidden="true"><i id="tb"></i></div>` : ""}
+    <div class="booth"><div class="card" id="card"${bg}><div class="say">“${t.line}”</div><div class="face" role="img" aria-label="${t.who[0]}">${art}</div><div class="things">${things}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
+    ${G.ink ? `<div class="ink ${G.ink} ${skin}">${G.ink === "yes" ? "LET IN" : "NO ENTRY"}</div>` : ""}</div></div>
+    <div class="two choose">${btn("choose:no","✋ Say no","stop")}${btn("choose:yes","✅ Let in","go")}</div>`; },
+  result: () => { const L = last, i = TOWNS.indexOf(L.town);
+    return `<div class="stack center"><div class="emoji">${L.win ? "🎉" : "💪"}</div><h2>${L.players === 2 ? (L.score[0] === L.score[1] ? "It's a tie!" : `Player ${L.score[0] > L.score[1] ? 1 : 2} wins!`) : L.win ? (L.newStamp ? `New stamp: ${L.town.name}!` : `You finished ${L.town.name}!`) : "Out of hearts. Try again!"}</h2>
+    <div class="panel stack"><p>${L.players === 2 ? `Player 1: ${L.score[0]} right<br>Player 2: ${L.score[1]} right` : `${L.right} of ${L.total} right${L.win ? `<br><span style="font-size:1.8rem" aria-label="${L.rating} of 3 stars">${starRow(L.rating)}</span>` : ""}`}</p><p><b>You earned ⭐ ${L.won}</b>${L.bonus ? `<br>(includes ${L.bonus} bonus stars)` : ""}</p></div>
+    ${btn("again","🔄 Play again",L.win ? "blue" : "sun")}${!L.daily && i < TOWNS.length-1 ? btn("nexttown",`Next: ${TOWNS[i+1].name} ▶`,L.win ? "sun" : "plain") : ""}
+    ${btn("go:towns","🗺️ Choose a town")}<div class="two">${btn("share","📤 Share")}${btn("go:home","🏠 Home")}</div></div>`; },
+  passport: () => `<div class="stack"><div class="opts"><button data-act="tab:stamps" aria-pressed="${tab === "stamps"}">🛂 Stamps ${stamps.length}/${TOWNS.length}</button><button data-act="tab:catches" aria-pressed="${tab === "catches"}">📸 Found items ${catches.length}</button></div>` +
+    (tab === "stamps" ? `<div class="grid">${TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? "done" : ""}" data-act="town:${t.id}"><span class="emoji">${stamps.includes(t.name) ? ruleIcon(t) : "🔲"}</span><b>${t.name}</b><span>${stamps.includes(t.name) ? "Stamped ✓" : "Not stamped yet"}</span></button>`).join("")}</div>`
+    : catches.length ? `<div class="grid">${catches.map(c => `<div class="tile"><span class="emoji">${esc(String(c).replace("+"," "))}</span></div>`).join("")}</div>` : `<p class="panel">Nothing here yet. Find a banned item in a closed bag or coat, then say no.</p>`) + `</div>`,
+  shop: () => `<div class="stack"><p>You have <b>⭐ ${coins}</b>. Earn stars by making right choices.</p>` + SHOP.map(([id,e,n,kind,price,type,val]) => {
+    const have = !price || owned.includes(id), on = type === "toy" ? toy === e : skin === val;
+    return `<div class="panel row"><span class="emoji" style="font-size:2rem">${e}</span><div><b>${n}</b><br><span class="soft">${kind}</span></div><button data-act="buy:${id}" ${on || (!have && coins < price) ? "disabled" : ""}>${on ? "In use" : have ? "Use" : `⭐ ${price}`}</button></div>`; }).join("") + `</div>`,
+  settings: () => `<div class="stack"><h2>This device</h2>${optionHTML(DEVICE)}<h2>The game</h2>${optionHTML(OPTIONS)}${btn("reset","🗑️ Erase my progress")}</div>`
+};
 
-    // --- 15 Towns ---
-    const TOWNS = [
-      { id: 1, name: 'Leashville', rule: 'NO HATS', icon: '🎩', mode: 'ban', teaser: 'Basic Headwear Ban' },
-      { id: 2, name: 'Shades Valley', rule: 'NO GLASSES', icon: '🕶️', mode: 'ban', teaser: 'Tinted Sunglasses Ban' },
-      { id: 3, name: 'Contraband Cove', rule: 'NO MUSTACHES', icon: '🧔', mode: 'gadget', teaser: 'Requires Gadget Inspection' },
-      { id: 4, name: 'Monarch Peak', rule: 'NO CROWNS', icon: '👑', mode: 'gadget', teaser: 'Royal Luggage Inspection' },
-      { id: 5, name: 'Snack Oasis', rule: 'NO FOOD', icon: '🍕', mode: 'gadget', teaser: 'Luggage Contraband Ban' },
-      { id: 6, name: 'Crown City', rule: 'HATS ONLY', icon: '🎩', mode: 'only', teaser: 'Inverted: Must Wear Hat!' },
-      { id: 7, name: 'VIP Lounge', rule: 'NO BALLOONS', icon: '🎈', mode: 'vip', teaser: 'VIP Badges Override Laws!' },
-      { id: 8, name: 'Whispering Pines', rule: 'NO PHONES', icon: '📱', mode: 'gadget', teaser: 'Strict Silence Ordinance' },
-      { id: 9, name: 'Barking Ridge', rule: 'NO BONES', icon: '🦴', mode: 'gadget', teaser: 'Canine Contraband Law' },
-      { id: 10, name: 'Clocktown', rule: 'NO WATCHES', icon: '⌚', mode: 'gadget', teaser: 'Timeless District Law' },
-      { id: 11, name: 'Frosty Peak', rule: 'NO SCARVES', icon: '🧣', mode: 'ban', teaser: 'Winter Dress Code' },
-      { id: 12, name: 'Starlight Harbor', rule: 'NO UMBRELLAS', icon: '☂️', mode: 'ban', teaser: 'Open Skies Ordinance' },
-      { id: 13, name: 'Bubble Bay', rule: 'BALLOONS ONLY', icon: '🎈', mode: 'only', teaser: 'Inverted: Floating Passage' },
-      { id: 14, name: 'Neon District', rule: 'GLASSES ONLY', icon: '🕶️', mode: 'only', teaser: 'Inverted: Night Shades Law' },
-      { id: 15, name: 'Mirror Junction', rule: 'NO TWIN TRAVELERS', icon: '👥', mode: 'twins', teaser: 'Memory: Reject Identical Copies' }
-    ];
-    const CHARACTERS = ['🐱', '🐶', '🐼', '🦊', '🐸', '🤖', '🐵', '🐰'];
-
-    let gameMode = 'junior';
-    let shiftRound = 0, shiftTotal = 8;
-    let lives = 3, coins = parseInt(localStorage.getItem('rr_coins') || '0');
-    let streak = 0, maxStreak = 0, isFever = false;
-    let activeTown = TOWNS;
-    let previousChar = null, currentChar = null;
-    let currentHasAnomaly = false, currentIsVIP = false, isPanicBoss = false;
-    let currentTool = 'finger';
-    let timerId = null, timeLeft = 100;
-    let shiftHistory = [];
-    
-    // Persistent Collections & Customization
-    let unlockedStamps = JSON.parse(localStorage.getItem('rr_stamps') || '[]');
-    let caughtMugshots = JSON.parse(localStorage.getItem('rr_mugs') || '[]');
-    let ownedItems = JSON.parse(localStorage.getItem('rr_items') || '["cactus"]');
-    let activeDeskToy = localStorage.getItem('rr_toy') || '🌵';
-    let activeStampSkin = localStorage.getItem('rr_stamp_skin') || '';
-
-    document.getElementById('coin-val').textContent = coins;
-    document.getElementById('desk-toy').textContent = activeDeskToy;
-    applyStampSkin(activeStampSkin);
-
-    function chooseMode(mode) {
-      initAudio();
-      gameMode = mode;
-      document.getElementById('welcome-modal').style.display = 'none';
-      startShift();
-    }
-
-    function selectTool(tool) {
-      currentTool = tool;
-      document.querySelectorAll('.gadget-btn').forEach(b => b.classList.remove('active', 'tool-glow'));
-      document.getElementById('tool-' + tool).classList.add('active');
-
-      const card = document.getElementById('card');
-      card.classList.remove('magnify-active', 'xray-active');
-
-      if (tool === 'magnify') {
-        playSfx('pop');
-        card.classList.add('magnify-active');
-      } else if (tool === 'xray') {
-        playSfx('pop');
-        card.classList.add('xray-active');
-      }
-      showSpeechBubble();
-    }
-
-    function startShift() {
-      document.getElementById('summary-modal').style.display = 'none';
-      lives = 3;
-      shiftRound = 0;
-      streak = 0;
-      maxStreak = 0;
-      shiftHistory = [];
-      previousChar = null;
-      setFever(false);
-
-      if (gameMode === 'daily') {
-        const dayIdx = (new Date()).getDate() % TOWNS.length;
-        activeTown = TOWNS[dayIdx];
-      } else {
-        activeTown = TOWNS[Math.floor(Math.random() * TOWNS.length)];
-      }
-
-      document.getElementById('town-name').textContent = 'TOWN OF ' + activeTown.name.toUpperCase();
-      document.getElementById('rule-text').textContent = activeTown.rule;
-      document.getElementById('rule-icon').textContent = activeTown.icon;
-      document.getElementById('rule-mode-icon').textContent = activeTown.mode === 'only' ? '⭐' : (activeTown.mode === 'twins' ? '⚠️' : '🚫');
-
-      updateHUD();
-      selectTool('finger');
-      nextTraveler();
-    }
-
-    function updateHUD() {
-      document.getElementById('coin-val').textContent = coins;
-      document.getElementById('stamp-count').textContent = unlockedStamps.length;
-      document.getElementById('mug-count').textContent = caughtMugshots.length;
-      document.getElementById('tab-btn-towns').textContent = `🏛️ TOWNS (${unlockedStamps.length}/15)`;
-      document.getElementById('heart-display').textContent = '❤️'.repeat(Math.max(0, lives)) || '💔';
-      document.getElementById('heart-display').style.display = gameMode === 'rush' ? 'none' : 'block';
-    }
-
-    function nextTraveler() {
-      shiftRound++;
-      if (shiftRound > shiftTotal) {
-        completeShift(true);
-        return;
-      }
-
-      const card = document.getElementById('card');
-      card.className = '';
-      if (currentTool === 'magnify') card.classList.add('magnify-active');
-      if (currentTool === 'xray') card.classList.add('xray-active');
-
-      document.getElementById('stamp-admit').classList.remove('slammed');
-      document.getElementById('stamp-deny').classList.remove('slammed');
-      document.getElementById('why-badge').style.display = 'none';
-      document.getElementById('speech-bubble').style.display = 'none';
-
-      // Panic Boss Event every 5th traveler!
-      isPanicBoss = (shiftRound % 5 === 0);
-      const panicBanner = document.getElementById('panic-banner');
-      if (isPanicBoss) {
-        panicBanner.style.display = 'block';
-        playSfx('siren');
-      } else {
-        panicBanner.style.display = 'none';
-      }
-
-      previousChar = currentChar;
-      currentChar = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
-      document.getElementById('char-icon').textContent = currentChar;
-
-      const sub = document.getElementById('char-sub');
-      sub.classList.remove('anomaly-pulse');
-      sub.style.display = 'none';
-
-      const vip = document.getElementById('vip-badge');
-      vip.style.display = 'none';
-
-      const suitcase = document.getElementById('suitcase-bundle');
-      suitcase.style.display = 'none';
-
-      currentIsVIP = (activeTown.mode === 'vip' && Math.random() > 0.5);
-
-      if (activeTown.mode === 'only') {
-        const carriesItem = Math.random() > 0.5;
-        currentHasAnomaly = !carriesItem;
-        if (carriesItem) {
-          sub.textContent = activeTown.icon;
-          sub.style.display = 'block';
-        }
-      } else if (activeTown.mode === 'twins') {
-        const isTwin = previousChar && (Math.random() > 0.5);
-        if (isTwin) currentChar = previousChar;
-        document.getElementById('char-icon').textContent = currentChar;
-        currentHasAnomaly = (currentChar === previousChar && shiftRound > 1);
-      } else {
-        currentHasAnomaly = Math.random() > 0.45;
-        const needsGadget = (activeTown.mode === 'gadget' || isPanicBoss) && Math.random() > 0.35;
-
-        if (needsGadget) {
-          suitcase.style.display = 'flex';
-          if (gameMode === 'junior') document.getElementById('tool-xray').classList.add('tool-glow');
-        } else if (currentHasAnomaly) {
-          sub.textContent = activeTown.icon;
-          sub.style.display = 'block';
-        }
-      }
-
-      // Border Rush & Panic Event Timer
-      clearInterval(timerId);
-      const timerTrack = document.getElementById('timer-track');
-      if (gameMode === 'rush' || isPanicBoss) {
-        timerTrack.style.display = 'block';
-        timeLeft = 100;
-        const decayRate = isPanicBoss ? 3.0 : (isFever ? 2.2 : 1.7);
-        timerId = setInterval(() => {
-          timeLeft -= decayRate;
-          document.getElementById('timer-bar').style.width = Math.max(0, timeLeft) + '%';
-          if (timeLeft <= 0) makeDecision(false);
-        }, 50);
-      } else {
-        timerTrack.style.display = 'none';
-      }
-    }
-
-    function showSpeechBubble() {
-      const b = document.getElementById('speech-bubble');
-      const pool = currentHasAnomaly ? EXCUSES_SUSPECT : EXCUSES_CLEAN;
-      b.textContent = `"${pool[Math.floor(Math.random() * pool.length)]}"`;
-      b.style.display = 'block';
-    }
-
-    function interactCard() {
-      playSfx('pop');
-      showSpeechBubble();
-
-      if (currentIsVIP && currentTool === 'magnify') {
-        document.getElementById('vip-badge').style.display = 'block';
-      }
-
-      const suitcase = document.getElementById('suitcase-bundle');
-      if (suitcase.style.display === 'flex') {
-        suitcase.style.display = 'none';
-        document.getElementById('tool-xray').classList.remove('tool-glow');
-        const sub = document.getElementById('char-sub');
-        if (currentHasAnomaly) {
-          sub.textContent = activeTown.icon;
-          sub.style.display = 'block';
-          recordMugshot(currentChar, activeTown.icon);
-        } else {
-          sub.textContent = '✨';
-          sub.style.display = 'block';
-        }
-      }
-    }
-
-    function recordMugshot(char, icon) {
-      const id = `${char}+${icon}`;
-      if (!caughtMugshots.includes(id)) {
-        caughtMugshots.push(id);
-        localStorage.setItem('rr_mugs', JSON.stringify(caughtMugshots));
-        updateHUD();
-      }
-    }
-
-    function setFever(active) {
-      isFever = active;
-      const app = document.getElementById('app-container');
-      const pill = document.getElementById('fever-pill');
-      if (active) {
-        app.classList.add('fever-active');
-        pill.style.display = 'block';
-        playSfx('fever');
-      } else {
-        app.classList.remove('fever-active');
-        pill.style.display = 'none';
-      }
-    }
-
-    function spawnConfetti() {
-      const box = document.getElementById('confetti-box');
-      const colors = ['#f59e0b', '#ec4899', '#38bdf8', '#10b981'];
-      for (let i = 0; i < 20; i++) {
-        const p = document.createElement('div');
-        p.className = 'confetti-particle';
-        p.style.background = colors[Math.floor(Math.random() * colors.length)];
-        p.style.left = (Math.random() * 80 + 10) + '%';
-        p.style.top = '40%';
-        box.appendChild(p);
-        setTimeout(() => p.remove(), 700);
-      }
-    }
-
-    function makeDecision(isAdmit) {
-      clearInterval(timerId);
-      playSfx('stamp');
-
-      const stamp = document.getElementById(isAdmit ? 'stamp-admit' : 'stamp-deny');
-      stamp.classList.add('slammed');
-
-      let isViolation = currentHasAnomaly;
-      if (currentIsVIP) isViolation = false;
-
-      const isCorrect = (isAdmit && !isViolation) || (!isAdmit && isViolation);
-
-      if (isCorrect) {
-        streak++;
-        if (streak > maxStreak) maxStreak = streak;
-        shiftHistory.push(isAdmit ? '🟩' : '🟥');
-
-        const gain = (isFever ? 2 : 1) + (isPanicBoss ? 2 : 0);
-        coins += gain;
-        localStorage.setItem('rr_coins', coins);
-        updateHUD();
-
-        if (streak >= 5 && !isFever) setFever(true);
-        if (streak % 2 === 0) triggerToyHop();
-
-        // Screen Freeze & Confetti on Boss Catch
-        if (isPanicBoss) {
-          triggerScreenShake();
-          spawnConfetti();
-        }
-
-        setTimeout(() => {
-          document.getElementById('card').classList.add(isAdmit ? 'slide-right' : 'slide-left');
-          setTimeout(nextTraveler, 220);
-        }, 220);
-      } else {
-        playSfx('buzzer');
-        shiftHistory.push('💥');
-        streak = 0;
-        setFever(false);
-        triggerScreenShake();
-
-        const why = document.getElementById('why-badge');
-        const sub = document.getElementById('char-sub');
-
-        if (isViolation) {
-          why.textContent = `🚫 BANNED ${activeTown.icon}!`;
-          why.style.background = 'var(--red)';
-          sub.style.display = 'block';
-          sub.classList.add('anomaly-pulse');
-        } else {
-          why.textContent = '✅ INNOCENT CITIZEN!';
-          why.style.background = 'var(--green)';
-        }
-        why.style.display = 'block';
-
-        setTimeout(() => {
-          lives--;
-          updateHUD();
-          document.getElementById('card').classList.add(isAdmit ? 'slide-right' : 'slide-left');
-
-          if (lives <= 0 && gameMode !== 'rush') {
-            completeShift(false);
-          } else {
-            setTimeout(nextTraveler, 220);
-          }
-        }, 550);
-      }
-    }
-
-    function triggerScreenShake() {
-      const app = document.getElementById('app-container');
-      app.classList.remove('screen-shake');
-      void app.offsetWidth;
-      app.classList.add('screen-shake');
-    }
-
-    function completeShift(success) {
-      clearInterval(timerId);
-      setFever(false);
-      if (success && !unlockedStamps.includes(activeTown.name)) {
-        unlockedStamps.push(activeTown.name);
-        localStorage.setItem('rr_stamps', JSON.stringify(unlockedStamps));
-      }
-      
-      const bonusCoins = 10;
-      coins += bonusCoins;
-      localStorage.setItem('rr_coins', coins);
-      updateHUD();
-
-      document.getElementById('sum-coins').textContent = `+${bonusCoins} ⭐`;
-      document.getElementById('sum-stamps').textContent = `${unlockedStamps.length}/15`;
-      document.getElementById('summary-modal').style.display = 'flex';
-    }
-
-    // --- 1-Tap Share Shift Ticket (Wordle-Style) ---
-    function shareShiftReport() {
-      const scoreEmoji = shiftHistory.join('');
-      const reportText = `🛂 RULE ROAD CITATION REPORT\n🏛️ ${activeTown.name} | ${shiftTotal} Travelers\n🔥 Max Streak: ${maxStreak}x\n🏆 Result: ${scoreEmoji}\nPlay & Beat My Shift: [suspicious link removed]`;
-      
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(reportText).then(() => {
-          showToast("CITATION COPIED TO CLIPBOARD!");
-        });
-      } else {
-        showToast("REPORT GENERATED!");
-      }
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 2000);
-    }
-
-    function tapDeskToy() {
-      playSfx('toy');
-      triggerToyHop();
-    }
-
-    function triggerToyHop() {
-      const toy = document.getElementById('desk-toy');
-      toy.classList.remove('toy-hop');
-      void toy.offsetWidth;
-      toy.classList.add('toy-hop');
-    }
-
-    // --- Passport & Meme Wanted Posters ---
-    function openPassport() {
-      switchPassportTab('towns');
-      document.getElementById('passport-modal').style.display = 'flex';
-    }
-    function closePassport() { document.getElementById('passport-modal').style.display = 'none'; }
-
-    function switchPassportTab(tab) {
-      const btnTowns = document.getElementById('tab-btn-towns');
-      const btnMugs = document.getElementById('tab-btn-mugs');
-      const viewTowns = document.getElementById('view-towns');
-      const viewMugs = document.getElementById('view-mugs');
-
-      if (tab === 'towns') {
-        btnTowns.classList.add('active');
-        btnMugs.classList.remove('active');
-        viewTowns.style.display = 'block';
-        viewMugs.style.display = 'none';
-        renderTownStamps();
-      } else {
-        btnTowns.classList.remove('active');
-        btnMugs.classList.add('active');
-        viewTowns.style.display = 'none';
-        viewMugs.style.display = 'block';
-        renderMugshots();
-      }
-    }
-
-    function renderTownStamps() {
-      const grid = document.getElementById('stamp-grid');
-      grid.innerHTML = '';
-      TOWNS.forEach(t => {
-        const hasIt = unlockedStamps.includes(t.name);
-        const slot = document.createElement('div');
-        slot.className = 'town-slot' + (hasIt ? ' unlocked' : '');
-        slot.innerHTML = `<div style="font-size:1.6rem; margin-bottom:2px;">${hasIt ? t.icon : '❓'}</div>
-                          <b style="display:block; font-size:0.75rem;">${t.name}</b>
-                          <span style="font-size:0.65rem; color:#8892b0;">${hasIt ? t.rule : t.teaser}</span>`;
-        grid.appendChild(slot);
-      });
-    }
-
-    function renderMugshots() {
-      const grid = document.getElementById('mugshot-grid');
-      grid.innerHTML = '';
-      if (caughtMugshots.length === 0) {
-        grid.innerHTML = '<div style="grid-column: span 3; font-size:0.75rem; color:#64748b; padding:20px;">No disguised anomalies caught yet! Use LENS or X-RAY to catch them.</div>';
-        return;
-      }
-      const CRIMES = ["Illegal Luggage Smuggling", "Disguise Fraud", "Bribery with Pastries", "False Identity Attempt"];
-      caughtMugshots.forEach((m, idx) => {
-        const [c, i] = m.split('+');
-        const slot = document.createElement('div');
-        slot.className = 'wanted-poster';
-        slot.innerHTML = `
-          <div class="wanted-title">WANTED</div>
-          <div class="wanted-icon">${c} ${i}</div>
-          <div class="wanted-crime">${CRIMES[idx % CRIMES.length]}</div>
-        `;
-        grid.appendChild(slot);
-      });
-    }
-
-    // --- Shop System & Unlockable Stamp Skins ---
-    function openShop() {
-      updateShopUI();
-      document.getElementById('shop-modal').style.display = 'flex';
-    }
-    function closeShop() { document.getElementById('shop-modal').style.display = 'none'; }
-
-    function applyStampSkin(skinClass) {
-      document.getElementById('stamp-admit').className = 'ink-stamp stamp-approved ' + skinClass;
-      document.getElementById('stamp-deny').className = 'ink-stamp stamp-denied ' + skinClass;
-    }
-
-    function updateShopUI() {
-      const bDog = document.getElementById('buy-mascot-dog');
-      if (ownedItems.includes('dog')) {
-        bDog.textContent = activeDeskToy === '🐶' ? 'EQUIPPED' : 'EQUIP';
-        bDog.className = 'buy-btn' + (activeDeskToy === '🐶' ? ' owned' : '');
-      }
-      const bCoffee = document.getElementById('buy-mascot-coffee');
-      if (ownedItems.includes('coffee')) {
-        bCoffee.textContent = activeDeskToy === '☕' ? 'EQUIPPED' : 'EQUIP';
-        bCoffee.className = 'buy-btn' + (activeDeskToy === '☕' ? ' owned' : '');
-      }
-      const bNeon = document.getElementById('buy-skin-neon');
-      if (ownedItems.includes('skin_neon')) {
-        bNeon.textContent = activeStampSkin === 'skin-neon' ? 'EQUIPPED' : 'EQUIP';
-        bNeon.className = 'buy-btn' + (activeStampSkin === 'skin-neon' ? ' owned' : '');
-      }
-      const bGold = document.getElementById('buy-skin-gold');
-      if (ownedItems.includes('skin_gold')) {
-        bGold.textContent = activeStampSkin === 'skin-gold' ? 'EQUIPPED' : 'EQUIP';
-        bGold.className = 'buy-btn' + (activeStampSkin === 'skin-gold' ? ' owned' : '');
-      }
-    }
-
-    function buyItem(id, price, type, val) {
-      if (ownedItems.includes(id)) {
-        if (type === 'toy') {
-          activeDeskToy = val;
-          localStorage.setItem('rr_toy', val);
-          document.getElementById('desk-toy').textContent = val;
-        } else if (type === 'skin') {
-          activeStampSkin = val;
-          localStorage.setItem('rr_stamp_skin', val);
-          applyStampSkin(val);
-        }
-        updateShopUI();
-        return;
-      }
-      if (coins >= price) {
-        coins -= price;
-        localStorage.setItem('rr_coins', coins);
-        ownedItems.push(id);
-        localStorage.setItem('rr_items', JSON.stringify(ownedItems));
-        if (type === 'toy') {
-          activeDeskToy = val;
-          localStorage.setItem('rr_toy', val);
-          document.getElementById('desk-toy').textContent = val;
-        } else if (type === 'skin') {
-          activeStampSkin = val;
-          localStorage.setItem('rr_stamp_skin', val);
-          applyStampSkin(val);
-        }
-        playSfx('toy');
-        updateHUD();
-        updateShopUI();
-      }
-    }
-
-    // --- Mobile Touch Gestures & Shortcuts ---
-    let touchStartX = 0;
-    const cardEl = document.getElementById('card');
-    cardEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches.screenX; }, {passive: true});
-    cardEl.addEventListener('touchend', (e) => {
-      const diffX = e.changedTouches.screenX - touchStartX;
-      if (diffX > 60) makeDecision(true);
-      else if (diffX < -60) makeDecision(false);
-    }, {passive: true});
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') makeDecision(false);
-      if (e.key === 'ArrowRight') makeDecision(true);
-      if (e.key === '1') selectTool('finger');
-      if (e.key === '2') selectTool('magnify');
-      if (e.key === '3') selectTool('xray');
-    });
-  </script>
+// ---------- Playing ----------
+function start(daily) {
+  const tw = daily ? dailyTown() : town;
+  let seed = dayNumber() * 2654435761 >>> 0;
+  const seeded = () => { seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  const n = daily ? 8 : +set.count;
+  G = { town:tw, rule:{kind:tw.kind,item:tw.item}, q:makeQueue(tw,n,daily ? seeded : Math.random), i:0, lives:3, streak:0, won:0, right:0, score:[0,0], marks:"",
+    daily:!!daily, players:daily ? 1 : +set.players, speed:daily ? 10 : +set.speed, hints:daily ? false : set.hints === "on",
+    swap:!daily && set.swap === "on" && (tw.kind === "ban" || tw.kind === "only"), state:"wait", ink:"", left:0 };
+  G.left = G.speed; go("play", here() === "result" || here() === "play");
+}
+function choose(yes,late) {
+  if (!G || G.state !== "wait" || dlg.open || here() !== "play") return;
+  const t = G.q[G.i], block = mustBlock(G.rule,t,G.q[G.i-1]), ok = !late && yes !== block;
+  t.open = true; G.ink = yes ? "yes" : "no"; sfx("stamp"); G.marks += ok ? "🟩" : "🟥";
+  if (ok) {
+    G.state = "done"; G.streak++; G.right++; G.score[G.i % 2]++;
+    const n = G.streak >= 5 ? 2 : 1; G.won += n; coins += n; save("rr_coins",coins);
+    const hid = t.items.find(i => i.in && i.id === G.rule.item), id = hid && t.who[1] + "+" + ITEMS[hid.id][0];
+    if (hid && block && !catches.includes(id)) { catches.push(id); save("rr_mugs",catches); }
+    sfx("yes"); draw(); if (G.streak % 5 === 0) confetti();
+    const game = G; setTimeout(() => { if (G === game) next(); }, 750);
+  } else {
+    G.streak = 0; if (G.players === 1) G.lives--;
+    G.state = "wrong"; G.why = (late ? "Time ran out. " : "") + reason(G.rule,t,G.q[G.i-1]) + ` The rule is “${ruleText(G.rule)}.” The right choice was: ${block ? "✋ Say no" : "✅ Let in"}.`;
+    if (late) G.ink = ""; sfx("no"); draw();
+  }
+}
+function showWrong() { ask(`<div class="stack center"><div class="emoji">🤔</div><h2>Not quite</h2><p>${G.why}</p>${btn("next","Next ▶","sun")}</div>`); }
+function showSwap() { ask(`<div class="stack center"><div class="emoji">🔄</div><h2>New rule!</h2><div class="rule">${ruleIcon(G.rule)} ${ruleText(G.rule)}</div><p>${ruleLong(G.rule)}</p>${btn("swapok","I'm ready ▶","sun")}</div>`); }
+function next() {
+  if (dlg.open && G.state === "wrong") dlg.close();
+  if (G.lives <= 0 || G.i >= G.q.length-1) return finish();
+  G.i++; G.ink = ""; G.left = G.speed; G.state = "wait";
+  if (G.swap && G.i === G.q.length/2) { G.rule = {...G.rule, kind:G.rule.kind === "ban" ? "only" : "ban"}; G.state = "swap"; }
+  if (here() === "play") draw();
+}
+function finish() {
+  const win = G.lives > 0, rating = Math.max(1, 3 - (G.q.length - G.right)), newStamp = win && G.players === 1 && !stamps.includes(G.town.name);
+  let bonus = win ? 5 : 0;
+  if (G.daily && win) { if (load("rr_daily","") === today()) bonus = 0; else { bonus = 10; save("rr_daily",today()); } }
+  if (newStamp) { stamps.push(G.town.name); save("rr_stamps",stamps); }
+  if (win && G.players === 1) { best[G.town.id] = Math.max(best[G.town.id] || 0, rating); save("rr_best",best); }
+  coins += bonus; save("rr_coins",coins);
+  last = { ...G, win, rating, newStamp, bonus, total:G.q.length, won:G.won + bonus };
+  const shown = here() === "play"; G = null;
+  if (shown) go("result",true); else draw();
+  if (win) confetti();
+}
+const dlg = $("#dlg");
+function ask(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+dlg.addEventListener("cancel", e => { if (G && (G.state === "wrong" || G.state === "swap")) e.preventDefault(); });
+function pause() { if (G.state === "wait") ask(`<div class="stack center"><h2>Paused</h2><p>${ruleLong(G.rule)}</p>${btn("resume","▶ Keep playing","go")}${btn("restart","🔄 Start over")}${btn("leave:towns","🗺️ Choose a town")}${btn("leave:settings","⚙️ Settings")}${btn("leave:home","🏠 Home")}</div>`); }
+function tickBar() { const b = $("#tb"); if (b) { b.style.transform = `scaleX(${Math.max(0,G.left/G.speed)})`; b.style.background = G.left < 3 ? "var(--stop)" : ""; } }
+setInterval(() => {
+  if (!G || !G.speed || G.state !== "wait" || dlg.open || document.hidden || here() !== "play") return;
+  G.left -= .1; tickBar(); if (G.left <= 0) choose(false,true);
+}, 100);
+function confetti() {
+  if (set.motion === "off" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  for (let i = 0; i < 28; i++) { const b = document.createElement("i"); b.className = "bit"; b.style.cssText = `left:${Math.random()*96}%;background:${["#FFD23F","#BF2424","#155FA8","#0B7541"][i%4]}`; document.body.append(b); setTimeout(() => b.remove(),900); }
+}
+let toastTimer;
+function toast(m) { $("#toast").textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").textContent = "", 2500); }
+async function share() {
+  const L = last, score = L.players === 2 ? `Player 1: ${L.score[0]} right. Player 2: ${L.score[1]} right.` : `${L.right} of ${L.total} right`;
+  const text = `🛂 Rule Road: ${L.daily ? `daily challenge ${today()}, ` : ""}${L.town.name}\nRule: ${ruleText(L.town)}\n${L.marks}\n${score}\nPlay: https://streetanomaly.pages.dev`;
+  try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); toast("Result copied. Paste it to a friend."); } }
+  catch (e) { if (e.name !== "AbortError") toast("Sharing did not work on this device."); }
+}
+function buy(id) {
+  const [,e,,,price,type,val] = SHOP.find(s => s[0] === id);
+  if (price && !owned.includes(id)) { if (coins < price) return; coins -= price; owned.push(id); save("rr_coins",coins); save("rr_items",owned); sfx("toy"); }
+  if (type === "toy") { toy = e; saveText("rr_toy",e); } else { skin = val; saveText("rr_stamp_skin",val ? "skin-" + val : ""); }
+  draw();
+}
+function redrawKeepFocus(sel) { const y = $("#screen").scrollTop; draw(); $("#screen").scrollTop = y; document.querySelector(`[data-act="${sel}"]`)?.focus({preventScroll:true}); }
+const ACT = {
+  back, pause, share, next, start: () => start(false), daily: () => start(true), go: r => go(r),
+  help: () => { step = 0; go("help"); }, step: d => { if (+d < 0 && step === 0) return back(); step = Math.min(HELP.length-1, step + +d); draw(); },
+  town: id => { town = TOWNS[id-1]; go("setup"); },
+  near: d => { town = TOWNS[(TOWNS.indexOf(town) + +d + TOWNS.length) % TOWNS.length]; redrawKeepFocus("near:" + d); },
+  set: (k,v) => { set[k] = v; save("rr_settings",set); applyDevice(); if (k === "hints" && G && !G.daily) G.hints = v === "on"; redrawKeepFocus(`set:${k}:${v}`); },
+  tab: v => { tab = v; draw(); }, buy,
+  look: () => { if (G.state !== "wait") return; G.q[G.i].open = true; sfx("pop"); draw(); },
+  toy: () => { sfx("toy"); const t = $(".toy"); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); },
+  choose: v => choose(v === "yes"), resume: () => dlg.close(), swapok: () => { dlg.close(); G.state = "wait"; draw(); },
+  restart: () => { dlg.close(); const d = G.daily; if (!d) town = G.town; start(d); },
+  leave: r => { dlg.close(); go(r); },
+  again: () => { if (!last.daily) town = last.town; start(last.daily); },
+  nexttown: () => { town = TOWNS[TOWNS.indexOf(last.town)+1]; go("setup",true); },
+  reset: () => ask(`<div class="stack center"><h2>Erase everything?</h2><p>Your stars, stamps, found items and shop items will be gone. You cannot undo this.</p>${btn("resume","No, keep them","go")}${btn("erase","Yes, erase","stop")}</div>`),
+  erase: () => { ["rr_coins","rr_stamps","rr_mugs","rr_items","rr_best","rr_toy","rr_stamp_skin","rr_daily"].forEach(k => { delete mem[k]; try { localStorage.removeItem(k); } catch {} });
+    coins = 0; stamps = []; catches = []; owned = []; best = {}; toy = "🌵"; skin = ""; G = last = null; town = TOWNS[0]; dlg.close(); draw(); toast("Progress erased."); }
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; const [f,...a] = b.dataset.act.split(":"); ACT[f](...a); });
+function bindSwipe() {
+  const c = $("#card"); let x0 = null, dx = 0;
+  c.onpointerdown = e => { if (G.state === "wait" && !e.target.closest("button")) { x0 = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); } };
+  c.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; c.style.transform = `translateX(${dx}px) rotate(${dx/25}deg)`; };
+  c.onpointerup = () => { if (x0 === null) return; x0 = null; c.style.transform = ""; if (Math.abs(dx) > 70) choose(dx > 0); };
+  c.onpointercancel = () => { x0 = null; c.style.transform = ""; };
+}
+addEventListener("keydown", e => {
+  if (here() !== "play" || dlg.open || e.repeat) return;
+  if (e.key === "ArrowLeft") choose(false); else if (e.key === "ArrowRight") choose(true); else if (e.key === "ArrowUp" && G.q[G.i].items.some(i => i.in)) ACT.look(); else if (e.key === "Escape") pause();
+});
+ART.travelers.forEach(n => { new Image().src = `img/travelers/${n}.webp`; });
+trail = [here()]; draw();
+if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
 </body>
 </html>

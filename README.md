@@ -1,37 +1,17 @@
+# Rule Road: Passport Patrol
 
-# Rule Road 🛂
+A browser game by Street Anomaly. Each town has one strange rule. Check each traveler, then let them in or say no.
 
-**A browser game from Street Anomaly.** Every town has one strange rule.
+Play: https://streetanomaly.pages.dev
 
-Live one day by the rule, find the catch, and collect passport stamps along the way.
+- 15 towns, a daily challenge, and one- or two-player games.
+- Choose the timer, number of travelers, hints, rule changes and text size.
+- Works on phones, tablets and computers, and offline after the first visit.
 
-🎮 **Play Live:** [streetanomaly.pages.dev](https://streetanomaly.pages.dev)
+`index.html` is the whole game. There is no build step. Cloudflare Pages deploys every push to `main`.
 
----
+Run it with `python3 -m http.server 8765`, then open http://localhost:8765.
 
-## 🌟 Highlights
+To add pictures, save them in `img/travelers/` or `img/towns/` and list them in `ART` in `index.html`.
 
-- **The Anomaly Passport:** Travel through towns from the *"In This Town…"* series, each enforcing one absurd local regulation (e.g., *Leashville*, *Hatboro*, *Monarch Peak*).
-- **Interactive Inspection Loop:** Screen travelers in real time—tap to inspect suspicious luggage, uncover disguises, and stamp passports with **APPROVED** or **DENIED**.
-- **Multiple Game Modes:**
-  - 🧸 **Junior Patrol:** Relaxed inspection with 3 hearts, interactive hints, and no timer pressure.
-  - ⚡ **Border Rush:** Fast-paced adrenaline rush with a countdown fuse and streak combo multipliers.
-  - 📅 **Daily Shift:** A synchronized daily rule challenge to compare scores with friends.
-- **Collectible Sticker Book:** Complete shifts to unlock unique illustrated town stamps in your permanent passport.
-
----
-
-## 🛠️ Architecture &amp; Tech Stack
-
-Designed to be ultra-lightweight, zero-latency, and playable anywhere:
-
-- **Zero Build Step:** Built entirely in static, vanilla HTML5, CSS3, and modern JavaScript (`index.html`).
-- **Procedural Web Audio:** All sound effects (ink stamps, scan pops, chimes, and buzzers) are synthesized on the fly via the native Web Audio API—no external audio files to download.
-- **Mobile First, PWA Ready:** Locked to `100dvh` with safe-area padding, swipe gestures (Left to Reject, Right to Admit), and offline caching via Service Worker (`sw.js`).
-- **Instant Deployment:** Automatically deployed by **Cloudflare Pages** from the `main` branch on every push.
-
----
-
-⚖️ Disclaimer
-
-All towns, characters, and local regulations depicted in this game are entirely works of fiction. Any conceptual takeaways are general narrative ideas and do not constitute financial, legal, or professional advice.
+All towns, characters and rules are fiction.

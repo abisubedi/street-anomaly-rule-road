@@ -1,7 +1,7 @@
 {
   "name": "Rule Road by Street Anomaly",
   "short_name": "Rule Road",
-  "description": "Every town has one strange law. Live by it, get your passport stamped, and don't collect citations.",
+  "description": "Every town has one strange law. Check each traveler, then let them in or say no.",
   "id": "/",
   "start_url": "/?source=app",
   "scope": "/",
