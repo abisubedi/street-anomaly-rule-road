@@ -1,6 +1,6 @@
 // Rule Road offline support. Bump VERSION when cached files other than index.html change.
-const VERSION = "rule-road-v69";
-const CORE = ["/", "/manifest.webmanifest", "/favicon.ico", "/icons/favicon-32.png", "/icons/favicon-48.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/img/hero.webp", "/fonts/fredoka.ttf",
+const VERSION = "rule-road-v70";
+const CORE = ["/", "/manifest.webmanifest", "/favicon.ico", "/favicon.svg", "/icons/favicon-32.png", "/icons/favicon-48.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/img/hero.webp", "/fonts/fredoka.ttf",
   ...["cat", "dog", "panda", "fox", "frog", "robot", "monkey", "rabbit"].map(n => `/img/travelers/${n}.webp`),
   ...Array.from({ length: 15 }, (_, i) => [`/img/towns/${i + 1}.webp`, `/img/stamps/${i + 1}.webp`]).flat(),
   ...["win", "try-again", "not-quite", "new-rule"].map(n => `/img/moments/${n}.webp`),
