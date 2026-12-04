@@ -804,12 +804,12 @@ function sparkle(el) {
 }
 let toastTimer;
 function toast(m) { $("#toast").textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").textContent = "", 2500); }
-// Daily #1 is December 3, 2026. Cards never name the rule. One-player marks do not show which choice was right, because a friend can play the same travelers.
+// Daily #1 is December 3, 2026. Cards never name the rule or show the website. One-player marks do not show which choice was right.
 const copyText = async text => { try { await navigator.clipboard.writeText(text); toast("Copied! Paste it to a friend."); } catch { ask(`<div class="stack center"><h2>Your scorecard</h2><p>Press and hold to copy it.</p><p style="user-select:text;-webkit-user-select:text;white-space:pre-line" class="panel">${esc(text)}</p>${btn("resume","Close","sun")}</div>`); } };
 function scorecard() {
   const L = last, grid = [...L.marks].join("").replace(/(?:.{8})(?=.)/gu,"$&\n");
   const score = L.players === 2 ? `👤 Player 1: ${L.score[0]}  👤 Player 2: ${L.score[1]}` : `🔥 Best streak: ${L.peak}×`;
-  return `🛂 Rule Road citation report\n🏛️ ${L.town.name} | ${L.daily ? `Daily #${L.day}` : `Shift #${L.num}`}${L.hard ? " 🧠 Hard" : ""}\n${grid} (${L.right}/${L.total})\n${score}\n👉 Can you beat my shift?\nhttps://streetanomaly.pages.dev${L.daily ? `/#daily=${L.day}` : L.players === 1 ? `/#seed=${codeFor(L)}` : ""}`;
+  return `🛂 Rule Road citation report\n🏛️ ${L.town.name} | ${L.daily ? `Daily #${L.day}` : `Shift #${L.num}`}${L.hard ? " 🧠 Hard" : ""}\n${grid} (${L.right}/${L.total})\n${score}\n👉 Can you beat my shift?`;
 }
 async function share() {
   if (!navigator.share) return copyText(scorecard());
@@ -832,7 +832,7 @@ async function poster(n) {
     x.save(); x.translate(800,850); x.rotate(.15); x.fillStyle = "#FFFDF6"; x.beginPath(); x.arc(0,0,140,0,7); x.fill(); x.lineWidth = 10; x.stroke();
     const k = 190/Math.max(thing.width,thing.height); x.drawImage(thing,-thing.width*k/2,-thing.height*k/2,thing.width*k,thing.height*k); x.restore();
     const no = String(n*7 + 3).padStart(2,"0"), many = 2 + (n*5 + w.item.length) % 7, where = ["under a top hat","in one sock","inside a sandwich","behind a fake mustache","in a very small suitcase","under a wig"][(n + w.who.length) % 6];
-    text(`THE ${w.who.toUpperCase()} · SUSPECT #${no}`,1040,76); text(`For sneaking ${many} ${w.item === "food" ? "pizzas" : w.item === "glasses" ? "pairs of glasses" : ITEMS[w.item][2]}`,1122,62,"#BF2424"); text(`${where}!`,1192,62,"#BF2424"); text("Reward: 1 gold star",1268,48); text("streetanomaly.pages.dev",1345,40);
+    text(`THE ${w.who.toUpperCase()} · SUSPECT #${no}`,1040,76); text(`For sneaking ${many} ${w.item === "food" ? "pizzas" : w.item === "glasses" ? "pairs of glasses" : ITEMS[w.item][2]}`,1122,62,"#BF2424"); text(`${where}!`,1192,62,"#BF2424"); text("Reward: 1 gold star",1268,48); text("RULE ROAD",1345,40);
     const blob = await new Promise(ok => c.toBlob(ok,"image/png")); if (here() !== "passport") return;
     posterFile = new File([blob],`wanted-${w.who}-${w.item}.png`,{type:"image/png"});
     if (posterURL) URL.revokeObjectURL(posterURL); posterURL = URL.createObjectURL(blob);
