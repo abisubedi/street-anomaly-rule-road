@@ -323,6 +323,26 @@ html[data-motion="off"] .parade button { animation:none; position:relative; disp
 .stars3 span { display:inline-block; animation:pop .35s both cubic-bezier(.2,1.6,.4,1); animation-delay:calc(.3s + var(--i)*.18s); }
 .moment { animation:bob3 2.6s ease-in-out infinite; }
 html[data-motion="off"] #screen.arrive * { animation:none !important; }
+/* Everything else: pop-ups, the top bar, hearts, stars, menu icons, Trick Test answers */
+dialog[open] { animation:dlgIn .32s cubic-bezier(.2,1.4,.4,1); } dialog[open]::backdrop { animation:fadeIn .25s; }
+@keyframes dlgIn { from { opacity:0; transform:translateY(30px) scale(.9); } } @keyframes fadeIn { from { opacity:0; } }
+dialog .stack > * { animation:arrive .35s both cubic-bezier(.2,1.3,.4,1); } dialog .stack > :nth-child(2) { animation-delay:.05s; } dialog .stack > :nth-child(3) { animation-delay:.1s; } dialog .stack > :nth-child(4) { animation-delay:.15s; } dialog .stack > :nth-child(n+5) { animation-delay:.2s; }
+dialog .moment { animation:arrive .4s both cubic-bezier(.2,1.6,.4,1), bob3 2.4s .5s ease-in-out infinite; }
+#toast:not(:empty) { animation:toastIn .3s cubic-bezier(.2,1.5,.4,1); } @keyframes toastIn { from { transform:translate(-50%,30px); opacity:0; } }
+#app:has(#screen.arrive) #bar h1 { animation:arrive .35s both cubic-bezier(.2,1.3,.4,1); }
+#bar .stars.bump, .hud .bump { display:inline-block; animation:bump .45s cubic-bezier(.2,1.8,.4,1); } @keyframes bump { 40% { transform:scale(1.35); color:#FFD23F; } }
+.hb { display:inline-block; animation:beat2 1.6s ease-in-out infinite; } .hb:nth-child(2) { animation-delay:.12s; } .hb:nth-child(3) { animation-delay:.24s; }
+@keyframes beat2 { 0%,40%,100% { transform:scale(1); } 15% { transform:scale(1.18); } 25% { transform:scale(.96); } }
+.lost { display:inline-block; animation:lost .6s both; } @keyframes lost { 0% { transform:scale(1.7); filter:drop-shadow(0 0 6px #BF2424); } 30%,60% { transform:scale(1.3) rotate(-14deg); } 45% { transform:scale(1.3) rotate(14deg); } }
+.fire { display:inline-block; animation:fire .5s ease-in-out infinite alternate; } @keyframes fire { to { transform:scale(1.2) rotate(-6deg); } }
+.pills b, .foot b { display:inline-block; animation:bob3 2.8s ease-in-out infinite; } .pills button:nth-child(2) b, .foot button:nth-child(2) b { animation-delay:-.7s; } .pills button:nth-child(3) b, .foot button:nth-child(3) b { animation-delay:-1.4s; } .foot button:nth-child(4) b { animation-delay:-2.1s; }
+.tapped { animation:pop .3s cubic-bezier(.2,1.6,.4,1); }
+.panel .rule, .daily .rule { animation:wiggle 4s ease-in-out infinite; } @keyframes wiggle { 0%,86%,100% { transform:none; } 90% { transform:rotate(-2deg) scale(1.03); } 95% { transform:rotate(2deg) scale(1.03); } }
+.qbox > .qbtn[data-act] { animation:qIn .35s both cubic-bezier(.2,1.5,.4,1); } .qbox > .qbtn[data-act]:nth-child(2) { animation-delay:.06s; } .qbox > .qbtn[data-act]:nth-child(3) { animation-delay:.12s; } .qbox > .qbtn[data-act]:nth-child(n+4) { animation-delay:.18s; }
+@keyframes qIn { from { opacity:0; scale:.7; translate:0 16px; } }
+.qtop > button:first-child { animation:arrive .35s both cubic-bezier(.2,1.5,.4,1); }
+.bomb { animation:hop 1s infinite, tick2 1s infinite; } @keyframes tick2 { 50% { color:#FF6B6B; } }
+.right { animation:pop .25s, rightGlow .55s ease-out; } @keyframes rightGlow { from { box-shadow:inset 0 0 0 0 #0B754180; } to { box-shadow:inset 0 0 0 60px #0B754100; } }
 html[data-motion="off"] * { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition:none !important; }
 html[data-motion="off"] #sky i, html[data-motion="off"] .shingle { animation:none !important; } html[data-motion="off"] #sky .cloud, html[data-motion="off"] #sky .flake { display:none; }
 @media (prefers-reduced-motion:reduce) { * { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition:none !important; } #sky i, .shingle { animation:none !important; } #sky .cloud, #sky .flake { display:none; } }
@@ -597,20 +617,22 @@ function setSky() {
     night: `<i class="beam"></i>` + many(26,() => `<i class="star" style="left:${r(0,100)}%;top:${r(0,62)}%;animation-delay:-${r(0,3)}s"></i>`)
   })[m] + `<b class="hills"></b><b class="lamp"></b>`;
 }
+let shownCoins = Infinity;
 function draw() {
   const r = here(), s = $("#screen");
   qStop.forEach(f => f()); qStop = [];
   $("#bar").innerHTML = (r === "home" ? "" : `<button data-act="back" aria-label="Back">◀<span class="word"> Back</span></button>`) +
     `<h1>${r === "play" ? esc(G.town.name) : TITLES[r]}</h1>` +
-    (r === "play" ? `<button data-act="pause" aria-label="Pause">⏸<span class="word"> Pause</span></button>` : `<span class="stars">⭐ ${coins}</span>` + (r === "home" ? "" : `<button data-act="go:home" aria-label="Home">🏠</button>`));
+    (r === "play" ? `<button data-act="pause" aria-label="Pause">⏸<span class="word"> Pause</span></button>` : `<span class="stars${coins > shownCoins ? " bump" : ""}">⭐ ${coins}</span>` + (r === "home" ? "" : `<button data-act="go:home" aria-label="Home">🏠</button>`));
   s.className = (r === "play" ? "playing" : "") + (s.classList.contains("arrive") ? " arrive" : "");
-  s.innerHTML = SCREENS[r]();
+  s.innerHTML = SCREENS[r](); if (r !== "play") shownCoins = coins;
   setSky();
   if (r === "quiz") mountQuiz();
   if (r === "play") { bindSwipe(); tickBar(); if (G.state === "wrong") { if (G.full) showWrong(); } else if (G.state === "swap") showSwap(); }
 }
 const optionHTML = (defs) => Object.entries(defs).map(([k,[label,vals]]) => `<fieldset class="panel"><legend>${label}</legend><div class="opts">` +
   vals.map(([v,t]) => `<button data-act="set:${k}:${v}" aria-pressed="${set[k] === v}">${t}</button>`).join("") + `</div></fieldset>`).join("");
+const hearts = (n,hurt) => '<span class="hb">❤️</span>'.repeat(n) + (n < 3 ? (hurt ? '<span class="lost">🤍</span>' : "🤍") + "🤍".repeat(2-n) : "");
 const starRow = n => "⭐".repeat(n) + "☆".repeat(3-n);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const dayNumber = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 864e5); };
@@ -643,7 +665,7 @@ const SCREENS = {
     ${Q && Q.i > 0 ? btn("go:quiz",`▶ Keep going: question ${Q.i+1}`,"go") : ""}${btn("qstart",Q && Q.i > 0 ? "🔄 Start from question 1" : "▶ Start",Q && Q.i > 0 ? "plain" : "go")}
     ${optionHTML({bombs:["Bombs",[["on","💣 On"],["off","🧸 Off"]]]})}<p>Best so far: <b>${Math.min(qBest,QUIZ.length)} of ${QUIZ.length}</b></p></div>`,
   quiz: () => { const x = QUIZ[Q.i];
-    return `<div class="stack"><div class="qtop"><button data-act="qnum">Question ${Q.i+1}</button><span aria-label="${Q.lives} hearts left">${"❤️".repeat(Q.lives)}${"🤍".repeat(3-Q.lives)}</span><button data-act="qskip" aria-label="Skip. You have ${Q.skips}" ${Q.skips && Q.i < QUIZ.length-1 ? "" : "disabled"}>⏭️ ${Q.skips}</button></div>
+    return `<div class="stack"><div class="qtop"><button data-act="qnum">Question ${Q.i+1}</button><span aria-label="${Q.lives} hearts left">${hearts(Q.lives,Q.hurt)}</span><button data-act="qskip" aria-label="Skip. You have ${Q.skips}" ${Q.skips && Q.i < QUIZ.length-1 ? "" : "disabled"}>⏭️ ${Q.skips}</button></div>
     ${x.bomb && set.bombs !== "off" ? `<div class="center bomb">💣 <span id="qb">${qTime}</span></div>` : ""}<p class="qtext">${x.q}</p><div class="qbox" id="qbox">${(x.a || []).map((a,i) => `<button class="qbtn" data-act="qpick:${i}" ${x.style ? `style="${x.style[i]}"` : ""}>${a}</button>`).join("")}</div></div>`; },
   home: () => `<div class="home center"><div class="cover" id="cover"><h2 class="flap${$("#splash") ? "" : " go"}" aria-label="Rule Road">${[..."RULE ROAD"].map((c,i) => `<span class="${c === " " ? "gap" : ""}" style="animation-delay:${.15 + i*.07}s" aria-hidden="true">${c === " " ? "" : c}</span>`).join("")}</h2><small>PASSPORT PATROL · <b>🛂 ${stamps.length}/${TOWNS.length} stamps</b></small></div>
     <div class="stage"><div class="scene"><img class="hero" src="img/hero.webp" alt="A cat officer is surprised by a fox in a giant top hat"><i class="cloud2" style="--y:.08;--d:38s;--w:-6s"></i><i class="cloud2" style="--y:.2;--d:52s;--w:-30s"></i><span class="fx ring" style="--x:.335;--y:.71"></span><span class="fx thump" style="--x:.36;--y:.6">THUMP!</span><span class="fx bang" style="--x:.215;--y:.3">!</span><span class="fx shine" style="--x:.66;--y:.3">✨</span></div><div class="parade">${["frog","robot","monkey","rabbit"].map((w,i) => `<button data-act="chat:${w}" aria-label="Say hi to the ${w}" style="animation-delay:-${i*4}s"><img src="img/travelers/${w}.webp" alt=""></button>`).join("")}</div></div>
@@ -681,7 +703,7 @@ const SCREENS = {
       ? `<button class="thing ${i.in}${G.hints ? " glow" : ""}" data-act="look">${i.in === "bag" ? icon("bag") + " Look in the bag" : icon("coat") + " Look in the coat"}</button>`
       : `<span class="thing ${mark(i)}${G.reveal && i.in ? " reveal" : ""}">${itemPic(i.id)} ${ITEMS[i.id][1].replace(/^an? /,"")}</span>`).join("");
     const hint = !G.hints || G.state !== "wait" || t.quip ? "" : hid && !t.open ? `Tap to look in the ${hid.in}.` : r.kind === "twins" ? (prev ? `The one before was a ${prev.who[0]}.` : "This is the first traveler.") : r.kind === "vip" ? "Gold badge = balloon OK" : ruleText(r);
-    return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${"❤️".repeat(G.lives)}${"🤍".repeat(3-G.lives)}</span>`}<span>${G.streak >= 5 ? "🔥 2× " : ""}⭐ ${G.won}</span><button class="toy toy-${toyKind()}${G.streak >= 5 ? " party" : ""}" data-act="toy" aria-label="Desk toy">${toyPic()}${G.streak >= 5 ? `<i>${({"🐶":"Woof!","☕":"♨️","🦄":"✨","🌵":"🌸"})[toy] || "🎉"}</i>` : toyKind() === "cactus" && G.right >= 10 ? `<i class="bloom">🌸</i>` : ""}</button></div>
+    return `<div class="hud"><span aria-label="Traveler ${G.i+1} of ${G.q.length}">🧍 ${G.i+1} of ${G.q.length}</span>${G.players === 2 ? `<span>Player ${G.i%2+1}'s turn</span>` : `<span aria-label="${G.lives} hearts left">${hearts(G.lives,G.hurt)}</span>`}<span class="${G.state === "done" ? "bump" : ""}">${G.streak >= 5 ? `<span class="fire">🔥</span> 2× ` : ""}⭐ ${G.won}</span><button class="toy toy-${toyKind()}${G.streak >= 5 ? " party" : ""}" data-act="toy" aria-label="Desk toy">${toyPic()}${G.streak >= 5 ? `<i>${({"🐶":"Woof!","☕":"♨️","🦄":"✨","🌵":"🌸"})[toy] || "🎉"}</i>` : toyKind() === "cactus" && G.right >= 10 ? `<i class="bloom">🌸</i>` : ""}</button></div>
     <div class="shingle"><small aria-hidden="true">${flapText(G.town.name,!G.signShown)}</small><div class="rule sym" role="img" aria-label="${ruleText(r)}${r.kind === "vip" ? ". A balloon is OK with a gold badge" : ""}">${parts(r).map(x => `<span>${symbol(x)}</span>`).join("")}</div></div>
     ${G.speed ? `<div class="timer" aria-hidden="true"><span class="watch" id="watch"><i id="hand"></i></span><div class="time"><i id="tb"></i></div></div>` : ""}
     <div class="booth"><div class="card${G.fresh ? " enter" : ""}${G.state === "done" ? G.ink === "yes" ? " outR" : " outL" : ""}${bad && !block ? " fine" : ""}" id="card"${bg}>${town}<div class="glare" aria-hidden="true"></div>${t.quip ? `<div class="say quip" role="status">“${t.quip}”</div>` : r.second ? "" : `<div class="say">“${t.line}”</div>`}<div class="face${twin ? " hit" : ""}${t.nervy && G.state === "wait" ? " nervy" : ""}" role="img" aria-label="${t.who[0]}">${art}${t.nervy && G.state === "wait" ? `<span class="sweat" aria-hidden="true">💧</span>` : ""}</div><div class="things">${things}${ghost ? `<span class="thing hit ghost">${itemPic(r.item)} ?</span>` : ""}${twin ? `<span class="thing hit">${pic("travelers/" + prev.who[0])} again</span>` : ""}</div>${hint ? `<div class="hint">💡 ${hint}</div>` : ""}
@@ -782,7 +804,7 @@ function mountQuiz() {
 }
 function qRight() {
   if (!Q || !Q.open || here() !== "quiz") return; Q.open = false;
-  qStop.forEach(f => f()); qStop = []; Q.i++; sfx("yes");
+  qStop.forEach(f => f()); qStop = []; Q.i++; Q.hurt = false; sfx("yes");
   if (Q.i > qBest) { qBest = Q.i; save("rr_quiz",qBest); coins++; if (qBest === QUIZ.length) coins += 25; save("rr_coins",coins); }
   if (Q.i >= QUIZ.length) { Q = null; qStop.forEach(f => f()); qStop = []; confetti(); return ask(`<div class="stack center"><div class="parade">${FOLK.map((f,i) => `<img src="img/travelers/${f[0]}.webp" alt="" style="animation-delay:${i*.12}s">`).join("")}</div><h2>${icon("badge")} Trick Master!</h2><p>You beat all ${QUIZ.length} questions. Everyone may come in!</p>${btn("leave:home","🏠 Home","go")}</div>`); }
   if (FLAGS.includes(Q.i) && Q.flag < Q.i) { Q.flag = Q.i; Q.skips++; toast("🚩 Place saved! You also got 1 skip."); confetti(); }
@@ -792,7 +814,7 @@ function qRight() {
 }
 function qWrong() {
   if (!Q || !Q.open || here() !== "quiz") return; Q.open = false;
-  qStop.forEach(f => f()); qStop = []; Q.lives--; sfx("no");
+  qStop.forEach(f => f()); qStop = []; Q.lives--; Q.hurt = true; sfx("no");
   const a = $("#app"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
   ask(Q.lives > 0 ? `<div class="stack center"><div>${pic("moments/not-quite","moment")}</div><h2>Tricked you!</h2><p>${QUIZ[Q.i].no}</p>${btn("qretry","Try again ▶","sun")}</div>`
     : `<div class="stack center"><div>${pic("moments/try-again","moment")}</div><h2>Out of hearts!</h2><p>${QUIZ[Q.i].no}</p><p>You reached question <b>${Q.i+1}</b>.</p>${btn("qagain",`🔄 Again from question ${Q.flag+1}`,"sun")}${btn("leave:home","🏠 Home")}</div>`);
@@ -831,7 +853,7 @@ function choose(yes,late) {
     sfx("yes"); if (G.streak % 5 === 0) sfx("fanfare"); draw(); thud(); if (yes) sparkle($(".face")); if (G.streak % 5 === 0) confetti();
     const game = G; setTimeout(() => { if (G === game) next(); }, 480);
   } else {
-    G.streak = 0; if (G.players === 1) G.lives--;
+    G.streak = 0; if (G.players === 1) { G.lives--; G.hurt = true; }
     G.state = "wrong"; G.why = (late ? "Time ran out. " : "") + reason(G.rule,t,G.q[G.i-1]) + ` ${G.hard ? "The rules are" : "The rule is"} “${ruleText(G.rule)}.” The right choice was: ${block ? "✋ Say no" : "✅ Let in"}.`;
     G.late = late; G.full = set.explain === "full"; sfx("no"); draw();
     const game = G, at = G.i; if (!G.full) setTimeout(() => { if (G === game && G.i === at && G.state === "wrong") next(); },1200);
@@ -842,7 +864,7 @@ function showSwap() { ask(`<div class="stack center"><div>${pic("moments/new-rul
 function next() {
   if (dlg.open && G.state === "wrong") dlg.close();
   if (G.lives <= 0 || G.i >= G.q.length-1) return finish();
-  G.drop = G.ink === "yes"; G.i++; G.fresh = true; G.ink = ""; G.left = G.speed; G.state = "wait";
+  G.drop = G.ink === "yes"; G.hurt = false; G.i++; G.fresh = true; G.ink = ""; G.left = G.speed; G.state = "wait";
   if (G.swap && G.i === G.q.length/2) { G.rule = {...G.rule, kind:G.rule.kind === "ban" ? "only" : "ban"}; G.state = "swap"; }
   if (here() === "play") { draw(); if (G) G.fresh = false; if (G && G.state === "wait") sfx("swoosh"); }
 }
@@ -929,7 +951,7 @@ function buy(id) {
   if (type === "toy") { toy = e; saveText("rr_toy",e); toast("It is on your desk!"); } else { skin = val; saveText("rr_stamp_skin",val ? "skin-" + val : ""); }
   draw();
 }
-function redrawKeepFocus(sel) { const y = $("#screen").scrollTop; draw(); $("#screen").scrollTop = y; document.querySelector(`[data-act="${sel}"]`)?.focus({preventScroll:true}); }
+function redrawKeepFocus(sel) { const y = $("#screen").scrollTop; draw(); $("#screen").scrollTop = y; const b = document.querySelector(`[data-act="${sel}"]`); b?.focus({preventScroll:true}); b?.classList.add("tapped"); }
 const ACT = {
   qstart: () => { Q = { i:0, lives:3, skips:1, flag:0 }; go("quiz"); },
   qpick: i => { if (Q.open) QUIZ[Q.i].ok.includes(+i) ? qRight() : qWrong(); }, qnum: () => { if (Q.open && QUIZ[Q.i].num) qRight(); },
