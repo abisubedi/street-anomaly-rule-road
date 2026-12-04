@@ -4,7 +4,7 @@ A browser game by Street Anomaly. Each town has one strange rule. Check each tra
 
 Play: https://streetanomaly.pages.dev
 
-- 15 towns, a daily challenge, and one- or two-player games.
+- 20 towns, a daily challenge, and one- or two-player games.
 - Choose the timer, number of travelers, hints, rule changes and text size.
 - Works on phones, tablets and computers, and offline after the first visit.
 

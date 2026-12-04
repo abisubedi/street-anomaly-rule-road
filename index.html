@@ -367,7 +367,7 @@ html[data-motion="off"] #sky i, html[data-motion="off"] .shingle { animation:non
 "use strict";
 // ---------- Pictures: add a name here after saving its file. Emoji are used until then. ----------
 // Travelers: /img/travelers/cat.webp   Towns: /img/towns/1.webp
-const ART = { travelers: ["cat","dog","panda","fox","frog","robot","monkey","rabbit"], towns: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15] };
+const ART = { travelers: ["cat","dog","panda","fox","frog","robot","monkey","rabbit"], towns: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20] };
 
 // ---------- Game data ----------
 const ITEMS = {
@@ -395,10 +395,15 @@ const TOWNS = [
   T(12,"Starlight Harbor","ban","umbrella","Umbrellas hide the stars."),
   T(13,"Bubble Bay","only","balloon","You need one to float over the water."),
   T(14,"Neon District","only","glasses","The street lights are far too bright."),
-  T(15,"Mirror Junction","twins",null,"The mirrors get confused.")
+  T(15,"Mirror Junction","twins",null,"The mirrors get confused."),
+  T(16,"Petal Park","ban","flower","The bees think every flower belongs to them."),
+  T(17,"Echo Canyon","ban","guitar","The canyon echo plays every song ten times.",1),
+  T(18,"Bookworm Bay","only","book","The ferry ride is so long that everyone needs something to read."),
+  T(19,"Kickabout Hill","ban","ball","A ball rolled down the hill in 1987 and never stopped.",1),
+  T(20,"Snuggle Hollow","only","teddy","Nobody in town can fall asleep without a hug.")
 ];
 // Hard level: each town's second rule is "No <item>".
-const SECOND = { 1:"phone", 2:"food", 3:"bone", 4:"watch", 5:"umbrella", 6:"balloon", 7:"phone", 8:"teddy", 9:"ball", 10:"book", 11:"flower", 12:"guitar", 13:"food", 14:"scarf", 15:"hat" };
+const SECOND = { 1:"phone", 2:"food", 3:"bone", 4:"watch", 5:"umbrella", 6:"balloon", 7:"phone", 8:"teddy", 9:"ball", 10:"book", 11:"flower", 12:"guitar", 13:"food", 14:"scarf", 15:"hat", 16:"balloon", 17:"phone", 18:"food", 19:"watch", 20:"crown" };
 const pic = (path,cls="ic",alt="") => `<img class="${cls}" src="img/${path}.webp" alt="${alt}" draggable="false">`;
 const icon = n => pic("icons/" + n), itemPic = id => icon(id);
 const FOLK = [["cat","🐱"],["dog","🐶"],["panda","🐼"],["fox","🦊"],["frog","🐸"],["robot","🤖"],["monkey","🐵"],["rabbit","🐰"]];
@@ -612,7 +617,7 @@ function townLayer(id) {
   return `<div class="town" aria-hidden="true"><div class="townpic" style="background-image:url(img/towns/${id}.webp);${at(40)}"></div>${bits}</div>`;
 }
 // Each town's weather behind the booth.
-const MOOD = { 5:"desert", 4:"snow", 11:"snow", 7:"neon", 14:"neon", 8:"night", 12:"night" };
+const MOOD = { 5:"desert", 17:"desert", 18:"night", 20:"night", 4:"snow", 11:"snow", 7:"neon", 14:"neon", 8:"night", 12:"night" };
 function setSky() {
   const a = $("#app"), m = here() === "play" && G ? MOOD[G.town.id] || "day" : "";
   if ((a.dataset.mood || "") === m) return;
@@ -653,8 +658,14 @@ let heldDay = 0;
 function pickDay() { const m = /^#daily(?:=(\d{1,6}))?$/.exec(location.hash); if (m) heldDay = m[1] ? Math.min(Math.max(1,+m[1]),dailyNumber()+1) : dailyNumber(); return heldDay || dailyNumber(); }
 // Daily towns cycle through a fixed number of towns, so old daily links keep their town when new towns are added.
 // When you add towns, add a line here: { from: the first daily number that should use them, count: the new number of towns }.
-const DAILY_POOL = [{ from:1, count:15 }];
-const dailyTown = day => { const n = DAILY_POOL.filter(p => day >= p.from).at(-1).count; return TOWNS[(day - 1 + DAY0) % Math.min(n,TOWNS.length)]; };
+const DAILY_POOL = [{ from:1, count:15 }, { from:3, count:20 }];
+// Each new group of towns carries on from where the order was that day, so it never jumps and older days never change.
+function dailyAt(day,upTo = DAILY_POOL.length-1) {
+  let at = (day - 1 + DAY0) % DAILY_POOL[0].count;
+  for (let k = 1; k <= upTo && day >= DAILY_POOL[k].from; k++) { const p = DAILY_POOL[k]; at = (dailyAt(p.from - 1,k-1) + 1 + day - p.from) % p.count; }
+  return at;
+}
+const dailyTown = day => TOWNS[Math.min(dailyAt(day),TOWNS.length-1)];
 // A link such as #seed=LEASHVILLE-4921-E6T5 opens the exact same game: town, number, Easy or Hard, travelers, seconds, S = rule swap, H = hints.
 const slug = t => t.name.toUpperCase().replace(/[^A-Z]/g,"");
 const codeFor = c => `${slug(c.town)}-${c.num}-${c.hard ? "H" : "E"}${c.n}T${c.speed}${c.swap ? "S" : ""}${c.hints ? "H" : ""}`;

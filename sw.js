@@ -1,5 +1,5 @@
 // Rule Road offline support. Bump VERSION when cached files other than index.html change.
-const VERSION = "rule-road-v71";
+const VERSION = "rule-road-v72";
 // Number of towns. New town pictures are saved for offline play up to this number; any not made yet are skipped.
 const TOWN_COUNT = 20;
 const CORE = ["/", "/manifest.webmanifest", "/favicon.ico", "/favicon.svg", "/icons/favicon-32.png", "/icons/favicon-48.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/img/hero.webp", "/fonts/fredoka.ttf",
