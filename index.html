@@ -304,6 +304,25 @@ html[data-motion="off"] .scene, html[data-motion="off"] .fx, html[data-motion="o
 .toy .bloom { position:absolute; right:auto; left:50%; top:-10px; translate:-50% 0; background:none; padding:0; font-size:1rem; animation:quip .3s cubic-bezier(.2,1.6,.4,1); }
 html[data-motion="off"] .parade button { animation:none; position:relative; display:inline-block; margin:0 3px; } html[data-motion="off"] .parade { text-align:center; } html[data-motion="off"] .broom, html[data-motion="off"] .sweat { display:none; }
 @media (prefers-reduced-motion:reduce) { .parade button { animation:none; position:relative; display:inline-block; margin:0 3px; } .parade { text-align:center; } .broom, .sweat { display:none; } }
+/* Every screen: things pop in one after another when you arrive, then keep a little life */
+#screen.arrive:not(.playing) :is(.tile,.panel,.big,fieldset,.pills button,.foot,.hero,.stage,.cover,.opts button) { animation:arrive .38s both cubic-bezier(.2,1.3,.4,1); }
+#screen.arrive :is(.grid,.stack,.pills,.opts,.two) > :nth-child(1) { animation-delay:0ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(2) { animation-delay:45ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(3) { animation-delay:90ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(4) { animation-delay:135ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(5) { animation-delay:180ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(6) { animation-delay:225ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(7) { animation-delay:270ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(8) { animation-delay:315ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(9) { animation-delay:360ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(10) { animation-delay:405ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(11) { animation-delay:450ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(12) { animation-delay:495ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(13) { animation-delay:540ms; } :is(.grid,.stack,.pills,.opts,.two) > :nth-child(14) { animation-delay:585ms; } 
+@keyframes arrive { from { opacity:0; transform:translateY(14px) scale(.94); } }
+#screen.arrive .tile .stamp { animation:stampIn .45s both cubic-bezier(.3,1.5,.5,1); animation-delay:inherit; }
+@keyframes stampIn { from { opacity:0; transform:scale(1.8) rotate(-14deg); } }
+.tile.done .stamp, .tile.gold .stamp { animation:sway2 3.2s ease-in-out infinite alternate; } .tile:nth-child(even) .stamp { animation-direction:alternate-reverse; }
+@keyframes sway2 { from { transform:rotate(-3deg); } to { transform:rotate(3deg) scale(1.03); } }
+.tile.gold { position:relative; overflow:hidden; } .tile.gold::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg,#0000 35%,#FFF6C8cc 50%,#0000 65%) -200% 0/200% 100% no-repeat; animation:sheen 3.5s ease-in-out infinite; pointer-events:none; }
+@keyframes sheen { 60%,100% { background-position:200% 0; } }
+.tile .emoji { display:inline-block; } .tile.done .emoji { animation:bob3 2.4s ease-in-out infinite; } @keyframes bob3 { 50% { transform:translateY(-4px) rotate(4deg); } }
+.stack > .panel > .emoji, .help-emoji { display:inline-block; animation:bob3 2s ease-in-out infinite; }
+.row button:not(:disabled):not([data-in]) { animation:nudge 2.4s ease-in-out infinite; } @keyframes nudge { 0%,80%,100% { transform:none; } 88% { transform:scale(1.08); } }
+.row.inuse .emoji img { animation:bob3 1.6s ease-in-out infinite; }
+.results .stamp { animation:stampIn .5s .1s both cubic-bezier(.3,1.5,.5,1); } .results .moment { animation:arrive .5s both cubic-bezier(.2,1.6,.4,1), bob3 2.4s .6s ease-in-out infinite; }
+.marks span { display:inline-block; animation:pop .3s both cubic-bezier(.2,1.6,.4,1); animation-delay:calc(.25s + var(--i)*.07s); }
+.stars3 span { display:inline-block; animation:pop .35s both cubic-bezier(.2,1.6,.4,1); animation-delay:calc(.3s + var(--i)*.18s); }
+.moment { animation:bob3 2.6s ease-in-out infinite; }
+html[data-motion="off"] #screen.arrive * { animation:none !important; }
 html[data-motion="off"] * { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition:none !important; }
 html[data-motion="off"] #sky i, html[data-motion="off"] .shingle { animation:none !important; } html[data-motion="off"] #sky .cloud, html[data-motion="off"] #sky .flake { display:none; }
 @media (prefers-reduced-motion:reduce) { * { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition:none !important; } #sky i, .shingle { animation:none !important; } #sky .cloud, #sky .flake { display:none; } }
@@ -547,8 +566,10 @@ function back() { if (here() === "help" && step > 0) { step--; return draw(); } 
 addEventListener("hashchange", () => {
   const r = here(); if (dlg.open) dlg.close();
   if (trail.at(-2) === r) trail.pop(); else if (trail.at(-1) !== r) trail.push(r);
-  draw(); $("#screen").scrollTop = 0; $("#screen").focus({preventScroll:true});
+  draw(); $("#screen").scrollTop = 0; $("#screen").focus({preventScroll:true}); arrive();
 });
+let arriveTimer;
+function arrive() { const s = $("#screen"); s.classList.add("arrive"); clearTimeout(arriveTimer); arriveTimer = setTimeout(() => s.classList.remove("arrive"),1200); }
 const btn = (act,label,cls="plain",extra="") => `<button class="big ${cls}" data-act="${act}" ${extra}>${label}</button>`;
 // Desk props: paper piles that grow with each choice, and a gate that lifts for every traveler let in.
 const papers = (n,go) => Array.from({length:Math.min(n,10)},(_,k) => `<i style="bottom:${7 + k*2}px;rotate:${(k*37 % 9) - 4}deg"${go && k === Math.min(n,10)-1 ? ' class="land"' : ""}></i>`).join("") + (go ? `<em class="plus">+${n}</em>` : "");
@@ -582,7 +603,7 @@ function draw() {
   $("#bar").innerHTML = (r === "home" ? "" : `<button data-act="back" aria-label="Back">◀<span class="word"> Back</span></button>`) +
     `<h1>${r === "play" ? esc(G.town.name) : TITLES[r]}</h1>` +
     (r === "play" ? `<button data-act="pause" aria-label="Pause">⏸<span class="word"> Pause</span></button>` : `<span class="stars">⭐ ${coins}</span>` + (r === "home" ? "" : `<button data-act="go:home" aria-label="Home">🏠</button>`));
-  s.className = r === "play" ? "playing" : "";
+  s.className = (r === "play" ? "playing" : "") + (s.classList.contains("arrive") ? " arrive" : "");
   s.innerHTML = SCREENS[r]();
   setSky();
   if (r === "quiz") mountQuiz();
@@ -635,7 +656,7 @@ const SCREENS = {
   challenge: () => { const c = pickCode(), R = ruleFor(c.town,c.hard);
     return `<div class="stack center"><div class="panel stack"><h2>Challenge from a friend</h2><p class="soft">You get the same travelers as your friend.</p><h2>${c.town.name}</h2><div class="rule">${parts(R).map(sign).join("<br>")}</div><p>${ruleLong(R)}</p><p>🧍 ${c.n} travelers &nbsp; ${c.speed ? `⏱️ ${c.speed} seconds each` : "🧸 No timer"}</p>${c.swap ? "<p>🔄 The rule changes halfway.</p>" : ""}</div>
     ${btn("challenge","▶ Start","go")}</div>`; },
-  help: () => { const [e,h,p] = HELP[step]; return `<div class="stack center"><p class="soft">Step ${step+1} of ${HELP.length}</p><div class="panel stack"><div class="emoji">${e}</div><h2>${h}</h2><p>${p}</p></div>
+  help: () => { const [e,h,p] = HELP[step]; return `<div class="stack center"><p class="soft">Step ${step+1} of ${HELP.length}</p><div class="panel stack"><div class="emoji help-emoji">${e}</div><h2>${h}</h2><p>${p}</p></div>
     <div class="two">${btn("step:-1","◀ Back")}${step < HELP.length-1 ? btn("step:1","Next ▶","sun") : btn("go:setup","Play ▶","go")}</div></div>`; },
   towns: () => `<div class="stack"><p>Tap any town. All ${TOWNS.length} are open.</p><div class="grid">` + TOWNS.map(t => `<button class="tile ${stamps.includes(t.name) ? "done" : ""}" data-act="town:${t.id}"><span class="emoji">${ruleIcon(t)}</span><b>${t.name}</b><span>${ruleText(t)}</span><span aria-label="Easy: ${best[t.id] || 0} of 3 stars">${starRow(best[t.id] || 0)}</span><span aria-label="Hard: ${best["h"+t.id] || 0} of 3 stars">🧠 ${starRow(best["h"+t.id] || 0)}</span></button>`).join("") + `</div></div>`,
   setup: () => { const i = TOWNS.indexOf(town), hard = set.level === "hard", R = ruleFor(town,hard), o = {...OPTIONS};
@@ -668,7 +689,7 @@ const SCREENS = {
     ${desk()}<div class="two choose">${btn("choose:no","✋ Say no","stop")}${btn("choose:yes","✅ Let in","go")}</div>`; },
   result: () => { const L = last, i = TOWNS.indexOf(L.town);
     return `<div class="stack center results"><div>${L.newStamp || L.newGold ? pic("stamps/" + L.town.id,"stamp") : pic(L.win ? "moments/win" : "moments/try-again","moment")}</div><h2>${L.players === 2 ? (L.score[0] === L.score[1] ? "It's a tie!" : `Player ${L.score[0] > L.score[1] ? 1 : 2} wins!`) : L.win ? (L.newGold ? `Gold stamp: ${L.town.name}!` : L.newStamp ? `New stamp: ${L.town.name}!` : `You finished ${L.town.name}${L.hard ? " on Hard" : ""}!`) : "Out of hearts. Try again!"}</h2>
-    <div class="panel stack"><p>${L.players === 2 ? `Player 1: ${L.score[0]} right<br>Player 2: ${L.score[1]} right` : `${L.right} of ${L.total} right${L.win ? `<br><span style="font-size:1.8rem" aria-label="${L.rating} of 3 stars">${starRow(L.rating)}</span>` : ""}`}</p><div class="grid8" aria-label="Your scorecard">${[...L.marks].join("").replace(/(?:.{8})(?=.)/gu,"$&<br>")}${L.players === 2 ? "" : `<br><b>🔥 Best streak: ${L.peak}</b>`}</div><p><b>You earned ⭐ ${L.won}</b>${L.bonus ? ` (${L.bonus} bonus)` : ""}</p></div>
+    <div class="panel stack"><p>${L.players === 2 ? `Player 1: ${L.score[0]} right<br>Player 2: ${L.score[1]} right` : `${L.right} of ${L.total} right${L.win ? `<br><span class="stars3" style="font-size:1.8rem" aria-label="${L.rating} of 3 stars">${[...starRow(L.rating)].map((c,i) => `<span style="--i:${i}">${c}</span>`).join("")}</span>` : ""}`}</p><div class="grid8 marks" aria-label="Your scorecard">${[...L.marks].map((m,i) => `<span style="--i:${i}">${m}</span>${i % 8 === 7 && i < [...L.marks].length-1 ? "<br>" : ""}`).join("")}${L.players === 2 ? "" : `<br><b>🔥 Best streak: ${L.peak}</b>`}</div><p><b>You earned ⭐ ${L.won}</b>${L.bonus ? ` (${L.bonus} bonus)` : ""}</p></div>
     <div class="two">${btn("share","📤 Share","sun")}${btn("copy","📋 Copy")}</div>${L.win && !L.hard && !L.daily && L.players === 1 ? btn("tryhard","🧠 Try Hard: 2 rules","go") : ""}${btn("again","🔄 Play again",L.win ? "blue" : "sun")}${!L.daily && i < TOWNS.length-1 ? btn("nexttown",`Next: ${TOWNS[i+1].name} ▶`,L.win ? "sun" : "plain") : ""}
     ${btn("go:towns","🗺️ Choose a town")}${btn("go:home","🏠 Home")}</div>`; },
   passport: () => `<div class="stack"><div class="opts"><button data-act="tab:stamps" aria-pressed="${tab === "stamps"}">🛂 Stamps ${stamps.length}/${TOWNS.length}</button><button data-act="tab:catches" aria-pressed="${tab === "catches"}">📸 Found items ${catches.length}</button></div>` +
@@ -676,7 +697,7 @@ const SCREENS = {
     : catches.length ? `<div class="grid">${catches.map(c => `<div class="tile"><span class="emoji">${catchPic(String(c))}</span>${wanted(c) ? `<button class="save" data-act="poster:${catches.indexOf(c)}">📸 Poster</button>` : ""}</div>`).join("")}</div>` : `<p class="panel">Nothing here yet. Find a banned item in a closed bag or coat, then say no.</p>`) + `</div>`,
   shop: () => `<div class="stack"><p>You have <b>⭐ ${coins}</b>. Earn stars by making right choices.</p>` + SHOP.map(([id,e,n,kind,price,type,val]) => {
     const have = !price || owned.includes(id), on = type === "toy" ? toy === e : skin === val;
-    return `<div class="panel row"><span class="emoji" style="font-size:2rem">${shopPic(id)}</span><div><b>${n}</b><br><span class="soft">${kind}</span></div><button data-act="buy:${id}" ${on || (!have && coins < price) ? "disabled" : ""}>${on ? "In use" : have ? "Use" : `⭐ ${price}`}</button></div>`; }).join("") + `</div>`,
+    return `<div class="panel row${on ? " inuse" : ""}"><span class="emoji" style="font-size:2rem">${shopPic(id)}</span><div><b>${n}</b><br><span class="soft">${kind}</span></div><button data-act="buy:${id}" ${on || (!have && coins < price) ? "disabled" : ""}>${on ? "In use" : have ? "Use" : `⭐ ${price}`}</button></div>`; }).join("") + `</div>`,
   settings: () => `<div class="stack"><h2>This device</h2>${optionHTML(DEVICE)}<h2>The game</h2>${optionHTML(OPTIONS)}<p class="center"><a href="/privacy.html" style="color:inherit;display:inline-block;padding:12px">Privacy</a></p>${btn("reset","🗑️ Erase my progress")}</div>`
 };
 
@@ -962,7 +983,7 @@ addEventListener("keydown", e => {
 });
 [...Object.keys(ITEMS),"badge","bag","coat"].forEach(n => { new Image().src = `img/icons/${n}.webp`; });
 ART.travelers.forEach(n => { new Image().src = `img/travelers/${n}.webp`; });
-trail = [here()]; draw(); splash();
+trail = [here()]; draw(); arrive(); splash();
 if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
 </body>
